@@ -1,0 +1,254 @@
+/**
+ * Mock data for the replica, modelled on the Dev-handoff Figma (docs/solo-figma).
+ * Live challenges use real brand art (public/brands): Gold Spot from Coca-Cola India's relaunch release, Wrapped from Spotify's newsroom,
+ * the Coke Zero can photo from Wikimedia Commons (CC BY-SA 2.0). Other logos and photos come from the sck demo set (public/demo).
+ */
+import type { Hue } from "@/components/ui";
+
+/** Where the creator is in a challenge. Drives the CTA at the bottom of the challenge screen. */
+export type Stage = "open" | "in-review" | "approved" | "live" | "ended";
+
+export interface Milestone {
+  /** "Post approval" or a view count */
+  label: string;
+  views: number;
+  /** your TOTAL earnings once this milestone is reached (not an increment); the last one is the challenge's max payout */
+  reward: number;
+}
+
+export interface Challenge {
+  id: string;
+  brand: string;
+  logo: string;
+  title: string;
+  cover: string;
+  hue: Hue;
+  formats: string[];
+  /** derived: the last milestone's reward (set below the list, so the card and the ladder can never disagree) */
+  maxPayout: number;
+  /** payout before the boost, shown struck through on Home cards */
+  wasPayout?: number;
+  daysLeft: number;
+  /** the challenge's full run, in days: the time-left pie shows daysLeft out of this */
+  totalDays: number;
+  pool: number;
+  distributed: number;
+  stage: Stage;
+  currentViews: number;
+  milestones: Milestone[];
+  caption: string;
+  hashtags: string[];
+  mentions: string[];
+  about: string[];
+  dos: string[];
+  donts: string[];
+  payment: string[];
+  aboutBrand: string;
+}
+
+const MILESTONES = (base: number): Milestone[] => [
+  { label: "Post approval", views: 0, reward: base },
+  { label: "500", views: 500, reward: base * 3 },
+  { label: "1k", views: 1000, reward: base * 6 },
+  { label: "5k", views: 5000, reward: base * 15 },
+  { label: "100k", views: 100000, reward: base * 30 },
+  { label: "200k", views: 200000, reward: base * 40 },
+];
+
+export const CHALLENGES: Challenge[] = [
+  {
+    id: "coke-zero-black",
+    brand: "Coca-Cola Zero Sugar",
+    logo: "/brands/coke-zero-logo.svg",
+    title: "Coca-Cola Zero",
+    cover: "/brands/coke-camp2.jpg",
+    hue: "pink",
+    formats: ["instagram reels", "face"],
+    maxPayout: 10000,
+    wasPayout: 8000,
+    daysLeft: 11,
+    totalDays: 30,
+    pool: 100000,
+    distributed: 30000,
+    stage: "open",
+    currentViews: 0,
+    milestones: MILESTONES(250),
+    caption: "Zero sugar, all the taste. Cracking one open 🖤 @cocacola_india",
+    hashtags: ["#CokeZeroSugar", "#RealMagic", "#solo", "#creatorsolo"],
+    mentions: ["@solo", "@cocacola_india"],
+    about: [
+      "Make a reel around the black can: the first crack, the first sip, the moment it fits your day.",
+      "Ex: open on the can in the first 2 seconds, then cut to your meal, your match or your late-night edit.",
+    ],
+    dos: ["Show the black can in the first 3 seconds", "Keep the can chilled and the label facing camera", "Use trending or original audio"],
+    donts: ["No other soft-drink brands in frame", "No health or calorie claims beyond 'zero sugar'", "Don't archive the post for 30 days"],
+    payment: ["Rewards unlock as your views cross each milestone.", "Payouts are credited to your Solo wallet within 7 days of the challenge ending."],
+    aboutBrand: "Coca-Cola Zero Sugar is Coca-Cola's real taste with zero sugar, from The Coca-Cola Company.",
+  },
+  {
+    id: "goldspot-zing",
+    brand: "Gold Spot",
+    logo: "/brands/goldspot-logo.png",
+    title: "Gold Spot · The Zing Thing is back",
+    cover: "/brands/goldspot-cover.jpg",
+    hue: "orange",
+    formats: ["instagram reels", "no face"],
+    maxPayout: 6000,
+    daysLeft: 6,
+    totalDays: 21,
+    pool: 60000,
+    distributed: 21000,
+    stage: "in-review",
+    currentViews: 0,
+    milestones: MILESTONES(150),
+    caption: "The Zing Thing is back, now in a can 🍊 @cocacola_india",
+    hashtags: ["#GoldSpot", "#TheZingThing", "#solo"],
+    mentions: ["@solo", "@cocacola_india"],
+    about: ["Gold Spot is back after 26 years. Show someone's first sip, or your own nostalgia moment, with the new can."],
+    dos: ["Show the can and its orange label clearly", "Bring in the 'Zing Thing' line, on screen or said out loud"],
+    donts: ["No other orange drinks in frame", "No filters that change the can's colour"],
+    payment: ["Credited within 7 days of approval."],
+    aboutBrand: "Gold Spot, the orange fizz India grew up on since 1952, relaunched by Coca-Cola India in a can.",
+  },
+  {
+    id: "spotify-wrapped",
+    brand: "Spotify",
+    logo: "/brands/spotify-logo.svg",
+    title: "Spotify Wrapped 2026 · Your year in music",
+    cover: "/brands/spotify-wrapped-cover.jpg?v=2", // ?v: browsers cached an older framed (letterboxed) file at this path
+    hue: "violet",
+    formats: ["instagram reels", "face"],
+    maxPayout: 12000,
+    daysLeft: 2,
+    totalDays: 14,
+    pool: 120000,
+    distributed: 96000,
+    stage: "live",
+    currentViews: 1024,
+    milestones: MILESTONES(300),
+    caption: "My 2026 Wrapped said WHAT 😭 @spotifyindia",
+    hashtags: ["#SpotifyWrapped", "#Wrapped2026", "#solo"],
+    mentions: ["@solo", "@spotifyindia"],
+    about: ["Open your 2026 Wrapped on camera and react to your top artist, top song and minutes listened. Real reactions only."],
+    dos: ["Screen-record your Wrapped cards", "Show your top song playing"],
+    donts: ["No unreleased or pirated music", "Don't edit the numbers on your cards"],
+    payment: ["Rewards unlock as your views cross each milestone."],
+    aboutBrand: "Spotify Wrapped is Spotify's yearly recap of what you listened to most.",
+  },
+];
+
+for (const c of CHALLENGES) c.maxPayout = c.milestones[c.milestones.length - 1].reward;
+
+/** Milestones reached so far, counting "Post approval" (which unlocks once the post is live). */
+export const reachedMilestones = (c: Challenge, views = c.currentViews) =>
+  c.milestones.filter((m) => (m.views === 0 ? c.stage === "live" || c.stage === "ended" : views >= m.views)).length;
+/** Total earned at a view count: the reward of the last milestone reached. */
+export const earnedAt = (c: Challenge, views = c.currentViews) => {
+  const n = reachedMilestones(c, views);
+  return n ? c.milestones[n - 1].reward : 0;
+};
+
+export const challengeById = (id: string) => CHALLENGES.find((c) => c.id === id) ?? CHALLENGES[0];
+
+/** "Pitch to brands": brands open to collab requests at your own rate */
+export const PITCH_BRANDS = [
+  { id: "hue", brand: "Hue Lights", logo: "/demo/brands/hue.png", cover: "/demo/work/banner.jpg", type: "Paid collab", rate: "₹8k–20k", hue: "sun" as Hue },
+  { id: "spigen", brand: "Spigen", logo: "/demo/brands/spigen.png", cover: "/demo/work/phone.jpg", type: "Barter deal", rate: "Product + ₹2k", hue: "pink" as Hue },
+  { id: "wildcraft", brand: "Wildcraft", logo: "/demo/brands/wildcraft.png", cover: "/demo/work/backpack.jpg", type: "Open collab", rate: "Apply", hue: "cyan" as Hue },
+];
+
+export const ME = {
+  handle: "satish.makes",
+  name: "Satish",
+  avatar: "/demo/people/me-cat.jpg",
+  location: "Bengaluru, India",
+  ig: { posts: 214, followers: "18.4k", following: 351 },
+  cashEarned: 27500,
+  views: "176.9k",
+  balance: 7500,
+  upi: "870088123@paytm",
+  boosts: 3,
+  profileDone: 60,
+};
+
+/** Other creators on a challenge, by views. Earnings are derived from the challenge's own milestones. */
+const BOARD = [
+  { handle: "@ishita.frames", avatar: "/demo/people/ishita.jpg", views: 212000 },
+  { handle: "@kabirdoesthings", avatar: "/demo/people/kabir.jpg", views: 115000 },
+  { handle: "@meghna.eats", avatar: "/demo/people/meghna.jpg", views: 98000 },
+  { handle: "@rohan.reels", avatar: "/demo/people/rohan.jpg", views: 96000 },
+  { handle: "@sana.k", avatar: "/demo/people/sana.jpg", views: 61000 },
+  { handle: "@vik.travels", avatar: "/demo/people/vikram.jpg", views: 54000 },
+  { handle: "@tara.styles", avatar: "/demo/people/tara.jpg", views: 22000 },
+];
+export type BoardRow = { handle: string; avatar: string; views: string; earnings: number };
+export const leaderboardFor = (c: Challenge): BoardRow[] =>
+  BOARD.map((r) => ({ handle: r.handle, avatar: r.avatar, views: short(r.views), earnings: earnedAt({ ...c, stage: "live" }, r.views) }));
+/** Your row on a challenge: same view count as the challenge screen, earnings from the same ladder. */
+export const myRank = (c: Challenge) => ({
+  position: c.currentViews > 0 ? 12 : null,
+  views: c.currentViews.toLocaleString("en-IN"),
+  earnings: earnedAt(c),
+});
+
+/** Finished challenges on the profile. Their earnings plus the live Spotify Wrapped one add up to ME.cashEarned,
+ *  and their views plus Spotify Wrapped's add up to ME.views. */
+export const PAST_CHALLENGES = [
+  { id: "spigen-drop", title: "Spigen · Drop test", cover: "/demo/work/phone.jpg", views: 98000, rank: 4, of: 100, earnings: 12000 },
+  { id: "hue-desk", title: "Hue Lights · Desk glow-up", cover: "/demo/work/banner.jpg", views: 54800, rank: 9, of: 100, earnings: 9000 },
+  { id: "wildcraft-monsoon", title: "Wildcraft · Monsoon ready", cover: "/demo/work/backpack.jpg", views: 23100, rank: 31, of: 100, earnings: 4700 },
+];
+
+export type TxState = "credited" | "gst" | "pending-invoice" | "sent" | "failed" | "reupload" | "processing";
+export const TRANSACTIONS: { id: string; title: string; date: string; amount: number; state: TxState }[] = [
+  { id: "t1", title: "Hue Lights · Desk glow-up", date: "19/08/25", amount: 1000, state: "credited" },
+  { id: "t2", title: "Spigen · Drop test", date: "19/08/25", amount: 180, state: "gst" },
+  { id: "t3", title: "Spotify Wrapped · React to your year", date: "19/08/25", amount: 1800, state: "pending-invoice" },
+  { id: "t4", title: "Withdrawal to UPI", date: "20/08/25", amount: 2500, state: "sent" },
+  { id: "t5", title: "Withdrawal to UPI", date: "20/08/25", amount: 1500, state: "failed" },
+  { id: "t6", title: "Wildcraft · Monsoon ready", date: "20/08/25", amount: 1000, state: "reupload" },
+];
+/** Why a failed transaction failed, and what the creator can do about it */
+export const TX_FAIL: Record<string, { reason: string; note: string }> = {
+  t5: { reason: "Your bank declined it: the name on this UPI ID doesn't match your Solo profile.", note: "₹1,500 is back in your Solo wallet." },
+};
+/** TDS on withdrawals once yearly payouts cross ₹20,000 (this creator has: ME.cashEarned) */
+export const TDS_RATE = 0.01;
+export const tdsOn = (amount: number) => (ME.cashEarned > 20000 ? Math.round(amount * TDS_RATE) : 0);
+export const MIN_WITHDRAW = 100;
+export const TX_LABEL: Record<TxState, string> = {
+  credited: "credited to wallet",
+  gst: "GST credited to wallet",
+  "pending-invoice": "credit to wallet pending",
+  sent: "sent to bank account",
+  failed: "withdrawal failed",
+  processing: "on its way to your UPI",
+  reupload: "credit to wallet pending",
+};
+
+export type CollabType = "barter deal" | "paid collab" | "open collab";
+export type CollabStatus = "collab pending approval" | "draft in-review" | "approved" | "brand replied";
+export const COLLABS: { id: string; brand: string; logo: string; type: CollabType; status: CollabStatus; last: string; time: string; unread: number }[] = [
+  { id: "boat", brand: "boAt", logo: "/demo/brands/boat.png", type: "paid collab", status: "brand replied", last: "Love the draft! Could you push the case reveal to the first 2s?", time: "12:45 pm", unread: 2 },
+  { id: "hue", brand: "Hue Lights", logo: "/demo/brands/hue.png", type: "paid collab", status: "collab pending approval", last: "I'd like to do a collab at ₹12,000", time: "11:20 am", unread: 0 },
+  { id: "spigen", brand: "Spigen", logo: "/demo/brands/spigen.png", type: "barter deal", status: "draft in-review", last: "Draft submitted. We'll get back within 36 hours.", time: "Yesterday", unread: 1 },
+  { id: "wildcraft", brand: "Wildcraft", logo: "/demo/brands/wildcraft.png", type: "open collab", status: "approved", last: "You're in! Brief and assets are attached.", time: "Mon", unread: 0 },
+];
+
+export const THREAD = {
+  brand: "boAt",
+  logo: "/demo/brands/boat.png",
+  about: "Paid collab for Airdopes 311 Pro: one reel on your grid, collab-tagged with @boat.nirvana. Draft first, then post after approval.",
+  rate: 12000,
+  messages: [
+    { from: "me" as const, text: "I'd like to do a collab at ₹12,000", time: "10:02 am" },
+    { from: "brand" as const, text: "Hey Satish! Sounds good, sending over the brief.", time: "10:15 am" },
+    { from: "me" as const, text: "Draft is up, would love feedback 🙌", time: "11:40 am" },
+    { from: "brand" as const, text: "Love the draft! Could you push the case reveal to the first 2s?", time: "12:45 pm" },
+  ],
+};
+
+export const inr = (n: number) => "₹" + Math.abs(n).toLocaleString("en-IN");
+export const num = (n: number) => Math.abs(n).toLocaleString("en-IN");
+/** 30000 of 100000 → "30k of 1L", the way the app writes the pool */
+export const short = (n: number) => (n >= 100000 ? `${+(n / 100000).toFixed(1)}L` : n >= 1000 ? `${+(n / 1000).toFixed(1)}k` : `${n}`);

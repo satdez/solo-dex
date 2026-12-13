@@ -1,0 +1,12 @@
+{
+  "name": "solo-dex",
+  "private": true,
+  "description": "Solo product lab: the Solo app replica, SCK (bio) and Hyperlocal, and the Vivid design layer across all three.",
+  "scripts": {
+    "sync:vivid": "node scripts/sync-vivid.mjs",
+    "dev:solo": "npm --prefix apps/solo run dev",
+    "dev:sck": "npm --prefix apps/sck run dev -- -p 3001",
+    "dev:hyperlocal": "npm --prefix apps/hyperlocal run dev -- -p 3002",
+    "https": "node scripts/https-proxy.mjs"
+  }
+}

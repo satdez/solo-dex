@@ -1,0 +1,36 @@
+/* Submissions (Vivid). Folder tabs reuse campaign.css; these are the filter chips and the tab hues. */
+.ft-scope[data-hue="campaigns"] { --ft-hue: #7d5cff; }
+.ft-scope[data-hue="collabs"] { --ft-hue: #ff2e88; }
+[data-mode="light"] .ft-scope[data-hue="campaigns"] { --ft-hue: #5b3be6; }
+[data-mode="light"] .ft-scope[data-hue="collabs"] { --ft-hue: #d0106a; }
+
+/* filter chips: an icon in the type's hue; the picked one fills with a soft tint that deepens toward its foot
+   (an inner shadow, not a flat fill) under a thin glossy rim */
+.fchip { --c: var(--ink); display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px 0 11px;
+  border-radius: 999px; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--muted);
+  background: linear-gradient(rgb(255 255 255 / .055), rgb(255 255 255 / .02));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), inset 0 1px 0 rgb(255 255 255 / .07);
+  transition: color 200ms, background 260ms, box-shadow 260ms; -webkit-tap-highlight-color: transparent; }
+.fchip svg { color: var(--c); flex: none; transition: transform 260ms cubic-bezier(.3, 1.4, .5, 1); }
+.fchip[aria-pressed="true"] { color: var(--ink);
+  background: linear-gradient(color-mix(in srgb, var(--c) 30%, transparent), color-mix(in srgb, var(--c) 12%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 50%, transparent), inset 0 1px 0 rgb(255 255 255 / .3),
+    inset 0 -8px 14px -8px color-mix(in srgb, var(--c) 60%, transparent), inset 0 3px 8px -3px rgb(0 0 0 / .35); }
+.fchip[aria-pressed="true"] svg { transform: scale(1.12) rotate(-6deg); }
+.fchip:active { transform: scale(.96); }
+.fchip-all { --c: var(--ink); }
+.fchip-all[aria-pressed="true"] { background: linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / .07));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22), inset 0 1px 0 rgb(255 255 255 / .3), inset 0 3px 8px -3px rgb(0 0 0 / .35); }
+.fchip-barter { --c: var(--v-pink, #ff2e88); }
+.fchip-paid { --c: var(--v-sun, #ffcc2e); }
+.fchip-open { --c: var(--v-cyan, #26e0d0); }
+[data-mode="light"] .fchip { background: linear-gradient(rgb(0 0 0 / .035), rgb(0 0 0 / .015));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08), inset 0 1px 0 rgb(255 255 255 / .8); }
+[data-mode="light"] .fchip[aria-pressed="true"] {
+  background: linear-gradient(color-mix(in srgb, var(--c) 18%, #fff), color-mix(in srgb, var(--c) 8%, #fff));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent), inset 0 1px 0 #fff,
+    inset 0 -6px 12px -6px color-mix(in srgb, var(--c) 40%, transparent); }
+[data-mode="light"] .fchip-barter { --c: var(--v-pink-lo, #b0004f); }
+[data-mode="light"] .fchip-paid { --c: var(--v-sun-lo, #8a5d00); }
+[data-mode="light"] .fchip-open { --c: var(--v-cyan-lo, #06615c); }
+@media (prefers-reduced-motion: reduce) { .fchip, .fchip svg { transition: none; } }

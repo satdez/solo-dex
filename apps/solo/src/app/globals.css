@@ -1,0 +1,130 @@
+@import "tailwindcss";
+@import "../vivid/vivid.css" layer(components);
+@import "../vivid/orb.css" layer(components);
+@import "../vivid/shape.css" layer(components);
+@import "./components.css" layer(components);
+@import "./coin.css" layer(components);
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Solo app tokens. Screens use only these semantic names (bg-surface, text-muted…)
+   and the component classes below, so the same screen renders in either theme:
+
+     data-theme="classic"  today's app: black, flat surfaces, lime on the action
+     data-theme="vivid"    the jelly direction, mapped from packages/vivid
+   ─────────────────────────────────────────────────────────────────────────── */
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-spark: var(--spark);
+  --color-spark-ink: var(--spark-ink);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-gilroy), system-ui, sans-serif;
+  --radius-card: var(--r-card);
+  --radius-btn: var(--r-btn);
+}
+
+/* ── Classic: the shipped Solo look (Dev-handoff Figma) ── */
+:root,
+[data-theme="classic"] {
+  /* exact values from the Dev-handoff Figma (docs/solo-figma/spec.md) */
+  --bg: #131313;
+  --surface: #131313;
+  --raised: #1d1d1d;
+  --sunken: #0d0d0d;
+  --line: rgb(251 251 251 / .18);
+  --ink: #fbfbfb;
+  --muted: rgb(251 251 251 / .6);
+  --faint: rgb(251 251 251 / .32);
+  --brand: #96ff43;
+  --brand-ink: #131313;
+  --spark: #ff006b;
+  --spark-ink: #fbfbfb;
+  --good: #96ff43;
+  --warn: #f5d90a;
+  --bad: #ff3b30;
+  --r-card: 10px;
+  --r-btn: 8px;
+  color-scheme: dark;
+}
+[data-theme="classic"][data-mode="light"] {
+  --bg: #f4f4f4;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --sunken: #ececec;
+  --line: #e3e3e3;
+  --ink: #0b0b0b;
+  --muted: #6b6b6b;
+  --faint: #a3a3a3;
+  --brand: #96ff43;
+  --brand-ink: #000000;
+  --good: #2f9e00;
+  color-scheme: light;
+}
+
+/* ── Vivid: map Solo's names to the Vivid tokens ── */
+[data-theme="vivid"] {
+  --bg: var(--v-bg);
+  --surface: var(--v-surface);
+  --raised: var(--v-raised);
+  --sunken: var(--v-sunken);
+  --line: var(--v-line);
+  --ink: var(--v-ink);
+  --muted: var(--v-muted);
+  --faint: var(--v-faint);
+  --brand: var(--v-brand);
+  --brand-ink: var(--v-brand-ink);
+  --spark: var(--v-spark);
+  --spark-ink: var(--v-spark-ink);
+  --good: var(--v-lime);
+  --warn: var(--v-sun);
+  --bad: var(--v-red);
+  --r-card: var(--v-r);
+  --r-btn: 999px;
+}
+[data-theme="vivid"][data-mode="light"] { --good: var(--v-lime-lo); --warn: var(--v-sun-lo); --bad: #c4213c; }
+[data-theme="classic"][data-mode="light"] { --bad: #d70015; }
+
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: var(--font-gilroy), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+/* Gilroy ships Regular 400 and SemiBold 600 only: cap bold so browsers don't fake it */
+b, strong, .font-bold, .font-extrabold, .font-black { font-weight: 600 !important; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+
+/* No visible scrollbars anywhere: these are phone screens, scrolling stays (touch, wheel, trackpad). */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* board dropdown menu: a quick drop-in from the trigger */
+.board-menu { animation: board-menu 160ms cubic-bezier(.23,1,.32,1); transform-origin: top center; }
+@keyframes board-menu { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .board-menu { animation-duration: 1ms; } }
+
+/* Phones: iOS Safari zooms the page into any text field under 16px on focus, and the layout looks broken until
+   you pinch back out. On touch screens, fields are at least 16px. Large display fields (amounts, titles) keep theirs. */
+@media (pointer: coarse) {
+  :is(input, textarea, select):not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [class*="text-[2"], [class*="text-[3"], [class*="text-[4"], [class*="text-[5"]) {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+/* Phones: Solo is an app, so it behaves like one.
+   No grey flash on tapped elements, no double-tap zoom delay on controls,
+   and scrolling inside a screen never drags the whole page (rubber-band, pull-to-refresh). */
+* { -webkit-tap-highlight-color: transparent; }
+:is(a, button, [role="button"], [role="tab"], [role="option"], label, summary, input, select, textarea) { touch-action: manipulation; }
+html, body { overscroll-behavior: none; }
+[class*="overflow-y-auto"], [class*="overflow-auto"] { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }

@@ -1,0 +1,59 @@
+/* Wide tab bar (chrome.tsx WideTabBar). Imported from the component. */
+.wide-bar { --ease: cubic-bezier(.3, .8, .2, 1); --cw: 264px; /* compact width before the scale */ --step: 84.67px; /* (cw - 10) / 3 */
+  pointer-events: none; }
+.wide-scale { transform-origin: 50% 100%; transition: transform 340ms var(--ease); }
+
+/* the glass: two halves, each clipped at the midline, sliding in. Shadow spills up/down freely. */
+.wide-half { position: absolute; top: 0; bottom: 0; overflow-x: clip; overflow-y: visible; }
+.wide-half-l { left: -40px; right: 50%; }
+.wide-half-r { left: 50%; right: -40px; }
+.wide-skin { position: absolute; top: 0; bottom: 0; width: calc(100% - 38px); pointer-events: auto;
+  transition: transform 340ms var(--ease); will-change: transform; }
+.wide-half-l .wide-skin { left: 40px; border-radius: 999px 0 0 999px; }
+.wide-half-r .wide-skin { left: -2px; border-radius: 0 999px 999px 0; }
+.wide-skin { box-shadow: 0 14px 36px -12px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .1), inset 0 0 0 1px rgb(255 255 255 / .08); }
+[data-mode="light"] .wide-skin { box-shadow: 0 14px 36px -14px rgb(0 0 0 / .28), inset 0 0 0 1px rgb(0 0 0 / .06); }
+
+/* the open tab: a soft, lighter pill riding a tab-wide track */
+.wide-track { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 3);
+  transform: translateX(calc(var(--i) * 100%)); will-change: transform;
+  transition: transform 300ms var(--ease); }
+/* fills the tab, so it sits an even 5px inside the bar's rounded end; in compact it clips (not resizes) to
+   the narrower tab, again 5px all round */
+.wide-on { position: absolute; inset: 0; border-radius: 999px; clip-path: inset(0 0 round 999px);
+  transition: clip-path 340ms var(--ease);
+  background: rgb(255 255 255 / .12); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12); }
+.wide-on-ink { color: #fff; }
+[data-mode="light"] .wide-on { background: rgb(0 0 0 / .07); box-shadow: none; }
+[data-mode="light"] .wide-on-ink { color: var(--v-ink, #0c0c0d); }
+[data-theme="classic"] .wide-on { background: var(--brand); }
+[data-theme="classic"] .wide-on-ink { color: var(--brand-ink); }
+
+.wide-tab { position: relative; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+  transition: color 160ms ease-out, transform 340ms var(--ease); }
+.wide-icon { transform: translateY(-7px); transition: transform 340ms var(--ease); }
+.wide-label { position: absolute; left: 50%; top: calc(50% + 9px); white-space: nowrap;
+  transform: translateX(-50%); opacity: 1;
+  transition: opacity 180ms ease-out 100ms, transform 340ms var(--ease); }
+.wide-icon, .wide-label, .wide-tab { will-change: transform; }
+.wide-tab:active > .wide-icon { transform: translateY(-7px) scale(.88); transition-duration: 120ms; }
+
+/* compact: 264px wide before the .818 scale = 216 x 54 on screen */
+.wide-bar[data-compact] .wide-scale { transform: scale(.818); }
+.wide-bar[data-compact] .wide-half-l .wide-skin { transform: translateX(calc(100% - 2px - var(--cw) / 2)); }
+.wide-bar[data-compact] .wide-half-r .wide-skin { transform: translateX(calc(var(--cw) / 2 + 2px - 100%)); }
+.wide-bar[data-compact] .wide-track { transform: translateX(calc(100% + (var(--i) - 1) * var(--step))); }
+.wide-bar[data-compact] .wide-on { clip-path: inset(0 calc(50% - var(--step) / 2) round 999px); }
+.wide-bar[data-compact] .wide-tab { transform: translateX(calc((var(--i) - 1) * (var(--step) - 100%))); }
+.wide-bar[data-compact] .wide-icon { transform: scale(1.18); }
+.wide-bar[data-compact] .wide-tab:active > .wide-icon { transform: scale(1.04); }
+.wide-bar[data-compact] .wide-label { opacity: 0; transform: translateX(-50%) translateY(6px) scale(.85);
+  transition: opacity 110ms ease-out, transform 340ms var(--ease); }
+
+@media (prefers-reduced-motion: reduce) { .wide-on, .wide-scale, .wide-skin, .wide-track, .wide-tab, .wide-icon, .wide-label { transition: none; } }
+
+/* dark: the bar must read against a near-black page. Lighter glass, a crisp rim, brighter idle icons. */
+[data-theme="vivid"]:not([data-mode="light"]) .wide-skin { background: rgb(44 44 48 / .82);
+  box-shadow: 0 14px 36px -12px rgb(0 0 0 / .7), inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(255 255 255 / .13); }
+[data-theme="vivid"]:not([data-mode="light"]) .wide-tab:not(.wide-on-ink) { color: rgb(255 255 255 / .62); }
+[data-theme="vivid"]:not([data-mode="light"]) .wide-on { background: rgb(255 255 255 / .16); }

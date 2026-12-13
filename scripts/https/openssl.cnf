@@ -1,0 +1,8 @@
+[req]
+distinguished_name=dn
+x509_extensions=ext
+prompt=no
+[dn]
+CN=solo-dex dev
+[ext]
+subjectAltName=IP:10.105.151.130,IP:192.168.1.189,IP:127.0.0.1,IP:100.75.164.106,DNS:localhost

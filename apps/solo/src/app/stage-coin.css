@@ -1,0 +1,84 @@
+/* ── Home stage asset: coin + glossy ripples (stage-coin.tsx) ── */
+/* the rings fade out on their left side before they reach the balance copy, so the text stays clean */
+.stage-ripples { position: absolute; left: 50%; top: 50%; translate: -50% -50%; overflow: visible;
+  -webkit-mask-image: linear-gradient(to right, transparent 14%, rgb(0 0 0 / .35) 30%, #000 46%);
+  mask-image: linear-gradient(to right, transparent 14%, rgb(0 0 0 / .35) 30%, #000 46%); }
+.stage-ripple { transform-box: view-box; transform-origin: 0 0; animation: stage-ripple 14s linear infinite; }
+@keyframes stage-ripple {
+  0%   { transform: scale(.3); opacity: 0; }
+  25%  { opacity: 1; }
+  65%  { opacity: .45; }
+  100% { transform: scale(1); opacity: 0; }
+}
+/* the coin, held at a tilt in 3D: it drifts between a few angles, never flips, and the light band slides with it */
+.stage-coin-3d { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; translate: -50% -50%; perspective: 520px;
+  filter: drop-shadow(0 12px 16px rgb(0 0 0 / .5)); }
+.stage-coin-body { position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+  transform: rotateX(14deg) rotateY(-24deg); animation: stage-coin-drift 9s ease-in-out infinite; }
+.stage-coin-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.stage-coin-sheen { animation: stage-coin-sheen 9s ease-in-out infinite; }
+@keyframes stage-coin-drift {
+  0%, 100% { transform: rotateX(14deg) rotateY(-24deg) rotateZ(-4deg); }
+  30%      { transform: rotateX(6deg)  rotateY(-6deg)  rotateZ(1deg); }
+  55%      { transform: rotateX(18deg) rotateY(-14deg) rotateZ(-2deg); }
+  78%      { transform: rotateX(4deg)  rotateY(-30deg) rotateZ(-6deg); }
+}
+/* the band tracks the turn: as the coin swings toward you the light crosses toward its right */
+@keyframes stage-coin-sheen {
+  0%, 100% { transform: translateX(-18px); }
+  30%      { transform: translateX(10px); }
+  55%      { transform: translateX(-4px); }
+  78%      { transform: translateX(-26px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-ripple { animation: none; opacity: calc(.8 - var(--r) * .14); transform: scale(calc(.3 + var(--r) * .22)); }
+  .stage-coin-body, .stage-coin-sheen { animation: none; }
+}
+
+/* stage slides: a quick lift-in when the micro menu switches them */
+.stage-swap { animation: stage-swap 320ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes stage-swap { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } }
+@media (prefers-reduced-motion: reduce) { .stage-swap { animation: none; } }
+
+/* stage themes: a slide can repaint the whole banner. Sits under the grain (.v-hero::after is z -1). */
+.stage-bg { position: absolute; inset: 0; z-index: -3; pointer-events: none; transition: opacity 420ms cubic-bezier(.2, .8, .2, 1); }
+.stage-bg-violet {
+  background:
+    radial-gradient(70% 80% at 82% 32%, #a58bff 0%, transparent 70%),
+    radial-gradient(90% 110% at 10% 100%, #3a1bd1 0%, transparent 75%),
+    linear-gradient(160deg, #7b5bff 0%, #5a36f2 50%, #3417b8 100%);
+}
+/* the cash slide: still the dark grain field, lit by a green glow pouring down from the top edge */
+.stage-bg-glow {
+  /* a soft glow rising from the bottom edge under the coin, so the left side (where the balance sits) stays dark
+     and the text keeps its contrast. Eased falloff: it reads as light, not a gradient. */
+  background:
+    radial-gradient(56% 64% at 78% 84%,
+      rgb(150 240 80 / .26) 0%, rgb(150 240 80 / .18) 28%, rgb(150 240 80 / .085) 55%, rgb(150 240 80 / .024) 80%, transparent 100%);
+}
+
+/* ── Profile slide asset: avatar + progress ring (profile-ring.tsx) ── */
+.profile-ring-arc { stroke-dashoffset: var(--off); animation: profile-ring-draw 1100ms cubic-bezier(.2, .8, .2, 1) 120ms backwards; }
+@keyframes profile-ring-draw { from { stroke-dashoffset: var(--len); } }
+.profile-ring-bead { animation: profile-ring-bead 500ms ease-out 1000ms backwards; }
+@keyframes profile-ring-bead { from { opacity: 0; } }
+.profile-ring-chip {
+  translate: -50% -50%;
+  background: rgb(255 255 255 / .16);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .32), 0 6px 16px -6px rgb(20 0 80 / .5);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  animation: profile-ring-float 4.8s ease-in-out infinite alternate;
+}
+@keyframes profile-ring-float { from { transform: translateY(-2px); } to { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .profile-ring-arc, .profile-ring-bead, .profile-ring-chip { animation: none; }
+}
+
+/* the balance in polished metal: bright top, a soft horizon band across the middle (kept light so the number reads),
+   a cool lower half and a lit bottom edge, like chrome lettering. A soft shadow lifts it off the stage. */
+.metal-text {
+  background: linear-gradient(180deg,
+    #ffffff 0%, #f6f7f4 26%, #dcdfd9 44%, #b9beb7 51%, #d3d7d0 57%, #f1f3ef 72%, #ffffff 86%, #dfe2dc 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / .45)) drop-shadow(0 6px 14px rgb(0 0 0 / .35));
+}

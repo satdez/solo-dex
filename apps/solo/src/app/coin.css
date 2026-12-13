@@ -1,0 +1,99 @@
+/* The Solo bolt coin (the "o" in the wordmark), copied from the SCK project: apps/sck/src/app/globals.css,
+   generated there by apps/sck/scripts/gen-motion-css.mjs. A toss: wind-up dip, parabolic flight with a constant
+   spin, squash-and-hop landing; mid-air it flashes gold. */
+@property --s { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --o { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --f { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.coin-rim, .coin-face { transform-box: fill-box; transform-origin: center; }
+.coin { transform-box: fill-box; transform-origin: 50% 100%; }
+.coin-rim { transform: translateX(calc(var(--k) * var(--o))) scaleX(var(--s)); }
+.coin-face { transform: translateX(var(--f)) scaleX(var(--s)); }
+.hl { --coin-delay: 950ms; }
+.hl.hov { --coin-delay: 0ms; }
+
+.hl.cg .coin { animation: coin 1300ms linear var(--coin-delay, 700ms) both; }
+@keyframes coin {
+  0% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 1; }
+  1.7% { --s: 1; --o: 0px; --f: 0px; translate: 0 2.557%; scale: 1 0.97; }
+  3.3% { --s: 1; --o: 0px; --f: 0px; translate: 0 4.057%; scale: 1 0.952; }
+  5% { --s: 1; --o: 0px; --f: 0px; translate: 0 3.88%; scale: 1 0.954; }
+  6.7% { --s: 1; --o: 0px; --f: 0px; translate: 0 2.1%; scale: 1 0.975; }
+  8.3% { --s: 0.998; --o: 0.093px; --f: 0.186px; translate: 0 -0.774%; scale: 1 1; }
+  10% { --s: 0.94; --o: 0.547px; --f: 1.094px; translate: 0 -4.537%; scale: 1 1; }
+  11.7% { --s: 0.802; --o: 0.955px; --f: 1.911px; translate: 0 -8.12%; scale: 1 1; }
+  13.3% { --s: 0.597; --o: 1.283px; --f: 2.567px; translate: 0 -11.523%; scale: 1 1; }
+  15% { --s: 0.342; --o: 1.504px; --f: 3.007px; translate: 0 -14.745%; scale: 1 1; }
+  16.7% { --s: 0.058; --o: 1.597px; --f: 3.195px; translate: 0 -17.788%; scale: 1 1; }
+  18.3% { --s: 0.231; --o: 1.557px; --f: -3.114px; translate: 0 -20.651%; scale: 1 1; }
+  20% { --s: 0.5; --o: 1.386px; --f: -2.771px; translate: 0 -23.333%; scale: 1 1; }
+  21.7% { --s: 0.727; --o: 1.098px; --f: -2.196px; translate: 0 -25.836%; scale: 1 1; }
+  23.3% { --s: 0.894; --o: 0.718px; --f: -1.436px; translate: 0 -28.158%; scale: 1 1; }
+  25% { --s: 0.985; --o: 0.278px; --f: -0.556px; translate: 0 -30.301%; scale: 1 1; }
+  26.7% { --s: 0.993; --o: -0.186px; --f: 0.371px; translate: 0 -32.263%; scale: 1 1; }
+  28.3% { --s: 0.918; --o: -0.634px; --f: 1.267px; translate: 0 -34.046%; scale: 1 1; }
+  30% { --s: 0.766; --o: -1.028px; --f: 2.057px; translate: 0 -35.648%; scale: 1 1; }
+  31.7% { --s: 0.55; --o: -1.337px; --f: 2.674px; translate: 0 -37.07%; scale: 1 1; }
+  33.3% { --s: 0.287; --o: -1.533px; --f: 3.066px; translate: 0 -38.313%; scale: 1 1; }
+  35% { --s: 0.04; --o: -1.6px; --f: 3.2px; translate: 0 -39.375%; scale: 1 1; }
+  36.7% { --s: 0.287; --o: -1.533px; --f: -3.066px; translate: 0 -40.257%; scale: 1 1; }
+  38.3% { --s: 0.55; --o: -1.337px; --f: -2.674px; translate: 0 -40.959%; scale: 1 1; }
+  40% { --s: 0.766; --o: -1.028px; --f: -2.057px; translate: 0 -41.481%; scale: 1 1; }
+  41.7% { --s: 0.918; --o: -0.634px; --f: -1.267px; translate: 0 -41.824%; scale: 1 1; }
+  43.3% { --s: 0.993; --o: -0.186px; --f: -0.371px; translate: 0 -41.986%; scale: 1 1; }
+  45% { --s: 0.985; --o: 0.278px; --f: 0.556px; translate: 0 -41.968%; scale: 1 1; }
+  46.7% { --s: 0.894; --o: 0.718px; --f: 1.436px; translate: 0 -41.77%; scale: 1 1; }
+  48.3% { --s: 0.727; --o: 1.098px; --f: 2.196px; translate: 0 -41.391%; scale: 1 1; }
+  50% { --s: 0.5; --o: 1.386px; --f: 2.771px; translate: 0 -40.833%; scale: 1 1; }
+  51.7% { --s: 0.231; --o: 1.557px; --f: 3.114px; translate: 0 -40.095%; scale: 1 1; }
+  53.3% { --s: 0.058; --o: 1.597px; --f: -3.195px; translate: 0 -39.177%; scale: 1 1; }
+  55% { --s: 0.342; --o: 1.504px; --f: -3.007px; translate: 0 -38.079%; scale: 1 1; }
+  56.7% { --s: 0.597; --o: 1.283px; --f: -2.567px; translate: 0 -36.8%; scale: 1 1; }
+  58.3% { --s: 0.802; --o: 0.955px; --f: -1.911px; translate: 0 -35.342%; scale: 1 1; }
+  60% { --s: 0.94; --o: 0.547px; --f: -1.094px; translate: 0 -33.704%; scale: 1 1; }
+  61.7% { --s: 0.998; --o: 0.093px; --f: -0.186px; translate: 0 -31.885%; scale: 1 1; }
+  63.3% { --s: 0.973; --o: -0.369px; --f: 0.738px; translate: 0 -29.887%; scale: 1 1; }
+  65% { --s: 0.866; --o: -0.8px; --f: 1.6px; translate: 0 -27.708%; scale: 1 1; }
+  66.7% { --s: 0.686; --o: -1.164px; --f: 2.328px; translate: 0 -25.35%; scale: 1 1; }
+  68.3% { --s: 0.449; --o: -1.43px; --f: 2.86px; translate: 0 -22.811%; scale: 1 1; }
+  70% { --s: 0.174; --o: -1.576px; --f: 3.151px; translate: 0 -20.093%; scale: 1 1; }
+  71.7% { --s: 0.116; --o: -1.589px; --f: -3.178px; translate: 0 -17.194%; scale: 1 1; }
+  73.3% { --s: 0.396; --o: -1.469px; --f: -2.938px; translate: 0 -14.115%; scale: 1 1; }
+  75% { --s: 0.643; --o: -1.226px; --f: -2.451px; translate: 0 -10.856%; scale: 1 1; }
+  76.7% { --s: 0.835; --o: -0.879px; --f: -1.758px; translate: 0 -7.418%; scale: 1 1; }
+  78.3% { --s: 0.958; --o: -0.459px; --f: -0.918px; translate: 0 -3.799%; scale: 1 1; }
+  80% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 1; }
+  81.7% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 0.932; }
+  83.3% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 0.9; }
+  85% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 0.922; }
+  86.7% { --s: 1; --o: 0px; --f: 0px; translate: 0 -3.079%; scale: 1 0.985; }
+  88.3% { --s: 1; --o: 0px; --f: 0px; translate: 0 -5.474%; scale: 1 1; }
+  90% { --s: 1; --o: 0px; --f: 0px; translate: 0 -6.652%; scale: 1 1; }
+  91.7% { --s: 1; --o: 0px; --f: 0px; translate: 0 -6.35%; scale: 1 1; }
+  93.3% { --s: 1; --o: 0px; --f: 0px; translate: 0 -4.637%; scale: 1 1; }
+  95% { --s: 1; --o: 0px; --f: 0px; translate: 0 -1.893%; scale: 1 1; }
+  96.7% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 1; }
+  98.3% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 1; }
+  100% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 1; }
+}
+
+.coin-o { --coin-delay: 700ms; display: inline-block; width: 0.55em; height: 0.55em; vertical-align: -0.02em; margin: 0 0.012em 0 0.016em; }
+.coin-o.hov { --coin-delay: 0ms; }
+/* mid-air the coin turns gold, then back to its own colour before it lands. Kept outside the generated
+   motion block above; it runs on the same clock as the toss (1300ms, same delay): flight is 8% to 80% */
+.coin-gold { opacity: 0; }
+.hl.cg .coin-gold { animation: coin-gold 1300ms linear var(--coin-delay, 700ms) both; }
+@keyframes coin-gold {
+  0%, 10% { opacity: 0; }
+  24%, 60% { opacity: 1; }
+  76%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .coin-gold { animation: none !important; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hl .coin { animation: none !important; } }
+
+/* white wordmark (Solo Home stage): letters white, the coin a white face with a soft grey edge so the spin still
+   reads; it still flashes gold mid-air */
+.solo-wm-white {
+  --ui-brand: #fff;
+  --coin-face-0: #ffffff; --coin-face-1: #f4f4f2; --coin-face-2: #dcdcd8;
+  --coin-rim-0: #c9c9c5; --coin-rim-1: #ffffff; --coin-rim-2: #a9a9a5; --coin-rim-3: #7d7d79; --coin-rim-4: #b5b5b1;
+}
