@@ -125,3 +125,231 @@ A 3 by 1 row of three separate dim glowing glass objects on black, each centred 
 2 an empty wallet, lime;
 3 a map pin with a small question mark shaped from a curved line, cyan (no letters).
 ```
+
+---
+
+## 8. SCK tool charms (`sheet-sck-tools.png`, 4 × 3 grid, 1:1)
+Used for: the SCK Home tool cards (DM automation, Digital store), the Add-ons row (Paid calls, Priority DM, Tips), and the Coming soon chips.
+They match the charms on the hero keychain (`apps/sck/public/hero/sck-keychain.webp`), not the glass style above, so **don't paste the style block** for this one.
+Unlike the other sheets, this is generated on flat white and cut out, because the charms are opaque enamel and chrome, not glow.
+```
+A 4 by 3 grid of twelve separate keychain charms, evenly spaced, each centred in its own cell, all at the same size and the same straight-on, slightly-from-above three-quarter angle. Every charm is a chunky, puffy enamel pendant set in a thick polished silver chrome bezel, like a premium metal keyring charm: glossy domed enamel fill with a soft colour gradient, crisp bright specular highlights along the chrome rim, a small polished silver jump-ring loop at the top centre. Simple bold silhouettes that read clearly at 40 pixels. Studio product lighting, softbox from the upper left, realistic chrome reflections, very high detail, photoreal 3D render. Pure flat white background #ffffff, no floor, no cast shadow on the ground, no chains, no keyring, nothing touching between cells. No text, no letters, no numbers, no logos, no watermark. In this order:
+1 sck.bio page: a globe with meridian lines, lime green #a8ff3e to teal enamel;
+2 DM automation: a chat bubble with three dots and a tiny spark, hot pink #ff2e88 to magenta enamel;
+3 Digital store: a shopping bag with a folded top, violet #7d5cff to blue enamel;
+4 Paid calls: a classic telephone handset, lime green #a8ff3e to yellow-green enamel;
+5 Priority DM: a lightning bolt, red #ff3b30 to orange enamel;
+6 Tips: a takeaway coffee cup with a lid and sleeve, orange #ff8a1f to amber enamel;
+7 Link analytics: three rising rounded bars, cyan #26e0d0 to blue enamel;
+8 Media kit: a document page with a folded corner, sky blue #2f9bff to violet enamel;
+9 Content calendar: a calendar page with two rings on top, coral red #ff5b4d to pink enamel;
+10 Caption writer: a fountain pen nib, magenta #ff2e88 to purple enamel;
+11 Payouts: a wallet with a coin peeking out, sun yellow #ffcc2e to orange enamel;
+12 Inbox: an open tray with a letter dropping in, blue #2f6bff to cyan enamel.
+```
+If it adds chains, text or a keyring: regenerate with "isolated single charms only, no chain". If the chrome turns gold, add "silver chrome only, no gold".
+Cutting: remove the white background, export each cell as a transparent PNG (about 512 px), named in the order above:
+`globe, dm, store, call, priority, tips, analytics, mediakit, calendar, caption, payouts, inbox`.
+
+---
+
+## 9. SCK neon add-on (`icon-assets/sck-neon/sheet-raw-2.png`, 4 × 3 grid, 4:3)
+The neon glass set the SCK app uses in Vivid (`apps/sck/public/icons/neon`, cut from `icon-assets/sck-neon/sheet-raw.png`) has twelve tools.
+Everything else still borrows from older sets or falls back to line icons. This sheet fills those gaps so every 3D icon in Vivid matches:
+
+| # | File name | Where it shows today | Today's icon |
+|---|---|---|---|
+| 1 | `paid-collab` | Inbox › Inbox tab | Studio set (hand with coin) |
+| 2 | `open-collab` | Inbox › Requests tab | Studio set (megaphone) |
+| 3 | `sales` | Store › Sales tab | Studio set (cash and coin) |
+| 4 | `shop-page` | Store › Shop page tab | Studio set (boost) |
+| 5 | `link` | DM automation › "Send a link" template | line icon (no neon object) |
+| 6 | `profile` | DM automation › "Grow followers" template; connect step "See your profile" | line icon |
+| 7 | `deals` | Payouts › Active deals tile; DM automation › "Brand deal code" template; Get-the-app sheet | line icon |
+| 8 | `home` | Home tab (Classic theme with Neon objects) | line icon |
+| 9 | `pro` | Pro badge and card | line icon |
+| 10 | `coins` | coin balances | line icon |
+| 11 | `escrow` | Payouts › In escrow tile; thread event "₹X secured in escrow" | line icon |
+| 12 | `launch` | go-live moments | line icon |
+
+**Paste the style block first** (this set is glass on black, unlike sheet 8). In Gemini, also **attach `icon-assets/sck-neon/sheet-raw.png` as a reference image**, then send:
+```
+Match the attached reference sheet exactly: the same frosted glass lit from inside, the same soft outer glow and bloom, the same chunky rounded silhouettes, the same size of object within its cell, the same straight-on camera, on the same pure black. This is a second sheet for the same icon set.
+A 4 by 3 grid of twelve separate glowing frosted glass objects, evenly spaced, each centred in its own cell on black, nothing touching between cells, in this order:
+1 paid collab: two hands meeting in a handshake, lime green #a8ff3e with a teal edge;
+2 open request: a megaphone pointing up and to the right, hot pink #ff2e88 with an orange edge;
+3 sales: a folded banknote with one coin resting on it, cyan #26e0d0 with a blue edge;
+4 shop page: a small storefront with a scalloped awning, violet #7d5cff with a blue edge;
+5 link: two interlocked rounded chain links, cyan #26e0d0 with a blue edge;
+6 profile: a simple person bust, a round head over rounded shoulders, violet #7d5cff with a blue edge;
+7 brand deal: a briefcase with a handle, orange #ff5b1f with a pink edge;
+8 home: a simple house with a pitched roof and a rounded door, lime green #a8ff3e with a teal edge;
+9 pro: a faceted gemstone, hot pink #ff2e88 with a violet edge;
+10 coins: a short stack of three round coins, sun yellow #ffcc2e with an orange edge;
+11 escrow: a closed padlock, blue #2f6bff with a cyan edge;
+12 launch: a small rocket pointing up and to the right with a soft flame, orange #ff5b1f with a sun yellow edge.
+No text, no letters, no numbers, no symbols on any object.
+```
+If the glass comes out more transparent or more glossy than the reference, add "frosted, matte, lit from inside, same as the reference" and regenerate.
+If anything carries a ₹ or $ sign, a letter or a number, regenerate with "plain shapes, no symbols".
+
+Save the result as `icon-assets/sck-neon/sheet-raw-2.png` and tell Claude: it cuts the sheet into `apps/sck/public/icons/neon/` with the same script as the first sheet, then switches the screens listed above over to the new icons.
+
+Already wired: the Payouts tiles (In escrow, Active deals) ask for `escrow` and `deals`, and show line icons until this sheet is cut.
+
+---
+
+## 10. SCK neon add-on 2 (`icon-assets/sck-neon/sheet-raw-3.png`, 4 × 3 grid, 4:3)
+A sweep of the main screens (Home, Inbox and threads, Store, Payouts, DM automation, sheets) for line icons sitting in a tile or well.
+Spots that an existing neon object already covers just get wired: the empty Inbox (`inbox`), "No orders" (`store`), "No payouts" and "₹X paid to you" (`payouts`), "No automations" and "Pick a chat" (`dm-automation`), and the Priority DM badge on a buyer's photo (`priority-dm`).
+The Instagram connect tile keeps Instagram's own glyph. This sheet covers the rest:
+
+| # | File name | Where it shows today | Today's line icon |
+|---|---|---|---|
+| 1 | `approved` | thread event "approved the draft"; Store "You're all caught up" | CheckCircle |
+| 2 | `draft` | thread event "submitted draft v2"; deal upload box | FileVideo, Upload |
+| 3 | `revision` | thread event "asked for changes"; Store › Refund | MessageSquareWarning |
+| 4 | `post-live` | thread event "Post is live" | Link |
+| 5 | `bank` | Payouts › "Paid out to" account | Landmark |
+| 6 | `alerts` | Get-the-app sheet › "Instant alerts" | BellRing |
+| 7 | `upload` | Get-the-app sheet › "Big video drafts upload in the background" | UploadCloud |
+| 8 | `send` | DM automation › connect step "Send DMs for you" | Send |
+| 9 | `smart-match` | DM automation › rule editor "Smart match" (Pro) | Sparkles |
+| 10 | `followers` | DM automation › rule editor "Ask for a follow" | UserPlus |
+| 11 | `email` | DM automation › "Ask for their email", connect step | AtSign |
+| 12 | `verified` | claim success "….sck.bio is yours"; public page trust row | Check, BadgeCheck |
+
+**Paste the style block first**, attach `icon-assets/sck-neon/sheet-raw.png` as the reference again, then send:
+```
+Match the attached reference sheet exactly: the same frosted glass lit from inside, the same soft outer glow and bloom, the same chunky rounded silhouettes, the same size of object within its cell, the same straight-on camera, on the same pure black. This is a third sheet for the same icon set.
+A 4 by 3 grid of twelve separate glowing frosted glass objects, evenly spaced, each centred in its own cell on black, nothing touching between cells, in this order:
+1 approved: a round disc with a thick check mark raised on it, lime green #a8ff3e with a teal edge;
+2 draft: a clapperboard with its striped top slightly open, violet #7d5cff with a blue edge;
+3 revision: a circular arrow looping back on itself, sun yellow #ffcc2e with an orange edge;
+4 post live: a rounded square with a play triangle raised on it and a small glowing dot at its top right corner, hot pink #ff2e88 with an orange edge;
+5 bank: a small classical bank building with a triangular roof and four columns, cyan #26e0d0 with a blue edge;
+6 alerts: a bell with a small clapper, orange #ff5b1f with a sun yellow edge;
+7 upload: a rounded cloud with an arrow rising out of it, blue #2f6bff with a cyan edge;
+8 send: a paper plane, cyan #26e0d0 with a blue edge;
+9 smart match: three four-pointed sparkle stars of different sizes, violet #7d5cff with a pink edge;
+10 followers: two simple person busts side by side, the front one larger, hot pink #ff2e88 with a violet edge;
+11 email: a closed envelope, lime green #a8ff3e with a teal edge;
+12 verified: a scalloped rosette badge with a check mark raised on it, blue #2f6bff with a violet edge.
+No text, no letters, no numbers, no ₹ or $ signs, no other symbols on any object.
+```
+The two check marks (1 and 12) are the only marks allowed. If anything else carries a letter, number or symbol, regenerate with "plain shapes, no symbols".
+
+Save the result as `icon-assets/sck-neon/sheet-raw-3.png`. Claude cuts it into `apps/sck/public/icons/neon/`, then wires every spot in both tables. Line icons stay as the fallback whenever 3D objects are off.
+
+## 11. Glass icons add-on (`sheet-extras.png`, 4 × 3 grid, 4:3)
+Used for: more moment icons in the same look as the 2026-12-14 sheet (globe, chat, bag, phone, bolt, coffee, bars, page, calendar, pen nib, wallet, inbox tray). None of these repeat an object from sheets 2, 4 or 5. Paste the style block first, then:
+```
+A 4 by 3 grid of twelve separate small glowing glass objects, evenly spaced with generous black space between them, each centred in its own cell, all the same size and drawn from the same straight-on camera, in this order:
+1 notifications: a rounded bell, hot pink;
+2 rewards: a gift box with a soft ribbon bow, violet;
+3 content: a compact camera with a round lens, cyan;
+4 podcast: a microphone on a short stand, orange;
+5 goal: a bullseye target of three rings, hot pink;
+6 deadline: an hourglass, sun yellow;
+7 private: a padlock, violet;
+8 search: a magnifying glass, cyan;
+9 offer: a price tag with a round hole, orange;
+10 approved: a check mark inside a circle, lime;
+11 earnings: a short stack of three glass coins, lime;
+12 insights: a pie chart with one wedge pulled out, violet.
+Each object simple enough to read at 40 pixels, one hue each with only a hint of its partner hue at the edge.
+```
+
+## 12. Shared glass set for Solo + Hyperlocal (`sheet-glass-c/d/e/f.png`, 4 × 3 grids, 4:3)
+One icon family across SCK, Solo and Hyperlocal, in the look of sheets made on 2026-12-14 (A: globe, chat, bag, phone, bolt, coffee, bars, page, calendar, pen nib, wallet, inbox; B = section 11). These four sheets cover every remaining moment icon the two apps use: Solo's studio set, the Lucide icons on Solo moments, Hyperlocal's categories and its 3D/studio sets, and the brand side (outlet, standee, footfall). Pure UI chrome (arrows, chevrons, plus, copy, more, sun/moon) stays as line icons. Send in the same Gemini chat, after the style block.
+
+Sheet C, rewards and progress:
+```
+Same style as before. A 4 by 3 grid of twelve separate small glowing glass objects, evenly spaced with generous black space, each centred in its own cell, same size, same straight-on camera, in this order:
+1 a trophy cup, sun yellow; 2 a medal hanging from a short ribbon, orange; 3 a crown with three rounded points, violet; 4 a flame, orange;
+5 a rocket with rounded fins, hot pink; 6 a four-point sparkle star, lime; 7 a five-point star with rounded tips, sun yellow; 8 a heart, hot pink;
+9 a banknote with a plain round centre mark, lime; 10 a bank building with three columns and a triangular roof, cyan; 11 a credit card with a chip, violet; 12 a zig-zag arrow rising to the upper right, lime.
+No numbers or currency signs on the banknote, card or medal. Each object readable at 40 pixels.
+```
+
+Sheet D, creating and submitting:
+```
+Same style as before. A 4 by 3 grid of twelve separate small glowing glass objects, evenly spaced with generous black space, each centred in its own cell, same size, same straight-on camera, in this order:
+1 an eye, violet; 2 a play triangle inside a rounded square, hot pink; 3 a tall rounded phone-story card with a segmented progress bar along its top, orange; 4 a paper plane, cyan;
+5 a cloud with an upward arrow, cyan; 6 a scalloped badge with a check mark, cyan; 7 a shield with a check mark, lime; 8 a clipboard with a check mark, lime;
+9 a pencil, sun yellow; 10 a paperclip, violet; 11 an envelope, violet; 12 two linked chain rings, cyan.
+The check marks are the only marks allowed. Each object readable at 40 pixels.
+```
+
+Sheet E, people, places and the outlet side:
+```
+Same style as before. A 4 by 3 grid of twelve separate small glowing glass objects, evenly spaced with generous black space, each centred in its own cell, same size, same straight-on camera, in this order:
+1 a single person bust, violet; 2 two person busts side by side, hot pink; 3 a briefcase, orange; 4 a small storefront with a striped awning, hot pink;
+5 a map pin, cyan; 6 a folded paper map, cyan; 7 a ticket stub with notched edges, sun yellow; 8 a QR code tile made of a few chunky rounded blocks, lime;
+9 a scan frame of four rounded corner brackets around a small dot, lime; 10 a blank A-frame standee sign, orange; 11 a pair of footprints, violet; 12 a megaphone, hot pink.
+No faces on the busts, nothing written on the sign or ticket. Each object readable at 40 pixels.
+```
+
+Sheet F, Hyperlocal categories and status:
+```
+Same style as before. A 4 by 3 grid of twelve separate small glowing glass objects, evenly spaced with generous black space, each centred in its own cell, same size, same straight-on camera, in this order:
+1 open scissors, hot pink; 2 a game controller, violet; 3 a crossed fork and knife, orange; 4 a dumbbell, lime;
+5 a croissant, sun yellow; 6 a round clock face with two hands, cyan; 7 a flag on a short pole, hot pink; 8 two curved arrows chasing each other in a loop, lime;
+9 a rounded warning triangle with an exclamation mark, orange; 10 a circle with a question mark, cyan; 11 a circle with a lowercase i, violet; 12 a circle with an X, hot pink.
+The exclamation mark, question mark, i and X are the only marks allowed. Each object readable at 40 pixels.
+```
+
+---
+
+## 13. Hyperlocal neon (`icon-assets/sck-neon/sheet-raw-4.png`, 4 × 4 grid, 1:1)
+> **Overlap:** sheets 11 and 12 (a shared SCK + Solo + Hyperlocal plan, written in another session today) cover most of sheets 9, 10 and 13. Sheet F has the Hyperlocal categories, E has the map pin and QR, C has the trophy and flame, and 11 has the bell, gift, camera, hourglass, padlock, coins and check. Generate one route, not both: **11 + 12 (C–F)** for one family across all three apps, or **9 + 10 + 13** for exactly the SCK and Hyperlocal gaps listed in their tables.
+
+Hyperlocal's category filters and moment icons, in the same neon glass as the SCK set, so both apps share one 3D language.
+Today Hyperlocal uses the older Studio set (`apps/hyperlocal/public/icons/3d`) and, in Vivid, line glyphs inside glass orbs.
+Its coin, wallet, megaphone, verified and success icons come from SCK sheets 9 and 10 (`coins`, `payouts`, `open-collab`, `verified`, `approved`), so they aren't repeated here.
+Colours follow Hyperlocal's roles: cyan local, lime money and health, pink social, violet rewards, sun passes and food, orange urgency.
+
+| # | File name | Where it shows |
+|---|---|---|
+| 1 | `all` | filter: All |
+| 2 | `cafe` | filter: Cafe |
+| 3 | `salon` | filter: Salon |
+| 4 | `gamezone` | filter: Game zone |
+| 5 | `restaurant` | filter: Restaurant |
+| 6 | `gym` | filter: Gym |
+| 7 | `bakery` | filter: Bakery |
+| 8 | `nearby` | map, distance, "near you" |
+| 9 | `qr` | scan to redeem |
+| 10 | `gift` | rewards |
+| 11 | `trophy` | wins, leaderboards |
+| 12 | `hourglass` | time left on an offer |
+| 13 | `fire` | trending, streaks |
+| 14 | `story` | post a story |
+| 15 | `reel` | post a reel |
+| 16 | `camera` | take a photo |
+
+**Paste the style block first**, attach `icon-assets/sck-neon/sheet-raw.png` as the reference, then send:
+```
+Match the attached reference sheet exactly: the same frosted glass lit from inside, the same soft outer glow and bloom, the same chunky rounded silhouettes, the same straight-on camera, on the same pure black. This sheet has a 4 by 4 grid instead of 4 by 3, but each object must be the same size relative to its cell as in the reference.
+A 4 by 4 grid of sixteen separate glowing frosted glass objects, evenly spaced, each centred in its own cell on black, nothing touching between cells, in this order:
+1 all: one large four-pointed sparkle star with a small one beside it, cyan #26e0d0 with a blue edge;
+2 cafe: a coffee cup on a saucer with a soft curl of steam, sun yellow #ffcc2e with an orange edge;
+3 salon: an open pair of hair scissors, hot pink #ff2e88 with an orange edge;
+4 game zone: a game controller with rounded grips, violet #7d5cff with a blue edge;
+5 restaurant: a crossed fork and knife, orange #ff5b1f with a pink edge;
+6 gym: a dumbbell, lime green #a8ff3e with a teal edge;
+7 bakery: a croissant, sun yellow #ffcc2e with an orange edge;
+8 nearby: a map pin, cyan #26e0d0 with a blue edge;
+9 qr: a rounded square with a simple blocky grid pattern raised on it, like an abstract QR code, cyan #26e0d0 with a blue edge;
+10 gift: a gift box with a ribbon bow, hot pink #ff2e88 with a violet edge;
+11 trophy: a trophy cup with two handles, sun yellow #ffcc2e with an orange edge;
+12 hourglass: an hourglass with sand mid-fall, violet #7d5cff with a blue edge;
+13 fire: a single flame, orange #ff5b1f with a sun yellow edge;
+14 story: a tall rounded phone-shaped card with a glowing ring around its edge, hot pink #ff2e88 with an orange edge;
+15 reel: a rounded square with a play triangle raised on it, violet #7d5cff with a pink edge;
+16 camera: a compact camera with a round lens, blue #2f6bff with a cyan edge.
+No text, no letters, no numbers, no logos, no other symbols on any object.
+```
+Watch for: a real, scannable-looking QR code (ask for "abstract blocks, not a real code"), brand logos on the controller or camera, and the cafe cup looking like the SCK Tips takeaway cup (it should have a saucer, not a lid).
+
+Save as `icon-assets/sck-neon/sheet-raw-4.png`. Claude cuts it (4 × 4 this time) into a shared neon folder for Hyperlocal and switches the filter chips and moment icons over. The older Studio set stays as the fallback.

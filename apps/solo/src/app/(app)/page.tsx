@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Info, UserRound, Wallet, Zap, type LucideIcon } from "lucide-react";
+import { Info, MapPin, UserRound, Wallet, Zap, type LucideIcon } from "lucide-react";
 import { SwoopArrow } from "@/components/swoop-arrow";
 import { Scroll, TAB_SPACE } from "@/components/chrome";
 import { ChallengeCard } from "@/components/challenge-card";
@@ -11,7 +11,8 @@ import { CHALLENGES, ME, PITCH_BRANDS, num } from "@/lib/data";
 import { SoloCoinWordmark } from "@/components/solo-logo";
 import { SHEET_TAB_OVERLAP, SheetTab } from "@/components/sheet-tab";
 import { StageCoin } from "@/components/stage-coin";
-import { ProfileRing } from "@/components/profile-ring";
+import { labAppUrl } from "@/vivid/app-switcher.js";
+import { HyperlocalBadge } from "@/components/hyperlocal-badge";
 import { SoloSignoff } from "@/components/solo-signoff";
 import { useMediaTint } from "@/components/media-tint";
 import { useState, type CSSProperties } from "react";
@@ -60,7 +61,7 @@ export default function Home() {
         {/* Vivid: the top stage. Kept to about a third of the first screen so live challenges start above the fold's
             halfway line: header, the withdrawable balance, and Withdraw. Nothing else. */}
         <div className="vivid-only">
-          <Hero className="v-aura-bleed" style={{ paddingBottom: SHEET_TAB_OVERLAP + 16, "--aura-k": 0, "--bleed-fade": "0px" } as CSSProperties}>
+          <Hero className={`v-aura-bleed ${slide.theme === "paper" ? "stage-paper" : ""}`} style={{ paddingBottom: SHEET_TAB_OVERLAP + 16, "--aura-k": 0, "--bleed-fade": "0px" } as CSSProperties}>
             {/* the banner's colour: one layer per theme, cross-faded when the slide changes (under the grain) */}
             {STAGES.filter((x) => x.theme !== "dark").map((x) => (
               <div key={x.id} className={`stage-bg stage-bg-${x.theme}`} style={{ opacity: x.id === slide.id ? 1 : 0 }} aria-hidden />
@@ -78,8 +79,8 @@ export default function Home() {
                     ) : (
                       <StageCoin />
                     )
-                  ) : slide.asset === "profile" ? (
-                    <ProfileRing avatar={ME.avatar} pct={ME.profileDone} missing={["Niche", "Rates"]} />
+                  ) : slide.asset === "hyperlocal" ? (
+                    <HyperlocalBadge />
                   ) : (
                     <div className="grid size-full place-items-center rounded-[28px] border border-dashed border-white/35 text-[11px] font-semibold tracking-wide text-white/60 uppercase">
                       Asset
@@ -87,7 +88,18 @@ export default function Home() {
                   )}
                 </div>
               </div>
-              <StagePanel key={slide.id} s={slide} />
+              {/* every slide's copy sits in the same grid cell (the others invisible), so the banner is always as tall as
+                  its tallest slide (the Hyperlocal one) and doesn't jump when you switch */}
+              <div className="grid">
+                {STAGES.map((x) => {
+                  const on = x.id === slide.id;
+                  return (
+                    <div key={`${x.id}-${on}`} className={`[grid-area:1/1] ${on ? "" : "invisible"}`} aria-hidden={!on} inert={!on}>
+                      <StagePanel s={x} />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </Hero>
         </div>
@@ -97,7 +109,7 @@ export default function Home() {
         </div>
         {/* Vivid: the content sheet starts here, its edge rising into a tab over the first section title */}
         <div className="vivid-only">
-          <SheetTab aside={<StageMenu value={stage} onChange={setStage} />}>
+          <SheetTab aside={<StageMenu value={stage} onChange={setStage} light={slide.theme === "paper"} />}>
             <h2 className="text-[18px] font-semibold tracking-[-0.01em]">Live challenges</h2>
           </SheetTab>
         </div>
@@ -136,32 +148,44 @@ export default function Home() {
 
 /* ── The stage's slides: the top section shows one thing at a time, picked from the micro menu on the sheet edge ── */
 // each slide owns the whole banner: its colour (theme), its artwork and its copy. Switching slides swaps all of it.
-type Slide = { id: string; icon: LucideIcon; menu: string; theme: "dark" | "glow" | "violet"; asset: "coin" | "profile" | null; label: string; big: string; sub: string; cta: string; href: string };
+// line: a one-line headline in place of the big figure (promo slides). app: href is another lab app's id, opened on its own port.
+type Slide = { id: string; icon: LucideIcon; menu: string; theme: "dark" | "glow" | "violet" | "paper"; asset: "coin" | "hyperlocal" | null; label: string; big?: string; line?: string; sub: string; cta: string; href: string; app?: boolean };
 const STAGES: Slide[] = [
   // momentum only; lifetime earnings live on Payout and Profile
   { id: "cash", icon: Wallet, menu: "Balance", theme: "glow", asset: "coin", label: "Ready to withdraw", big: `₹${num(ME.balance)}`, sub: "+₹4,200 this week", cta: "Withdraw", href: "/payout?withdraw=1" },
-  // artwork: your avatar in a ring that is the completion figure, with the missing steps on its empty arc
-  { id: "profile", icon: UserRound, menu: "Profile", theme: "violet", asset: "profile", label: "Your profile", big: `${ME.profileDone}%`, sub: "2 steps left to get picked faster", cta: "Complete profile", href: "/profile" },
+  // promotes Hyperlocal: one line, one action, with Hyperlocal's own poster as the artwork
+  { id: "hyperlocal", icon: MapPin, menu: "Hyperlocal", theme: "paper", asset: "hyperlocal", label: "Hyperlocal", line: "Post about spots near you. Get treats & cash.", sub: "Free cold brew at Friday, 350 m away", cta: "Participate", href: "hyperlocal", app: true },
 ];
 
 function StagePanel({ s }: { s: Slide }) {
   return (
-    <div className="stage-swap">
+    <div className="stage-swap flex h-full flex-col">
       <div className="text-[13px] font-semibold text-muted">{s.label}</div>
-      <div className={`v-display mt-1 text-[44px] leading-[.95] font-semibold tracking-[-0.045em] tnum ${s.id === "cash" ? "metal-text" : ""}`} data-text={s.big}>{s.big}</div>
-      <div className="mt-2 max-w-[190px] truncate text-[12px] text-muted tnum">{s.sub}</div>
-      {/* the slide's one action, under it on the left */}
-      <div className="mt-4">
-        <Link href={s.href} className="btn btn-sm v-jelly relative !h-8 !px-3.5 !text-[13px]">
-          {s.cta} <SwoopArrow head width={11} />
-        </Link>
+      {s.line ? (
+        <div className="v-display mt-1.5 max-w-[200px] text-[24px] leading-[1.08] font-semibold tracking-[-0.03em]">{s.line}</div>
+      ) : (
+        <div className={`v-display mt-1 text-[44px] leading-[.95] font-semibold tracking-[-0.045em] tnum ${s.id === "cash" ? "metal-text" : ""}`} data-text={s.big}>{s.big}</div>
+      )}
+      {s.sub && <div className="mt-2 max-w-[190px] truncate text-[12px] text-muted tnum">{s.sub}</div>}
+      {/* the slide's one action, under it on the left, pinned to the bottom so it sits in the same place on every slide */}
+      <div className="mt-auto pt-4">
+        {s.app ? (
+          <a href="#" onClick={(e) => { e.preventDefault(); window.location.href = labAppUrl(s.href); }} className="btn btn-sm v-jelly relative !h-8 !px-3.5 !text-[13px]">
+            {s.cta} <SwoopArrow head width={11} />
+          </a>
+        ) : (
+          <Link href={s.href} className="btn btn-sm v-jelly relative !h-8 !px-3.5 !text-[13px]">
+            {s.cta} <SwoopArrow head width={11} />
+          </Link>
+        )}
       </div>
     </div>
   );
 }
 
 /** Tiny segmented menu on the stage, right of the "Live challenges" tab: switches what the top section shows. */
-function StageMenu({ value, onChange }: { value: number; onChange: (i: number) => void }) {
+// light: the banner behind it is white (paper slide), so the pills go ink instead of white
+function StageMenu({ value, onChange, light = false }: { value: number; onChange: (i: number) => void; light?: boolean }) {
   return (
     <div role="tablist" aria-label="Top section" className="flex gap-1.5">
       {STAGES.map((s, i) => {
@@ -173,7 +197,7 @@ function StageMenu({ value, onChange }: { value: number; onChange: (i: number) =
             aria-selected={on}
             aria-label={s.menu}
             onClick={() => onChange(i)}
-            className={`stage-menu-btn relative grid h-[22px] w-[34px] place-items-center rounded-full transition-[background-color,color,box-shadow] duration-200 ${on ? "bg-white text-[#0c0c0d]" : "bg-white/[.07] text-white/60 shadow-[inset_0_0_0_1px_rgb(255_255_255/.12)]"}`}
+            className={`stage-menu-btn relative grid h-[22px] w-[34px] place-items-center rounded-full transition-[background-color,color,box-shadow] duration-200 ${light ? (on ? "bg-[#0c0c0d] text-white" : "bg-black/[.05] text-black/55 shadow-[inset_0_0_0_1px_rgb(0_0_0/.12)]") : on ? "bg-white text-[#0c0c0d]" : "bg-white/[.07] text-white/60 shadow-[inset_0_0_0_1px_rgb(255_255_255/.12)]"}`}
           >
             <s.icon size={12} strokeWidth={2.2} />
           </button>

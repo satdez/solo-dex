@@ -17,7 +17,7 @@ export default function Board() {
   const [view, setView] = useState<View>("vivid");
   const [mode, setMode] = useState<Mode>("dark");
   const [brand, setBrand] = useState<Brand>("lime");
-  const [icons, setIcons] = useState<Icons>("orb");
+  const [icons, setIcons] = useState<Icons>("neon");
   const [screens, setScreens] = useState<Record<string, number>>({});
   const [vh, setVh] = useState(900);
   // which of the three phones are on the board (remembered; ?apps=solo,sck to share a view)

@@ -20,6 +20,9 @@
 // http://192.168.1.189:3000 -> :3001; over the local HTTPS proxy (npm run https), :4000 -> :4001.
 //
 // Plain DOM with its own scoped styles, so it looks the same whether or not the page has Vivid on.
+// Each row shows the app's own logo (app-logos.js), not a letter or a platform label.
+
+import { APP_LOGOS } from "./app-logos.js";
 
 export const LAB_APPS = [
   { id: "solo", name: "Solo", note: "Native app", port: 3000, path: "/" },
@@ -54,6 +57,7 @@ const CSS = `
 .sx-item[aria-current="true"]{background:#1f1f21}
 .sx-mono{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#1f1f21;border:1px solid rgb(255 255 255/.07);font-size:15px;font-weight:600}
 .sx-item[aria-current="true"] .sx-mono{background:#f5f5f3;color:#0a0a0b;border-color:transparent}
+.sx-list{grid-template-columns:repeat(3,1fr);gap:8px}.sx-list .sx-item{position:relative;flex-direction:column;justify-content:center;gap:0;height:88px;min-height:0;padding:0 8px;border-radius:20px;background:rgb(255 255 255/.03);border:1px solid rgb(255 255 255/.06)}.sx-list .sx-item[aria-current="true"]{background:#1f1f21;border-color:rgb(255 255 255/.16)}.sx-logo{display:flex;align-items:center;justify-content:center;width:100%;height:44px}.sx-logo svg,.sx-logo img{display:block;width:auto;height:auto;max-width:100%;max-height:100%}.sx-logo-solo svg{height:21px}.sx-logo-sck img{width:100%;max-width:62px;height:auto}.sx-logo-hyperlocal img{height:25px}.sx-list .sx-tag{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);margin:0;font-size:10px;padding:2px 8px}.sx-list .sx-item:not([aria-current]) .sx-logo{opacity:.82}
 .sx-text{flex:1;min-width:0;display:grid;gap:2px}
 .sx-name{font-size:16px;font-weight:600;line-height:1.2}
 .sx-note{font-size:13px;color:#a1a1a6;line-height:1.2}
@@ -82,6 +86,12 @@ function urlFor(app, current, apps) {
   const here = apps.find((a) => a.id === current);
   const offset = here && port ? Number(port) - here.port : 0;
   return `${protocol}//${hostname}:${app.port + offset}${app.path}`;
+}
+
+/** The URL of another lab app from inside `current` (same host, its port), e.g. a Solo banner that opens Hyperlocal. */
+export function labAppUrl(id, current = "solo", apps = LAB_APPS) {
+  const app = apps.find((a) => a.id === id);
+  return app ? urlFor(app, current, apps) : "/";
 }
 
 const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -119,8 +129,9 @@ export function mountAppSwitcher({ current, apps = LAB_APPS, theme, extra } = {}
     const li = document.createElement("li");
     const isCurrent = app.id === current;
     li.innerHTML = `<button class="sx-item" type="button" ${isCurrent ? 'aria-current="true"' : ""}>
-      <span class="sx-mono" aria-hidden="true">${app.name[0]}</span>
-      <span class="sx-text"><span class="sx-name">${app.name}</span><span class="sx-note">${app.note}</span></span>
+      ${APP_LOGOS[app.id]
+        ? `<span class="sx-logo sx-logo-${app.id}" role="img" aria-label="${app.name}">${APP_LOGOS[app.id]}</span>`
+        : `<span class="sx-mono" aria-hidden="true">${app.name[0]}</span><span class="sx-text"><span class="sx-name">${app.name}</span><span class="sx-note">${app.note}</span></span>`}
       ${isCurrent ? '<span class="sx-tag">Open</span>' : ""}</button>`;
     li.firstElementChild.addEventListener("click", () => {
       if (isCurrent) return close();
