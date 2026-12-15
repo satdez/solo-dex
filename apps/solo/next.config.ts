@@ -8,10 +8,8 @@ const lanHosts = Object.values(networkInterfaces()).flat()
 
 /**
  * One domain for all three apps (solo-dex.vercel.app): /sck/* and /hyperlocal/* are forwarded to the SCK and
- * Hyperlocal Vercel projects, which build with those prefixes (their next.config basePath). Nobody visits the
- * backends directly. Images those apps request without the prefix (a raw "/icons/…" src, a CSS url(/hero/…))
- * are told apart by the page that asked (Referer), so they reach the right app even where Solo has a file of
- * the same name.
+ * Hyperlocal Vercel projects, which build with those prefixes (their next.config basePath) and request every
+ * image with it too, so each address belongs to exactly one app. Nobody visits the backends directly.
  */
 const ZONES = [
   { prefix: "/sck", origin: "https://sck-bio.vercel.app" },
@@ -24,13 +22,7 @@ const nextConfig: NextConfig = {
       { source: prefix, destination: `${origin}${prefix}` },
       { source: `${prefix}/:path*`, destination: `${origin}${prefix}/:path*` },
     ]);
-    const others = ZONES.map((z) => z.prefix.slice(1)).join("|");
-    const byReferer = ZONES.map(({ prefix, origin }) => ({
-      source: `/:path((?!${others}|_next/).*)`,
-      has: [{ type: "header" as const, key: "referer", value: `https?://[^/]+${prefix}(?:[/?#].*)?` }],
-      destination: `${origin}${prefix}/:path`,
-    }));
-    return { beforeFiles: [...own, ...byReferer], afterFiles: [], fallback: [] };
+    return { beforeFiles: own, afterFiles: [], fallback: [] };
   },
   devIndicators: false,
   // phones on the LAN / Tailscale (HTTPS via `tailscale serve`, for shake): hostnames only, no scheme or port
