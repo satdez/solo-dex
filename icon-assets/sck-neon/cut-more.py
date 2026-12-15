@@ -7,6 +7,7 @@ Run: python icon-assets/sck-neon/cut-more.py
 from pathlib import Path
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
@@ -55,21 +56,44 @@ def paint_out_sparkle(im):
     return im
 
 
+def unscreen(px):
+    """black -> transparent: alpha = brightest channel (floored, so the sheet's near-black grain goes fully clear)"""
+    m = px.max(axis=2)
+    a = np.clip((m - 10) / (255 - 10), 0, 1)
+    rgb = np.where(a[..., None] > 0, np.clip(px / np.maximum(m, 1)[..., None] * 255, 0, 255), 0)
+    return np.dstack([rgb, a * 255]).astype(np.uint8)
+
+
 def tiles(path, cols, rows):
+    """Gemini doesn't place objects on an exact grid (some sit 10-15% off their cell's centre), so each tile is
+    centred on its object: find the object's solid core (bright pixels) inside its cell, then crop a square around
+    that core's centre from the whole sheet. Icons then sit optically centred next to text (filter chips, tabs)."""
     im = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
     im = paint_out_sparkle(im)
     H, W, _ = im.shape
     cw, ch = W / cols, H / rows
+    s = int(min(cw, ch) * .8)  # same framing as cut.py, so every sheet's objects sit at one size
+    pad = np.pad(im, ((s, s), (s, s), (0, 0)))  # crops near the sheet edge read black, not out of bounds
     for i in range(cols * rows):
         r, c = divmod(i, cols)
-        cell = im[int(r * ch):int((r + 1) * ch), int(c * cw):int((c + 1) * cw)]
-        m = cell.max(axis=2)
-        a = np.clip((m - 10) / (255 - 10), 0, 1)  # floor: the sheet's near-black grain goes fully clear
-        rgb = np.where(a[..., None] > 0, np.clip(cell / np.maximum(m, 1)[..., None] * 255, 0, 255), 0)
-        rgba = np.dstack([rgb, a * 255]).astype(np.uint8)
-        s = int(min(rgba.shape[:2]) * .8)  # same framing as cut.py, so every sheet's objects sit at one size
-        y0, x0 = (rgba.shape[0] - s) // 2, (rgba.shape[1] - s) // 2
-        yield Image.fromarray(rgba[y0:y0 + s, x0:x0 + s], "RGBA").resize((SIZE, SIZE), Image.LANCZOS)
+        y0, x0 = int(r * ch), int(c * cw)
+        cell = im[y0:int((r + 1) * ch), x0:int((c + 1) * cw)]
+        core = cell.max(axis=2) > 128
+        # keep the object's own parts (several, for things like the three sparkles): solid shapes of a fair size whose
+        # centre lies inside the cell, not glow or edges of a neighbour reaching in from the border
+        lab, n = ndimage.label(core)
+        if n:
+            sizes = ndimage.sum(core, lab, range(1, n + 1))
+            cents = ndimage.center_of_mass(core, lab, range(1, n + 1))
+            hh, ww = core.shape
+            keep = [k + 1 for k in range(n) if sizes[k] >= .05 * sizes.max()
+                    and .08 * hh < cents[k][0] < .92 * hh and .08 * ww < cents[k][1] < .92 * ww]
+            core = np.isin(lab, keep) if keep else core
+        ys, xs = np.nonzero(core)
+        cy = y0 + (ys.min() + ys.max()) / 2 if len(ys) else y0 + ch / 2
+        cx = x0 + (xs.min() + xs.max()) / 2 if len(xs) else x0 + cw / 2
+        ty, tx = int(round(cy - s / 2)) + s, int(round(cx - s / 2)) + s
+        yield Image.fromarray(unscreen(pad[ty:ty + s, tx:tx + s]), "RGBA").resize((SIZE, SIZE), Image.LANCZOS)
 
 
 for file, cols, rows, outs, names in SHEETS:

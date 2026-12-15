@@ -353,3 +353,23 @@ No text, no letters, no numbers, no logos, no other symbols on any object.
 Watch for: a real, scannable-looking QR code (ask for "abstract blocks, not a real code"), brand logos on the controller or camera, and the cafe cup looking like the SCK Tips takeaway cup (it should have a saucer, not a lid).
 
 Save as `icon-assets/sck-neon/sheet-raw-4.png`. Claude cuts it (4 × 4 this time) into a shared neon folder for Hyperlocal and switches the filter chips and moment icons over. The older Studio set stays as the fallback.
+
+---
+
+## 14. SCK Home banner backdrops (`icon-assets/sck-banner/<name>-raw.png`, 4:5 portrait, 4K)
+The backdrop behind the Home banner (the keychain stage). Unlike the sheets above, these are full photographic backgrounds, so **don't paste the style block**.
+Made so the foreground reads: the chrome SCK logo sits top left, white copy and a white button on the left, the keychain (red, Instagram gradient, green, silver charms) on the right, and the dark "Your tools" sheet rises over the bottom.
+In use: `night-drive` (default) and `vinyl`, exported to `apps/sck/public/hero/sck-banner-<name>.webp`, picked with `?banner=drive|vinyl|sky`.
+
+Shared block (paste first):
+```
+A background image for the top banner of a phone app, 4:5 portrait, 4K. It is only a backdrop: no people, no objects in the foreground, no text, no letters, no logos, no watermark, no frame or border.
+Composition is strict: the top-left third is almost pure black (#070708) and completely empty, with no light, texture or detail, so a colourful chrome logo placed there stands out. The whole left half stays dark and calm so white headline text reads on it. All colour, light and drama sit in the right half, centred around 75% across and 45% down. The bottom 20% fades smoothly into flat near-black #0b0b0d. Fine film grain all over, slight haze, shot on 35mm, editorial and cinematic, rich deep blacks, no banding.
+```
+Then one of:
+- **Night drive** (in use): `Mood: looking out of a car window late at night in a big city, everything far out of focus. On the right, large soft bokeh circles of streetlight and neon: hot pink #ff2e88, warm orange #ff7a28 and a few electric violet #7d5cff, layered at different sizes and depths, with soft light streaks drifting diagonally upward to the right. Deep indigo-black #0a0a18 behind them, going to pure black on the left. Dreamy, intimate, slow R&B at 2 am. No recognisable buildings, cars or signs; only blurred light.`
+- **Vinyl** (in use): `Mood: an extreme close-up of a spinning black vinyl record, filling the right half of the frame and cut off by the right edge, its fine grooves catching one sweeping rim of coloured light. The light runs along the grooves in an arc from hot magenta #ff2e88 through orange #ff7a28 to a touch of gold, with a soft glow bleeding off it into the air. The record's label is plain, with no text. The left side is pure black. Glossy, tactile, sensual, high contrast, like a luxury R&B single cover.`
+- **Red room**: `Mood: a dark nightclub stage at the moment the lights hit. A single hot spotlight glow rising from the lower right: deep crimson #8a0a14 blooming into hot magenta-red #e0103c at its core, with a thin warm orange rim where the light is brightest, falling off into black. Soft volumetric haze catches the light in slow diagonal beams from the bottom right toward the top. Luxurious, seductive, after-midnight, like a premium R&B concert poster. Black everywhere else.`
+- **Gold hour**: `Mood: a fashion editorial studio with a seamless backdrop lit from one side. On the right, a pool of warm light on rich mustard-gold paper #d9a21b glowing to amber #f0b429 at its hottest point, like late-afternoon sun through a window. The light falls off quickly to deep espresso brown #2a1606 and then to black toward the left and top. Velvety, warm, expensive, 90s R&B album-cover lighting. No hard shadows, no seams, no floor line.`
+
+If light creeps into the top left, add "the top-left corner is pure black, nothing there". The Gemini sparkle is painted out when exporting.
