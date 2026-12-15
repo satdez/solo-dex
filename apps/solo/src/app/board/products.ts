@@ -23,7 +23,18 @@ export interface Product {
   domain?: string;
 }
 
-const host = (port: number) => (typeof window === "undefined" ? `http://localhost:${port}` : `${location.protocol}//${location.hostname}:${port}`);
+/** each app's deployed site, used when the board itself is deployed (no port in its address) */
+const LIVE: Record<number, string> = {
+  3000: "https://solo-dex.vercel.app",
+  3001: "https://solo-dex-sck.vercel.app",
+  3002: "https://solo-dex-hyperlocal.vercel.app",
+};
+const host = (port: number) =>
+  typeof window === "undefined"
+    ? `http://localhost:${port}`
+    : location.port
+      ? `${location.protocol}//${location.hostname}:${port}`
+      : LIVE[port];
 const join = (path: string, q: Record<string, string>) => `${path}${path.includes("?") ? "&" : "?"}${new URLSearchParams(q)}`;
 
 /**
