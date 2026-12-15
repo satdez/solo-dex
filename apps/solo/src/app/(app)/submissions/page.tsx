@@ -1,5 +1,6 @@
 "use client";
 
+import { useIconSrc } from "@/lib/neon-icon";
 import Link from "next/link";
 import { useState } from "react";
 import { CheckCheck, Gift, Megaphone, MessagesSquare, Zap } from "lucide-react";
@@ -31,6 +32,7 @@ const STATUS: Record<CollabStatus, string> = {
 };
 
 export default function Submissions() {
+  const icon = useIconSrc(); // neon in dark mode, studio in light (lib/neon-icon.ts)
   const first = useFirstVisit("submissions");
   const [tab, setTab] = useState<"campaigns" | "collabs">("collabs");
   const [filter, setFilter] = useState(0);
@@ -52,8 +54,8 @@ export default function Submissions() {
             value={tab}
             onChange={setTab}
             tabs={[
-              { id: "campaigns", label: "Your challenges", icon: "/icons/studio/sm/challenge.webp" },
-              { id: "collabs", label: "Your collabs", icon: "/icons/studio/sm/paid-collab.webp" },
+              { id: "campaigns", label: "Your challenges", icon: icon("challenge") },
+              { id: "collabs", label: "Your collabs", icon: icon("paid-collab") },
             ]}
           />
         </div>

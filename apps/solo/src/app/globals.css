@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "../vivid/vivid.css" layer(components);
-@import "../vivid/orb.css" layer(components);
 @import "../vivid/shape.css" layer(components);
 @import "./components.css" layer(components);
 @import "./coin.css" layer(components);

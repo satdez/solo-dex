@@ -1,5 +1,6 @@
 "use client";
 
+import { useIconSrc } from "@/lib/neon-icon";
 import Link from "next/link";
 import { Info, MapPin, UserRound, Wallet, Zap, type LucideIcon } from "lucide-react";
 import { SwoopArrow } from "@/components/swoop-arrow";
@@ -21,6 +22,7 @@ import { useState, type CSSProperties } from "react";
 const STAGE_ASSET: string | null = null;
 
 export default function Home() {
+  const icon = useIconSrc(); // neon in dark mode, studio in light (lib/neon-icon.ts)
   const first = useFirstVisit("home");
   const [stage, setStage] = useState(0);
   const [allBrands, setAllBrands] = useState(false);
@@ -136,7 +138,7 @@ export default function Home() {
 
         <div className="flex items-center justify-center gap-2 py-8 text-[13px] text-muted">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/studio/sm/calendar.webp" alt="" width={24} height={24} className="-my-1" /> New challenges drop every Monday
+          <img src={icon("calendar")} alt="" width={24} height={24} className="-my-1" /> New challenges drop every Monday
         </div>
         {/* Vivid: the solo sign-off closes the page */}
         <div className="vivid-only -mt-6"><SoloSignoff bleed={TAB_SPACE} /></div>

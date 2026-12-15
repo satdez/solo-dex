@@ -72,7 +72,7 @@ export default function Profile() {
         </button>
         <button onClick={() => setSheet("boosts")} className="vivid-only text-left">
         <Card className="flex items-center gap-4 p-4">
-          <ModIcon obj="boost" orb="sun" tileHue="spark" size={44} line={<Zap size={19} fill="currentColor" />} />
+          <ModIcon obj="boost" tileHue="spark" size={44} line={<Zap size={19} fill="currentColor" />} />
           <div className="flex-1">
             <div className="text-[16px] font-semibold">0{ME.boosts} cash boosts ready</div>
             <div className="text-[13px] text-muted">Use one to lift a payout by 25%</div>
@@ -82,7 +82,7 @@ export default function Profile() {
         </button>
         <button className="text-left" onClick={() => shareLink({ title: "Join me on Solo", text: `Brands pay creators on Solo. Use my code ${ME.handle.toUpperCase()} to get a 1.5x cash boost.`, url: `${window.location.origin}/onboarding?ref=${ME.handle}` })}>
         <Card className="flex items-center gap-4 p-4">
-          <ModIcon obj="refer" orb="pink" size={44} line={<Users size={19} />} />
+          <ModIcon obj="refer" size={44} line={<Users size={19} />} />
           <div className="flex-1">
             <div className="text-[16px] font-semibold">
               Earn <span className="classic-only inline text-brand">1.5x</span><span className="vivid-only inline">1.5x</span> cash boosts

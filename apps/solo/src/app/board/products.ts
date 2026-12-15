@@ -1,12 +1,11 @@
 import type { Brand, Mode } from "@/lib/theme-boot";
 
 export type Look = "current" | "vivid";
-/** icon style across all three apps: Lucide line icons, the 3D "studio" objects, the code-drawn glass orbs, or the
- *  Gemini Neon glass set (SCK only so far; Solo and Hyperlocal show their gloss orbs for it, see `own`) */
-export type Icons = "line" | "studio" | "orb" | "neon";
-export const ICON_STYLES: [Icons, string][] = [["line", "Line icons"], ["studio", "3D objects"], ["orb", "Gloss orbs"], ["neon", "Neon glass"]];
-/** for apps without the Neon set yet */
-const own = (i: Icons): Icons => (i === "neon" ? "orb" : i);
+/** icon style across all three apps: Lucide line icons, the 3D "studio" objects, or the Gemini Neon glass set */
+export type Icons = "line" | "studio" | "neon";
+export const ICON_STYLES: [Icons, string][] = [["line", "Line icons"], ["studio", "3D objects"], ["neon", "Neon glass"]];
+/** Solo's studio style already swaps to neon glass in dark mode (lib/neon-icon.ts) */
+const soloIcons = (i: Icons): Icons => (i === "neon" ? "studio" : i);
 interface Opts { look: Look; mode: Mode; brand: Brand; icons: Icons }
 
 export interface Product {
@@ -47,7 +46,7 @@ export const PRODUCTS: Product[] = [
       { label: "Profile", path: "/profile" },
       { label: "Onboarding", path: "/onboarding" },
     ],
-    url: (path, o) => host(3000) + join(path, { bare: "1", theme: o.look === "vivid" ? "vivid" : "classic", mode: o.mode, brand: o.brand, icons: own(o.icons) }),
+    url: (path, o) => host(3000) + join(path, { bare: "1", theme: o.look === "vivid" ? "vivid" : "classic", mode: o.mode, brand: o.brand, icons: soloIcons(o.icons) }),
     ready: true,
     kind: "app",
   },
@@ -63,7 +62,7 @@ export const PRODUCTS: Product[] = [
       { label: "Profile", path: "/kit/profile" },
     ],
     // ?skin= gives each frame its own saved look (bio pages keep the creator's portfolio theme, so they're not here)
-    // icons map onto SCK's own prefs: objIcons on/off and the object set (studio or neon PNGs, or "orb" drawn in code)
+    // icons map onto SCK's own prefs: objIcons on/off and the object set (studio or neon PNGs)
     url: (path, o) =>
       host(3001) +
       join(path, { skin: o.look === "vivid" ? "vivid" : "debit", mode: o.mode, "ui.objIcons": o.icons === "line" ? "off" : "on", ...(o.icons === "line" ? {} : { "ui.objects": o.icons }) }),
@@ -86,7 +85,7 @@ export const PRODUCTS: Product[] = [
       { label: "Brand payouts", path: "/?role=brand&screen=payouts" },
     ],
     // the original look is a plain light/dark theme; Vivid is ?theme=vivid&mode=…
-    url: (path, o) => host(3002) + join(path, { ...(o.look === "vivid" ? { bare: "1", browser: "1", theme: "vivid", mode: o.mode } : { bare: "1", browser: "1", theme: o.mode }), icons: own(o.icons) }),
+    url: (path, o) => host(3002) + join(path, { ...(o.look === "vivid" ? { bare: "1", browser: "1", theme: "vivid", mode: o.mode } : { bare: "1", browser: "1", theme: o.mode }), icons: o.icons }),
     ready: true,
     kind: "web",
     domain: "local.solo.city",

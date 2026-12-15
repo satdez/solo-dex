@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, ArrowLeft, ArrowRight, BadgeCheck, Check, Clock3, Coins, Copy, Landmark, Loader, TriangleAlert, Upload, X } from "lucide-react";
 import { Scroll, TAB_SPACE, TopBar } from "@/components/chrome";
 import { Button, Card, Hero, SectionTitle, SoftButton, cx } from "@/components/ui";
-import { ModIcon, type OrbHue, type StudioObj } from "@/components/mod-icon";
+import { ModIcon, type StudioObj } from "@/components/mod-icon";
 import { AnimatePresence } from "motion/react";
 import { AutoHeight, CountUp, MotionSheet, Steps, SwapIcon, useCopied } from "@/components/motion";
 import { SHEET_TAB_OVERLAP, SheetTab } from "@/components/sheet-tab";
@@ -15,15 +15,15 @@ import "@/app/stage-coin.css";
 import type { CSSProperties } from "react";
 import { ME, MIN_WITHDRAW, TRANSACTIONS, TX_FAIL, TX_LABEL, num, tdsOn, type TxState } from "@/lib/data";
 
-// obj/orb: the same state as a studio 3D object or a glass orb (board › Icons); failed keeps its warning tile
-const TX_ICON: Record<TxState, { icon: typeof Coins; tone: string; obj?: StudioObj; orb?: OrbHue }> = {
-  credited: { icon: Coins, tone: "text-warn", obj: "cash-coin", orb: "lime" },
-  gst: { icon: BadgeCheck, tone: "text-good", obj: "verify-ig", orb: "cyan" },
-  "pending-invoice": { icon: Clock3, tone: "text-warn", obj: "invoice-upload", orb: "blue" },
-  sent: { icon: Landmark, tone: "text-good", obj: "withdraw", orb: "lime" },
+// obj: the same state as a studio 3D object (neon glass in dark mode); failed keeps its warning tile
+const TX_ICON: Record<TxState, { icon: typeof Coins; tone: string; obj?: StudioObj }> = {
+  credited: { icon: Coins, tone: "text-warn", obj: "cash-coin" },
+  gst: { icon: BadgeCheck, tone: "text-good", obj: "verify-ig" },
+  "pending-invoice": { icon: Clock3, tone: "text-warn", obj: "invoice-upload" },
+  sent: { icon: Landmark, tone: "text-good", obj: "withdraw" },
   failed: { icon: TriangleAlert, tone: "text-bad" },
-  reupload: { icon: AlertTriangle, tone: "text-warn", obj: "invoice-upload", orb: "orange" },
-  processing: { icon: Loader, tone: "text-muted", obj: "in-review", orb: "violet" },
+  reupload: { icon: AlertTriangle, tone: "text-warn", obj: "invoice-upload" },
+  processing: { icon: Loader, tone: "text-muted", obj: "in-review" },
 };
 
 type Tx = (typeof TRANSACTIONS)[number];
@@ -67,7 +67,7 @@ export default function Payout() {
                 <UpiMark size={18} /> Withdraw to UPI
               </button>
               <button onClick={() => setSheet({ kind: "upi" })} className="mt-3 flex w-full items-center gap-4 rounded-[18px] bg-white/[.05] px-4 py-3 text-left shadow-[inset_0_0_0_1px_rgb(255_255_255/.09),inset_0_1px_0_rgb(255_255_255/.06)]">
-                <ModIcon obj="wallet" orb="lime" size={36} line={<Landmark size={17} />} />
+                <ModIcon obj="withdraw" size={36} line={<Landmark size={17} />} />
                 <div className="flex-1">
                   <div className="text-[12px] text-muted">Payments go to</div>
                   <div className="text-[15px] font-semibold tracking-[.06em]">{upi}</div>
@@ -98,7 +98,7 @@ export default function Payout() {
           <div className="px-5 pt-4">
             <Card className="overflow-hidden">
               <button onClick={() => setSheet({ kind: "upi" })} className="flex w-full items-center gap-4 px-4 py-4 text-left">
-                <ModIcon obj="wallet" orb="lime" size={40} line={<Landmark size={18} />} />
+                <ModIcon obj="withdraw" size={40} line={<Landmark size={18} />} />
                 <div className="flex-1">
                   <div className="text-[12px] text-muted">Payments go to</div>
                   <div className="text-[15px] font-semibold tracking-[.06em]">{upi}</div>
@@ -147,7 +147,7 @@ function TxRow({ t, onRetry, onChangeUpi }: { t: Tx; onRetry: () => void; onChan
     <div className="tx v-card overflow-hidden">
       <div className="flex items-center gap-3 px-4 py-4">
         <span className="vivid-only">
-          <ModIcon obj={meta.obj} orb={meta.orb} size={38} line={<Icon size={17} />} />
+          <ModIcon obj={meta.obj} size={38} line={<Icon size={17} />} />
         </span>
         <Icon size={22} className={cx("classic-only", meta.tone)} />
         <div className="min-w-0 flex-1">

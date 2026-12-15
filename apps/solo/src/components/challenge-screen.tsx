@@ -1,5 +1,6 @@
 "use client";
 
+import { useIconSrc } from "@/lib/neon-icon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -24,6 +25,7 @@ import { ME, earnedAt, leaderboardFor, myRank, num, reachedMilestones, short, ty
 const SHEET_H = 168;
 
 export function ChallengeScreen({ c }: { c: Challenge }) {
+  const icon = useIconSrc(); // neon in dark mode, studio in light (lib/neon-icon.ts)
   const [tab, setTab] = useState<"about" | "leaderboard">("about");
   const [howTo, setHowTo] = useState(false);
   const share = () => shareLink({ title: c.title, text: `Earn up to ₹${num(c.maxPayout)} on Solo: ${c.title}` });
@@ -136,8 +138,8 @@ export function ChallengeScreen({ c }: { c: Challenge }) {
             value={tab}
             onChange={setTab}
             tabs={[
-              { id: "about", label: "About", icon: "/icons/studio/sm/challenge.webp" },
-              { id: "leaderboard", label: "Leaderboard", icon: "/icons/studio/sm/rank.webp" },
+              { id: "about", label: "About", icon: icon("challenge") },
+              { id: "leaderboard", label: "Leaderboard", icon: icon("rank") },
             ]}
           />
         </div>
