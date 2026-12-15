@@ -15,7 +15,7 @@ const lanHosts = Object.values(networkInterfaces()).flat()
  */
 const ZONES = [
   { prefix: "/sck", origin: "https://sck-bio.vercel.app" },
-  { prefix: "/hyperlocal", origin: process.env.HYPERLOCAL_ORIGIN || "https://hyperlocal-dablueldhidhi.vercel.app" },
+  { prefix: "/hyperlocal", origin: "https://hyp-loc.vercel.app" },
 ];
 
 const nextConfig: NextConfig = {
