@@ -90,18 +90,8 @@ export default function Home() {
                   )}
                 </div>
               </div>
-              {/* every slide's copy sits in the same grid cell (the others invisible), so the banner is always as tall as
-                  its tallest slide (the Hyperlocal one) and doesn't jump when you switch */}
-              <div className="grid">
-                {STAGES.map((x) => {
-                  const on = x.id === slide.id;
-                  return (
-                    <div key={`${x.id}-${on}`} className={`[grid-area:1/1] ${on ? "" : "invisible"}`} aria-hidden={!on} inert={!on}>
-                      <StagePanel s={x} />
-                    </div>
-                  );
-                })}
-              </div>
+              {/* only the shown slide's copy, so the banner fits it: no empty band above the action on the shorter slides */}
+              <StagePanel key={slide.id} s={slide} />
             </div>
           </Hero>
         </div>
@@ -169,8 +159,8 @@ function StagePanel({ s }: { s: Slide }) {
         <div className={`v-display mt-1 text-[44px] leading-[.95] font-semibold tracking-[-0.045em] tnum ${s.id === "cash" ? "metal-text" : ""}`} data-text={s.big}>{s.big}</div>
       )}
       {s.sub && <div className="mt-2 max-w-[190px] truncate text-[12px] text-muted tnum">{s.sub}</div>}
-      {/* the slide's one action, under it on the left, pinned to the bottom so it sits in the same place on every slide */}
-      <div className="mt-auto pt-4">
+      {/* the slide's one action, right under its copy on the left */}
+      <div className="pt-4">
         {s.app ? (
           <a href="#" onClick={(e) => { e.preventDefault(); window.location.href = labAppUrl(s.href); }} className="btn btn-sm v-jelly relative !h-8 !px-3.5 !text-[13px]">
             {s.cta} <SwoopArrow head width={11} />
