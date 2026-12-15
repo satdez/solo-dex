@@ -23,18 +23,14 @@ export interface Product {
   domain?: string;
 }
 
-/** each app's deployed site, used when the board itself is deployed (no port in its address) */
-const LIVE: Record<number, string> = {
-  3000: "https://solo-dex.vercel.app",
-  3001: "https://solo-dex-sck.vercel.app",
-  3002: "https://solo-dex-hyperlocal.vercel.app",
-};
+/** deployed, all three apps share this domain: each one's path prefix on it (Solo's next.config forwards them) */
+const LIVE: Record<number, string> = { 3000: "", 3001: "/sck", 3002: "/hyperlocal" };
 const host = (port: number) =>
   typeof window === "undefined"
     ? `http://localhost:${port}`
     : location.port
       ? `${location.protocol}//${location.hostname}:${port}`
-      : LIVE[port];
+      : `${location.origin}${LIVE[port]}`;
 const join = (path: string, q: Record<string, string>) => `${path}${path.includes("?") ? "&" : "?"}${new URLSearchParams(q)}`;
 
 /**

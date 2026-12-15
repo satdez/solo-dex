@@ -6,8 +6,8 @@ import "@/app/stage-coin.css";
 export function HyperlocalBadge() {
   return (
     <div className="hl-badge relative size-full translate-x-[-8px] translate-y-[10px]">
-      <img src="/hyperlocal/ring-outer.webp" alt="" draggable={false} className="hl-badge-ring absolute -inset-[14%] size-[128%] max-w-none" />
-      <img src="/hyperlocal/wordmark.webp" alt="" draggable={false} className="absolute top-1/2 left-1/2 w-[50%] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_3px_6px_rgb(0_0_0/.25)]" />
+      <img src="/hl-badge/ring-outer.webp" alt="" draggable={false} className="hl-badge-ring absolute -inset-[14%] size-[128%] max-w-none" />
+      <img src="/hl-badge/wordmark.webp" alt="" draggable={false} className="absolute top-1/2 left-1/2 w-[50%] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_3px_6px_rgb(0_0_0/.25)]" />
     </div>
   );
 }
