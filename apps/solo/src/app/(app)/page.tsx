@@ -90,8 +90,19 @@ export default function Home() {
                   )}
                 </div>
               </div>
-              {/* only the shown slide's copy, so the banner fits it: no empty band above the action on the shorter slides */}
-              <StagePanel key={slide.id} s={slide} />
+              {/* every slide's copy sits in the same grid cell (the others invisible), so the banner keeps one height when
+                  you switch. The Hyperlocal line is kept to two lines so it's no taller than the balance slide, which
+                  leaves no empty band above Withdraw */}
+              <div className="grid">
+                {STAGES.map((x) => {
+                  const on = x.id === slide.id;
+                  return (
+                    <div key={`${x.id}-${on}`} className={`[grid-area:1/1] ${on ? "" : "invisible"}`} aria-hidden={!on} inert={!on}>
+                      <StagePanel s={x} />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </Hero>
         </div>
@@ -146,7 +157,7 @@ const STAGES: Slide[] = [
   // momentum only; lifetime earnings live on Payout and Profile
   { id: "cash", icon: Wallet, menu: "Balance", theme: "glow", asset: "coin", label: "Ready to withdraw", big: `₹${num(ME.balance)}`, sub: "+₹4,200 this week", cta: "Withdraw", href: "/payout?withdraw=1" },
   // promotes Hyperlocal: one line, one action, with Hyperlocal's own poster as the artwork
-  { id: "hyperlocal", icon: MapPin, menu: "Hyperlocal", theme: "paper", asset: "hyperlocal", label: "Hyperlocal", line: "Post about spots near you. Get treats & cash.", sub: "Free cold brew at Friday, 350 m away", cta: "Participate", href: "hyperlocal", app: true },
+  { id: "hyperlocal", icon: MapPin, menu: "Hyperlocal", theme: "paper", asset: "hyperlocal", label: "Hyperlocal", line: "Post nearby. Get treats & cash.", sub: "", cta: "Participate", href: "hyperlocal", app: true },
 ];
 
 function StagePanel({ s }: { s: Slide }) {
@@ -154,13 +165,13 @@ function StagePanel({ s }: { s: Slide }) {
     <div className="stage-swap flex h-full flex-col">
       <div className="text-[13px] font-semibold text-muted">{s.label}</div>
       {s.line ? (
-        <div className="v-display mt-1.5 max-w-[200px] text-[24px] leading-[1.08] font-semibold tracking-[-0.03em]">{s.line}</div>
+        <div className="v-display mt-1 max-w-[190px] text-[22px] leading-[1.05] font-semibold tracking-[-0.03em]">{s.line}</div>
       ) : (
         <div className={`v-display mt-1 text-[44px] leading-[.95] font-semibold tracking-[-0.045em] tnum ${s.id === "cash" ? "metal-text" : ""}`} data-text={s.big}>{s.big}</div>
       )}
       {s.sub && <div className="mt-2 max-w-[190px] truncate text-[12px] text-muted tnum">{s.sub}</div>}
-      {/* the slide's one action, right under its copy on the left */}
-      <div className="pt-4">
+      {/* the slide's one action, under it on the left, pinned to the bottom so it sits in the same place on every slide */}
+      <div className="mt-auto pt-4">
         {s.app ? (
           <a href="#" onClick={(e) => { e.preventDefault(); window.location.href = labAppUrl(s.href); }} className="btn btn-sm v-jelly relative !h-8 !px-3.5 !text-[13px]">
             {s.cta} <SwoopArrow head width={11} />
