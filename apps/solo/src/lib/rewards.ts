@@ -96,7 +96,7 @@ export type Prize = { kind: "cash"; amount: number } | { kind: "offer"; offer: s
 export interface ScratchCard { id: string; why: string; prize: Prize; open?: boolean; /** when you scratched it */ openedAt?: number; from?: string }
 export const CARDS: ScratchCard[] = [
   { id: "s1", why: "You hit 50k views", prize: { kind: "cash", amount: 150 } },
-  { id: "s2", why: "Hue Lights paid you", prize: { kind: "offer", offer: "inshot-pro" } },
+  { id: "s2", why: "Hue Lights paid", prize: { kind: "offer", offer: "inshot-pro" } },
   { id: "s0", why: "Your first challenge", prize: { kind: "offer", offer: "coffee" }, open: true },
 ];
 /** what the next cards hold, in turn. Every one is worth having: there is no empty card */
@@ -108,9 +108,9 @@ export const PRIZES: Prize[] = [{ kind: "offer", offer: "perk-early" }, { kind: 
  */
 export interface Deal { id: string; why: string; offer: string; price: number; open?: boolean; openedAt?: number; used?: boolean }
 export const DEALS: Deal[] = [
-  { id: "d1", why: "A deal for your covers", offer: "canva-pro", price: 249 },
-  { id: "d2", why: "A deal for your voiceovers", offer: "voice-mic", price: 1699 },
-  { id: "d3", why: "A deal for your music", offer: "epidemic-sound", price: 449 },
+  { id: "d1", why: "Cover deal", offer: "canva-pro", price: 249 },
+  { id: "d2", why: "Voiceover deal", offer: "voice-mic", price: 1699 },
+  { id: "d3", why: "Music deal", offer: "epidemic-sound", price: 449 },
 ];
 /** Tamil Nadu doesn't allow prizes by chance, so creators there choose their reward instead, and see their deals openly. Real builds: use the KYC address. */
 export const choosesInstead = (place: string) => /tamil ?nadu|chennai|coimbatore|madurai|salem|tiruchi|trichy|vellore/i.test(place);

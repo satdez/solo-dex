@@ -208,7 +208,7 @@ export function skipWait() {
         pending: x.pending.filter((p) => !c.title.startsWith(p.title)),
         txs: [{ id: `c${Date.now()}`, title: c.title, date: "Today", amount, state: "credited" }, ...x.txs],
       }));
-      earnCard(`${c.brand} paid you`);
+      earnCard(`${c.brand.replace(" Zero Sugar", "")} paid`);
       return notify({ obj: "cash-coin", title: `₹${amount.toLocaleString("en-IN")} credited`, body: `From ${c.title}.`, href: "/payout" });
     }
   }
@@ -251,7 +251,7 @@ export function buyOffer(o: Offer, gift?: string): Owned {
       txs: wallet ? [{ id: `p${now}`, title, date: "Today", amount: wallet, state: "spent", note: own.id }, ...d.txs] : d.txs,
     };
   });
-  if (!gift && (isGear(o) || isPlan(o))) earnCard(`You bought ${o.title}`, own.id);
+  if (!gift && (isGear(o) || isPlan(o))) earnCard("Gift for buying", own.id);
   return own;
 }
 /** A new sealed card. What's in it is set now; you find out when you scratch it. */

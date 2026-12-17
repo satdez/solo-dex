@@ -92,6 +92,8 @@ export function Phone({ children }: { children: ReactNode }) {
 function StatusBar() {
   const ref = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState(true);
+  // over a page that opens on its own colour (a top gradient, the rewards room): no page-grey fade behind the bar, ink as usual
+  const [glow, setGlow] = useState(false);
   // what's under the bar right now: follows scrolling and screen changes
   useEffect(() => {
     const screen = ref.current!.parentElement!;
@@ -99,7 +101,10 @@ function StatusBar() {
     const look = () => {
       queued = 0;
       const top = screen.getBoundingClientRect().top + 30;
-      setStage(!screen.querySelector(".pinbar[data-on]") && [...screen.querySelectorAll(".v-aura-bleed, .onb.v-aura, .cmp-cover")].some((e) => { const r = e.getBoundingClientRect(); return r.top <= top && r.bottom > top; }));
+      const pinned = !!screen.querySelector(".pinbar[data-on]");
+      setStage(!pinned && [...screen.querySelectorAll(".v-aura-bleed, .onb.v-aura, .cmp-cover")].some((e) => { const r = e.getBoundingClientRect(); return r.top <= top && r.bottom > top; }));
+      // only at rest: once the page scrolls, the fade comes back so its title doesn't run under the time
+      setGlow([...screen.querySelectorAll(".ch-page-glow, .pb-page-glow, .rr[data-top]")].some((e) => e.getBoundingClientRect().top > top - 38));
     };
     const ask = () => { queued ||= requestAnimationFrame(look); };
     ask();
@@ -109,7 +114,7 @@ function StatusBar() {
     return () => { mo.disconnect(); screen.removeEventListener("scroll", ask, { capture: true }); cancelAnimationFrame(queued); };
   }, []);
   return (
-    <div ref={ref} className={`statusbar ${stage ? "on-stage" : ""} pointer-events-none absolute inset-x-0 top-0 z-50 flex h-[54px] items-center justify-between px-[38px] pt-1 text-ink`}>
+    <div ref={ref} className={`statusbar ${stage ? "on-stage" : ""} ${glow ? "on-glow" : ""} pointer-events-none absolute inset-x-0 top-0 z-50 flex h-[54px] items-center justify-between px-[38px] pt-1 text-ink`}>
       <span className="text-[16px] font-semibold tnum">9:41</span>
       <span className="flex items-center gap-[6px]">
         <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden>

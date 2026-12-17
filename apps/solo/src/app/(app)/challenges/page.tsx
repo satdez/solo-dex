@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import "@/app/submissions.css";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { AnimatePresence, InfoSheet } from "@/components/kit";
 import { ChallengeCard } from "@/components/challenge-card";
@@ -31,6 +32,8 @@ export default function AllChallenges() {
   return (
     <>
       <Page title="All challenges">
+        <div className="ch-page-glow" aria-hidden />
+        <div className="relative">
         <div className="flex gap-2 px-5 pt-2">
           <label className="field flex h-12 flex-1 items-center gap-2.5 px-4">
             <Search size={18} className="text-muted" />
@@ -50,6 +53,7 @@ export default function AllChallenges() {
             <div className="flex flex-col gap-3 px-5">{list.map((c) => <ChallengeCard key={c.id} c={c} />)}</div>
           </>
         )}
+        </div>
       </Page>
       <AnimatePresence>
         {open && (

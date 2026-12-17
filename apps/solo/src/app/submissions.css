@@ -3,6 +3,11 @@
 .ft-scope[data-hue="collabs"] { --ft-hue: #ff2e88; }
 [data-mode="light"] .ft-scope[data-hue="campaigns"] { --ft-hue: #5b3be6; }
 [data-mode="light"] .ft-scope[data-hue="collabs"] { --ft-hue: #d0106a; }
+/* All challenges opens on the "Your challenges" tab's violet, from behind the status bar down to the page's own grey
+   (the same shape as the Pitch page's .pb-page-glow: challenges are violet, collabs are pink) */
+.ch-page-glow { position: absolute; inset: 0 0 auto; height: 440px; pointer-events: none; --g: color-mix(in srgb, #7d5cff 24%, var(--v-bg));
+  background: radial-gradient(120% 70% at 72% 0, rgb(125 92 255 / .13), transparent), linear-gradient(in oklab, var(--g), color-mix(in oklab, var(--g) 42%, var(--v-bg)) 46%, var(--v-bg)); }
+[data-mode="light"] .ch-page-glow { background: linear-gradient(in oklab, color-mix(in srgb, #5b3be6 16%, var(--v-bg)), color-mix(in srgb, #5b3be6 7%, var(--v-bg)) 46%, var(--v-bg)); }
 
 /* filter chips: an icon in the type's hue; the picked one fills with a soft tint that deepens toward its foot
    (an inner shadow, not a flat fill) under a thin glossy rim */

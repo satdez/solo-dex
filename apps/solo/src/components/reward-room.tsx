@@ -152,7 +152,7 @@ export function RewardRoom({ onChoose, onHow, title, action, top }: { onChoose: 
         {/* on the front of the floor, at left: why you have this card, or once it's open, the one thing to do with it */}
         <div key={`${on.key}${shut}${armed}`} className="rr-bar v-fade text-[14px] font-semibold" aria-live="polite">
           {armed ? <span>Scratch it</span>
-            : shut ? <span className="truncate">{on.kind === "gold" ? on.c.why : on.kind === "silver" ? on.x.why : ""} <span className="text-muted">· tap to {picks ? "choose" : "scratch"}</span></span>
+            : shut ? <><span className="truncate">{on.kind === "gold" ? on.c.why : on.kind === "silver" ? on.x.why : ""}</span><span className="shrink-0 whitespace-pre text-muted"> · tap to {picks ? "choose" : "scratch"}</span></>
             : on.kind === "silver" ? <Link href={`/rewards/${on.x.offer}`} className="btn v-jelly btn-sm">Buy it</Link>
             : cta ? <Link href={cta[1]} className="btn v-jelly btn-sm">{cta[0]}</Link>
             : on.kind === "gold" ? <span>It&apos;s in your wallet</span>

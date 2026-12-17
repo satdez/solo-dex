@@ -7,7 +7,7 @@
 .rr[data-top] { height: calc(var(--safe-top) + 408px); }
 .rr[data-top] .rr-view { bottom: 102px; }
 .rr-topbar { position: absolute; inset: 0 0 auto; z-index: 6; }
-.rr-bar { position: absolute; left: 20px; right: 132px; bottom: 8px; height: 36px; display: flex; align-items: center; white-space: nowrap; }
+.rr-bar { position: absolute; left: 20px; right: 116px; bottom: 8px; height: 36px; display: flex; align-items: center; white-space: nowrap; }
 .rr-dots { position: absolute; right: 0; bottom: 8px; height: 36px; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-right: 20px; }
 /* A window in the page: the room shows under the round corners of the sheet above and below (28px), and the scene is
    40px taller again at each end so it can lag the page. overflow: clip, not hidden: hidden would make a scroll container

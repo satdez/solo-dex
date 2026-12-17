@@ -124,7 +124,6 @@ export default function Home() {
             <img src={icon("open-collab", "full")} alt="" className="pb-horn" draggable={false} />
             <div className="relative">
               <h2 className="v-display text-[34px] leading-[1.02]">Pitch to<br />brands</h2>
-              <p className="mt-2.5 flex items-center gap-1.5 text-[13px] font-semibold text-muted"><span className="v-dot" /> 3 want you</p>
             </div>
             <SeeAll href="/pitch" label="See all brands" />
           </div>
