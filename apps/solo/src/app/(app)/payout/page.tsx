@@ -1,360 +1,271 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { AlertTriangle, ArrowLeft, ArrowRight, BadgeCheck, Check, Clock3, Coins, Copy, Landmark, Loader, TriangleAlert, Upload, X } from "lucide-react";
-import { Scroll, TAB_SPACE, TopBar } from "@/components/chrome";
-import { Button, Card, Hero, SectionTitle, SoftButton, cx } from "@/components/ui";
-import { ModIcon, type StudioObj } from "@/components/mod-icon";
+import Link from "next/link";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Ban, Check, ChevronRight, Landmark, TriangleAlert, Upload } from "lucide-react";
 import { AnimatePresence } from "motion/react";
-import { AutoHeight, CountUp, MotionSheet, Steps, SwapIcon, useCopied } from "@/components/motion";
+import { Scroll, TAB_SPACE, TopBar } from "@/components/chrome";
+import { Button, Card, Hero, SoftButton, cx } from "@/components/ui";
+import { Empty, Notice, Obj, Status, Timeline, type Tone } from "@/components/flow";
+import { type StudioObj } from "@/components/mod-icon";
+import { PayoutCard } from "@/components/payout-card";
 import { SHEET_TAB_OVERLAP, SheetTab } from "@/components/sheet-tab";
 import { UpiMark } from "@/components/upi-mark";
-import { Guilloche } from "@/components/guilloche";
-import { SettingsButton, SettingsSheet, toast } from "@/components/kit";
+import { CardTunnel } from "@/components/card-tunnel";
+import { InfoSheet, SettingsButton, toast } from "@/components/kit";
+import { MoneyIcon } from "@/components/money-icons";
+import { RewardFan } from "@/components/reward-room";
+import { CopyRef, Line, WithdrawSheet } from "@/components/withdraw-sheet";
 import "@/app/stage-coin.css";
-import type { CSSProperties } from "react";
-import { ME, MIN_WITHDRAW, TRANSACTIONS, TX_FAIL, TX_LABEL, num, tdsOn, type TxState } from "@/lib/data";
+import "@/app/submissions.css";
+import { MIN_WITHDRAW, TX_LABEL, num, tdsOn, type Tx, type TxState } from "@/lib/data";
+import { setDemo, skipWait, useDemo, useSceneUi, type Demo } from "@/lib/demo";
 
-// obj: the same state as a studio 3D object (neon glass in dark mode); failed keeps its warning tile
-const TX_ICON: Record<TxState, { icon: typeof Coins; tone: string; obj?: StudioObj }> = {
-  credited: { icon: Coins, tone: "text-warn", obj: "cash-coin" },
-  gst: { icon: BadgeCheck, tone: "text-good", obj: "verify-ig" },
-  "pending-invoice": { icon: Clock3, tone: "text-warn", obj: "invoice-upload" },
-  sent: { icon: Landmark, tone: "text-good", obj: "withdraw" },
-  failed: { icon: TriangleAlert, tone: "text-bad" },
-  reupload: { icon: AlertTriangle, tone: "text-warn", obj: "invoice-upload" },
-  processing: { icon: Loader, tone: "text-muted", obj: "in-review" },
+// obj: the state as a 3D object (neon glass in dark mode); bad news keeps a plain line icon
+const TX: Record<TxState, { obj?: StudioObj; tone: Tone }> = {
+  credited: { obj: "cash-coin", tone: "muted" },
+  gst: { obj: "verify-ig", tone: "muted" },
+  "pending-invoice": { obj: "invoice-upload", tone: "warn" },
+  reupload: { obj: "invoice-upload", tone: "bad" },
+  sent: { obj: "withdraw", tone: "muted" },
+  processing: { obj: "in-review", tone: "warn" },
+  delayed: { obj: "in-review", tone: "warn" },
+  failed: { tone: "bad" },
+  rejected: { tone: "bad" },
+  cancelled: { tone: "muted" },
+  spent: { obj: "barter-deal", tone: "muted" },
+  refund: { obj: "cash-coin", tone: "muted" },
+  cashback: { obj: "cash-coin", tone: "good" },
 };
+const OUT: TxState[] = ["sent", "processing", "delayed", "failed", "rejected", "cancelled", "spent"];
+/** the money never left, or came back */
+const RETURNED: TxState[] = ["failed", "rejected", "cancelled"];
+const INVOICE: TxState[] = ["pending-invoice", "reupload"];
 
-type Tx = (typeof TRANSACTIONS)[number];
-type Sheet = { kind: "withdraw"; amount?: number } | { kind: "upi" } | null;
+type Ui = { sheet: "withdraw" | "pending"; amount: string; step: "amount" | "review" | "done"; tx: string };
+const payTo = (d: Demo) => (d.payTo === "bank" && d.bank ? `${d.bank.name} ••${d.bank.last4}` : d.upi);
 
 export default function Payout() {
-  const [balance, setBalance] = useState(ME.balance);
-  const [upi, setUpi] = useState(ME.upi);
-  const [txs, setTxs] = useState<Tx[]>(TRANSACTIONS);
-  const [sheet, setSheet] = useState<Sheet>(null);
-  const [settings, setSettings] = useState(false);
+  const ui = useSceneUi<Ui>();
+  const d = useDemo();
+  const to = payTo(d);
+  const [sheet, setSheet] = useState<{ kind: "withdraw"; amount?: string; step?: Ui["step"] } | { kind: "pending" } | null>(
+    ui.sheet === "withdraw" ? { kind: "withdraw", amount: ui.amount, step: ui.step } : ui.sheet === "pending" ? { kind: "pending" } : null,
+  );
+  const [open, setOpen] = useState<string | null>(ui.tx ?? null);
+  const [filter, setFilter] = useState<"all" | "in" | "out">("all");
+  const ready = d.kyc === "verified" && !!to;
+  const pending = d.pending.reduce((n, p) => n + p.amount, 0);
+  const txs = d.txs.filter((t) => filter === "all" || (filter === "out") === OUT.includes(t.state));
+  const tx = d.txs.find((t) => t.id === open);
 
-  // Home's "Withdraw" lands here with ?withdraw=1: open the sheet straight away
+  // Home's "Withdraw" lands here with ?withdraw=1: open the sheet straight away, if they can withdraw
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("withdraw") === "1") setSheet({ kind: "withdraw" });
+    if (ready && d.balance >= MIN_WITHDRAW && new URLSearchParams(window.location.search).get("withdraw") === "1") setSheet({ kind: "withdraw" });
+    // only on arrival
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const withdrawn = (amount: number) => {
-    setBalance((b) => b - amount);
-    setTxs((t) => [{ id: `w${Date.now()}`, title: "Withdrawal to UPI", date: "Today", amount, state: "processing" }, ...t]);
+  const withdrawn = (amount: number) =>
+    setDemo((x) => ({ balance: x.balance - amount, txs: [{ id: `w${Date.now()}`, title: x.payTo === "bank" ? "Withdrawal to bank" : "Withdrawal to UPI", date: "Today", amount, state: "processing" }, ...x.txs] }));
+  const cancel = (t: Tx) => {
+    setDemo((x) => ({ balance: x.balance + t.amount, txs: x.txs.map((y) => (y.id === t.id ? { ...y, state: "cancelled", note: "You cancelled this. The amount is back in your wallet." } : y)) }));
+    setOpen(null);
+    toast(`₹${num(t.amount)} is back in your wallet`);
+  };
+  const invoiced = (t: Tx) => {
+    setDemo((x) => ({ txs: x.txs.map((y) => (y.id === t.id ? { ...y, state: "processing", title: y.title, note: "invoice" } : y)) }));
+    toast("Invoice sent. We check it within 24 hours");
+  };
+
+  // the one action on the stage: whatever stands between you and your money
+  const big = "btn v-jelly mt-5 w-full gap-2";
+  const action = () => {
+    if (d.earned === 0) return <Link href="/challenges" className={big}>Find your first challenge</Link>;
+    if (d.kyc === "none") return <Link href="/payout/kyc" className={big}>Verify to withdraw</Link>;
+    if (d.kyc === "failed") return <Link href="/payout/kyc" className={big}>Fix your KYC</Link>;
+    if (d.kyc === "review") return <button aria-disabled className={big}>Verifying your details</button>;
+    if (!to) return <Link href="/payout/method" className={big}>Add UPI or bank</Link>;
+    const low = d.balance < MIN_WITHDRAW;
+    return (
+      <>
+        <button onClick={() => setSheet({ kind: "withdraw" })} disabled={low} className={big}>{d.payTo === "bank" ? <><Landmark size={18} /> Withdraw to bank</> : <><UpiMark size={18} /> Withdraw to UPI</>}</button>
+        {low && <p className="mt-3 text-center text-[14px] text-muted tnum">₹{num(MIN_WITHDRAW - d.balance)} more and you can withdraw</p>}
+      </>
+    );
   };
 
   return (
     <>
       <Scroll bottom={TAB_SPACE}>
-        {/* Vivid: the top of the screen is one stage, edge to edge (like Home): bar, balance, Withdraw and where
-            the money goes, all on the dark grain lit green from the top. No card. */}
-        <div className="vivid-only">
-          <Hero className="v-aura-bleed" style={{ paddingBottom: SHEET_TAB_OVERLAP + 16, "--aura-k": 0, "--bleed-fade": "0px" } as CSSProperties}>
-            <div className="stage-bg stage-bg-glow" aria-hidden />
-            {/* banknote guilloche: fine wavy lines on the money stage, under the content */}
-            <Guilloche className="pointer-events-none absolute inset-0 -z-[2] h-full w-full" />
-            <TopBar title="Payout" right={<SettingsButton onOpen={() => setSettings(true)} />} />
-            <div className="px-5 pt-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[14px] font-semibold">Ready to withdraw</span>
-                <span className="text-[13px] text-muted tnum">Lifetime ₹{num(ME.cashEarned)}</span>
-              </div>
-              <div className="v-display mt-4 text-[60px] leading-[.9] font-semibold tracking-[-0.05em] tnum">₹<CountUp value={balance} /></div>
-              <button onClick={() => setSheet({ kind: "withdraw" })} disabled={balance < MIN_WITHDRAW} className="btn v-jelly mt-6 w-full gap-2">
-                <UpiMark size={18} /> Withdraw to UPI
-              </button>
-              <button onClick={() => setSheet({ kind: "upi" })} className="mt-3 flex w-full items-center gap-4 rounded-[18px] bg-white/[.05] px-4 py-3 text-left shadow-[inset_0_0_0_1px_rgb(255_255_255/.09),inset_0_1px_0_rgb(255_255_255/.06)]">
-                <ModIcon obj="withdraw" size={36} line={<Landmark size={17} />} />
-                <div className="flex-1">
-                  <div className="text-[12px] text-muted">Payments go to</div>
-                  <div className="text-[15px] font-semibold tracking-[.06em]">{upi}</div>
-                </div>
-                <span className="text-[13px] font-semibold text-muted">Change</span>
-                <ArrowRight size={18} />
-              </button>
-            </div>
-          </Hero>
-          {/* the content sheet starts here, its edge rising into a tab over the history title */}
-          <SheetTab>
-            <h2 className="text-[18px] font-semibold tracking-[-0.01em]">Transaction history</h2>
-          </SheetTab>
-        </div>
+        {/* the top of the screen is one stage, edge to edge (like Home): bar, balance, the action and where the money goes */}
+        <Hero className="v-aura-bleed stage-tunnel" style={{ paddingBottom: SHEET_TAB_OVERLAP + 16, "--aura-k": 0, "--bleed-fade": "0px" } as CSSProperties}>
+          <TopBar title="Payout" right={<SettingsButton />} />
+          <div className="px-5 pt-3">
+            {/* the card sits at the far end of a grid tunnel */}
+            <div className="pc-wrap"><CardTunnel /><PayoutCard d={d} /></div>
+            {action()}
+          </div>
+        </Hero>
 
-        {/* Classic: unchanged */}
-        <div className="classic-only">
-          <TopBar title="Payout" right={<SettingsButton onOpen={() => setSettings(true)} />} />
-          {/* coin stack + total balance side by side (Figma: Payouts - Updated) */}
-          <div className="flex items-center gap-4 px-5 pt-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/3d/money-bag.png" alt="" className="size-[130px]" />
-            <div className="flex-1 text-right">
-              <div className="text-[16px] font-semibold text-muted">total balance</div>
-              <div className="text-[40px] leading-none font-semibold tracking-[-0.03em] tnum">{num(balance)}</div>
-            </div>
-          </div>
-          <div className="px-5 pt-4">
-            <Card className="overflow-hidden">
-              <button onClick={() => setSheet({ kind: "upi" })} className="flex w-full items-center gap-4 px-4 py-4 text-left">
-                <ModIcon obj="withdraw" size={40} line={<Landmark size={18} />} />
-                <div className="flex-1">
-                  <div className="text-[12px] text-muted">Payments go to</div>
-                  <div className="text-[15px] font-semibold tracking-[.06em]">{upi}</div>
-                </div>
-                <span className="text-[13px] font-semibold text-muted">Change</span>
-                <ArrowRight size={18} />
-              </button>
-              <button onClick={() => setSheet({ kind: "withdraw" })} className="h-14 w-full bg-brand text-[17px] font-semibold text-[#131313]">
-                withdraw
-              </button>
-            </Card>
-          </div>
-          <SectionTitle>Transaction history</SectionTitle>
-        </div>
+        {/* the content sheet starts here, a plain rounded edge, no tab */}
+        <SheetTab flat><h2 className="text-[18px] font-semibold tracking-[-0.01em]">{ready || d.earned === 0 ? "Scratch cards" : "Before you withdraw"}</h2></SheetTab>
+
         <div className="flex flex-col gap-3 px-5">
-          {txs.map((t) => (
-            <TxRow key={t.id} t={t} onRetry={() => setSheet({ kind: "withdraw", amount: t.amount })} onChangeUpi={() => setSheet({ kind: "upi" })} />
-          ))}
+          {d.earned > 0 && d.kyc === "none" && (
+            <Notice tone="next" title="Verify who you are" action={<Link href="/payout/kyc" className="btn v-jelly btn-sm">Start KYC</Link>}>Your email and PAN, once. It takes about 2 minutes and is needed for tax.</Notice>
+          )}
+          {d.kyc === "review" && <Notice tone="warn" title="We're checking your PAN" action={<SoftButton size="sm" onClick={skipWait}>Check again</SoftButton>}>It usually takes under an hour. Your balance is safe.</Notice>}
+          {d.kyc === "failed" && (
+            <Notice tone="bad" title="We couldn't verify your PAN" action={<><Link href="/payout/kyc" className="btn v-jelly btn-sm">Try again</Link><Link href="/help" className="btn-soft v-soft btn-sm">Get help</Link></>}>The name on it doesn&apos;t match the name on your Solo profile.</Notice>
+          )}
+          {d.kyc === "verified" && !to && d.earned > 0 && (
+            <Notice tone="next" title="Tell us where to pay you" action={<Link href="/payout/method" className="btn v-jelly btn-sm">Add UPI or bank</Link>}>Use an account in your own name.</Notice>
+          )}
+        </div>
+        {!ready && d.earned > 0 && <h2 className="px-5 pt-6 pb-1 text-[18px] font-semibold tracking-[-0.01em]">Scratch cards</h2>}
+        <RewardFan />
+        <div className="flex items-baseline justify-between px-5 pt-8 pb-3"><h2 className="text-[18px] font-semibold tracking-[-0.01em]">Transaction history</h2>{d.earned > 0 && <span className="text-[13px] text-muted tnum">₹{num(d.earned)} earned so far</span>}</div>
+
+        <div className="flex flex-col gap-3 px-5">
+          {pending > 0 && (
+            <button onClick={() => setSheet({ kind: "pending" })} className="text-left">
+              <Card className="flex items-center gap-3 px-4 py-4">
+                <Obj obj="in-review" size={38} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-semibold">Coming to your wallet</span>
+                  <span className="mt-0.5 block text-[13px] text-muted">{d.pending.length === 1 ? d.pending[0].title : `${d.pending.length} challenges`}</span>
+                </span>
+                <span className="text-[17px] font-semibold text-muted tnum">₹{num(pending)}</span>
+                <ChevronRight size={17} className="text-muted" />
+              </Card>
+            </button>
+          )}
+          {d.txs.length > 4 && (
+            <div className="flex gap-2 py-1">
+              {([["all", "All"], ["in", "Money in"], ["out", "Money out"]] as const).map(([v, l]) => <button key={v} aria-pressed={filter === v} onClick={() => setFilter(v)} className={cx("fchip", v === "in" ? "fchip-in" : "fchip-all")}><MoneyIcon kind={v} /> {l}</button>)}
+            </div>
+          )}
+          {txs.length === 0 && <Empty obj="wallet" title="Nothing here yet" body="Your earnings and withdrawals show up here, with the status of each one." />}
+          <div key={filter} className="v-fade flex flex-col gap-3">
+            {txs.map((t) => <TxRow key={t.id} t={t} onOpen={() => setOpen(t.id)} onInvoice={() => invoiced(t)} onRetry={() => setSheet({ kind: "withdraw", amount: String(t.amount) })} />)}
+          </div>
         </div>
       </Scroll>
       <div className="tab-fade pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[140px]" />
 
       <AnimatePresence>
         {sheet?.kind === "withdraw" && (
-          <WithdrawSheet key="withdraw" balance={balance} upi={upi} initial={sheet.amount} onWithdrawn={withdrawn} onChangeUpi={() => setSheet({ kind: "upi" })} onClose={() => setSheet(null)} />
+          <WithdrawSheet key="withdraw" balance={d.balance} earned={d.earned} to={to ?? ""} initial={sheet.amount} start={sheet.step} onWithdrawn={withdrawn} onClose={() => setSheet(null)} />
         )}
-        {settings && <SettingsSheet key="settings" onClose={() => setSettings(false)} />}
-        {sheet?.kind === "upi" && <UpiSheet key="upi" upi={upi} onSave={(v) => { setUpi(v); setSheet(null); }} onClose={() => setSheet(null)} />}
+        {sheet?.kind === "pending" && (
+          <InfoSheet key="pending" title="Coming to your wallet" onClose={() => setSheet(null)}>
+            <div className="rounded-[18px] border border-line">
+              {d.pending.map((p) => <Line key={p.title} label={p.title} value={`₹${num(p.amount)}`} note={p.when} />)}
+            </div>
+            <p className="mt-4 text-[14px] leading-[1.45] text-muted">We count your views one last time when a challenge ends. Then the amount lands here and you can withdraw it.</p>
+            <Button block className="mt-6" onClick={() => setSheet(null)}>Got it</Button>
+          </InfoSheet>
+        )}
+        {tx && <TxSheet key="tx" t={tx} to={to} earned={d.earned} onClose={() => setOpen(null)} onCancel={() => cancel(tx)} onInvoice={() => { invoiced(tx); setOpen(null); }} onRetry={() => { setOpen(null); setSheet({ kind: "withdraw", amount: String(tx.amount) }); }} />}
       </AnimatePresence>
     </>
   );
 }
 
-/* ───────────── a history row: a failed withdrawal explains itself and offers a way out ───────────── */
+/** a sent invoice goes back to "checking", which isn't a withdrawal on its way */
+const isInvoiceCheck = (t: Tx) => t.note === "invoice";
+const label = (t: Tx) => (isInvoiceCheck(t) ? "checking your invoice" : TX_LABEL[t.state]);
+// a sign only when money actually moved: in (+) or out (−)
+const sign = (t: Tx) => (isInvoiceCheck(t) ? "+" : RETURNED.includes(t.state) ? "" : OUT.includes(t.state) ? "−" : "+");
+const reasonFor = (t: Tx) => (isInvoiceCheck(t) ? "We check invoices within 24 hours, then the amount is credited." : t.note);
 
-function TxRow({ t, onRetry, onChangeUpi }: { t: Tx; onRetry: () => void; onChangeUpi: () => void }) {
-  const meta = TX_ICON[t.state];
-  const Icon = meta.icon;
-  const needsInvoice = t.state === "pending-invoice" || t.state === "reupload";
+function TxIcon({ t, size }: { t: Tx; size: number }) {
+  const { obj, tone } = TX[t.state];
+  if (obj) return <Obj obj={obj} size={size} />;
+  return <span className={cx("grid shrink-0 place-items-center rounded-full bg-raised", `tn-${tone}`)} style={{ width: size, height: size, color: "var(--t)" }}>{t.state === "cancelled" ? <Ban size={size * 0.46} /> : <TriangleAlert size={size * 0.46} />}</span>;
+}
+
+/* ───────────── a history row: tap for details. What needs doing sits right on it ───────────── */
+
+function TxRow({ t, onOpen, onRetry, onInvoice }: { t: Tx; onOpen: () => void; onRetry: () => void; onInvoice: () => void }) {
+  const tone = TX[t.state].tone;
   const failed = t.state === "failed";
-  const fail = TX_FAIL[t.id];
-  const [uploaded, setUploaded] = useState<string | null>(null);
-  // a sign only when money actually moved: in (+) or out (−). A failed withdrawal moved nothing.
-  const sign = t.state === "sent" || t.state === "processing" ? "−" : failed ? "" : "+";
   return (
     <div className="tx v-card overflow-hidden">
-      <div className="flex items-center gap-3 px-4 py-4">
-        <span className="vivid-only">
-          <ModIcon obj={meta.obj} size={38} line={<Icon size={17} />} />
-        </span>
-        <Icon size={22} className={cx("classic-only", meta.tone)} />
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-[15px] font-semibold">{t.title}</div>
-          <div className="mt-1 flex items-center gap-1.5 text-[12px] text-muted">
+      <button onClick={onOpen} className="flex w-full items-center gap-3 px-4 py-4 text-left">
+        <TxIcon t={t} size={38} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-semibold">{t.title}</span>
+          <span className="mt-1 flex items-center gap-1.5 text-[12px] text-muted">
             {t.date} <span className="size-1 rounded-full bg-faint" />
-            <span className={cx(failed && "font-semibold text-bad", needsInvoice && "text-warn")}>{TX_LABEL[t.state]}</span>
-          </div>
-        </div>
-        <div className={cx("text-[17px] font-semibold tnum", (t.state === "sent" || t.state === "processing" || failed) && "text-muted", failed && "line-through")}>
-          {sign}
-          {num(t.amount)}
-        </div>
-      </div>
-      {failed && fail && (
-        <div className="border-t border-line px-4 pt-3 pb-4">
-          <p className="text-[13px] leading-snug">{fail.reason}</p>
-          <p className="mt-1 text-[13px] text-muted">{fail.note}</p>
-          <div className="mt-3 flex gap-2">
-            <Button size="sm" onClick={onRetry}>Retry ₹{num(t.amount)}</Button>
-            <SoftButton size="sm" onClick={onChangeUpi}>Change UPI</SoftButton>
-          </div>
-        </div>
-      )}
-      {needsInvoice && !uploaded && (
-        <label className="invoice flex h-11 w-full cursor-pointer items-center justify-center gap-2 text-[13px] font-semibold">
-          <Upload size={15} /> {t.state === "reupload" ? "Re-upload invoice" : "Upload invoice"}
-          <input type="file" accept="application/pdf,image/*" className="sr-only"
-            onChange={(e) => { const f = e.target.files?.[0]; if (!f) return; setUploaded(f.name); toast("Invoice uploaded · we'll verify it within 24h"); }} />
-        </label>
-      )}
-      {needsInvoice && uploaded && (
-        <div className="flex h-11 items-center justify-center gap-2 border-t border-line text-[13px] text-muted">
-          <Check size={15} className="text-good" /> <span className="max-w-[200px] truncate">{uploaded}</span> · in review
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ───────────── withdraw: amount → review → receipt ───────────── */
-
-function WithdrawSheet({
-  balance, upi, initial, onWithdrawn, onChangeUpi, onClose,
-}: { balance: number; upi: string; initial?: number; onWithdrawn: (amount: number) => void; onChangeUpi: () => void; onClose: () => void }) {
-  const [step, setStepRaw] = useState<"amount" | "review" | "done">("amount");
-  const ORDER = ["amount", "review", "done"];
-  const [dir, setDir] = useState(1);
-  const setStep = (next: "amount" | "review" | "done") => {
-    setDir(ORDER.indexOf(next) >= ORDER.indexOf(step) ? 1 : -1);
-    setStepRaw(next);
-  };
-  const [raw, setRaw] = useState(String(Math.min(initial ?? balance, balance)));
-  const amount = Number(raw) || 0;
-  const tds = tdsOn(amount);
-  const receive = amount - tds;
-  const error = amount > balance ? `You have ₹${num(balance)} available` : amount > 0 && amount < MIN_WITHDRAW ? `The minimum is ₹${MIN_WITHDRAW}` : "";
-  const valid = amount >= MIN_WITHDRAW && amount <= balance;
-  // demo receipt values (a real build gets these from the payout API)
-  const ref = "UTR 4521 8890 1203";
-
-  return (
-    <SheetFrame onClose={onClose} label="Withdraw">
-      <AutoHeight>
-      <Steps step={step} dir={dir}>
-      {step === "amount" && (
-        <>
-          <div className="text-[22px] font-semibold">Withdraw</div>
-          <div className="mt-1 text-[14px] text-muted tnum">₹{num(balance)} available</div>
-          <label className="v-display mt-6 flex items-center justify-center gap-1 text-[52px] font-semibold tracking-[-0.04em] tnum">
-            <span className="text-muted">₹</span>
-            <input
-              inputMode="numeric"
-              aria-label="Amount to withdraw"
-              value={raw}
-              onChange={(e) => setRaw(e.target.value.replace(/\D/g, "").slice(0, 7))}
-              style={{ width: `${Math.max(raw.length, 1) + 0.2}ch` }}
-              className="bg-transparent outline-none"
-            />
-          </label>
-          <div className={cx("min-h-5 text-center text-[13px]", error ? "font-semibold text-bad" : "text-muted")}>{error || (tds ? "1% TDS applies: you've been paid over ₹20,000 this year" : "")}</div>
-          <div className="mt-4 flex justify-center gap-2">
-            {[1000, 5000].filter((v) => v < balance).map((v) => (
-              <button key={v} onClick={() => setRaw(String(v))} className="chip v-chip !h-10 !px-4" aria-pressed={amount === v}>
-                ₹{num(v)}
-              </button>
-            ))}
-            <button onClick={() => setRaw(String(balance))} className="chip v-chip !h-10 !px-4" aria-pressed={amount === balance}>
-              All ₹{num(balance)}
-            </button>
-          </div>
-          <Button block className={cx("mt-7", !valid && "cta-off")} aria-disabled={!valid} onClick={() => valid && setStep("review")}>
-            Review <ArrowRight size={18} />
-          </Button>
-        </>
-      )}
-
-      {step === "review" && (
-        <>
-          <button onClick={() => setStep("amount")} className="-ml-1 flex h-10 items-center gap-1.5 text-[14px] font-semibold text-muted">
-            <ArrowLeft size={18} /> Edit amount
-          </button>
-          <div className="mt-1 text-[22px] font-semibold">Check before you send</div>
-          <div className="mt-5 rounded-[18px] border border-line">
-            <Line label="Withdraw" value={`₹${num(amount)}`} />
-            <Line label="TDS (1%)" value={tds ? `−₹${num(tds)}` : "₹0"} note={tds ? "Shows in your Form 26AS; you can claim it when you file taxes" : undefined} />
-            <Line label="You'll receive" value={`₹${num(receive)}`} strong />
-            <div className="flex items-center justify-between gap-3 px-4 py-3.5">
-              <div>
-                <div className="text-[13px] text-muted">To</div>
-                <div className="text-[15px] font-semibold tracking-[.04em]">{upi}</div>
-              </div>
-              <button onClick={onChangeUpi} className="h-10 px-2 text-[14px] font-semibold underline underline-offset-4">Change</button>
-            </div>
-          </div>
-          <p className="mt-3 text-[13px] text-muted">Usually lands in under 30 minutes. Bank holidays can take longer.</p>
-          <Button block className="mt-6" onClick={() => { onWithdrawn(amount); setStep("done"); }}>
-            Withdraw ₹{num(amount)}
-          </Button>
-        </>
-      )}
-
-      {step === "done" && (
-        <>
-          {/* Vivid: money sent is a moment; Classic keeps its money bag */}
-          <Hero live className="v-bloom vivid-only mt-8 p-5" style={{ ["--aura-x" as string]: "78%", ["--aura-y" as string]: "24%" }}>
-            <span className="v-swap grid size-10 place-items-center rounded-full bg-white text-[#0c0c0d]" style={{ animationDelay: "220ms" }}><Check size={20} strokeWidth={2.6} /></span>
-            <div className="v-display mt-8 text-[40px] leading-none font-semibold tracking-[-0.04em] tnum">₹<CountUp value={receive} from={0} duration={0.9} /></div>
-            <div className="mt-2 text-[14px] text-muted">is on its way to {upi}</div>
-          </Hero>
-          <div className="classic-only flex flex-col items-center gap-2 pt-2 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/3d/money-bag.png" alt="" className="size-20" />
-            <div className="text-[22px] font-semibold">₹{num(receive)} is on its way</div>
-          </div>
-          <div className="mt-4 rounded-[18px] border border-line">
-            <Line label="Reference" value={ref} action={<CopyRef value={ref} />} />
-            <Line label="Requested" value="Today, 4:12 pm" />
-            <Line label="Expected by" value="Today, 4:42 pm" />
-          </div>
-          <p className="mt-3 text-[13px] text-muted">It&apos;s in your history as &ldquo;on its way&rdquo;. If it hasn&apos;t landed by tomorrow, share this reference with support.</p>
-          <Button block className="mt-6" onClick={onClose}>Done</Button>
-        </>
-      )}
-      </Steps>
-      </AutoHeight>
-    </SheetFrame>
-  );
-}
-
-function Line({ label, value, note, strong, action }: { label: string; value: string; note?: string; strong?: boolean; action?: ReactNode }) {
-  return (
-    <div className="border-b border-line px-4 py-3.5 last:border-b-0">
-      <div className="flex items-center justify-between gap-3">
-        <span className={cx("text-[14px]", strong ? "font-semibold" : "text-muted")}>{label}</span>
-        <span className="flex items-center gap-1">
-          <span className={cx("tnum", strong ? "text-[20px] font-semibold" : "text-[15px] font-semibold")}>{value}</span>
-          {action}
+            <span className={cx(tone !== "muted" && `tn-${tone} tn-text`, tone === "bad" && "font-semibold")}>{label(t)}</span>
+          </span>
         </span>
-      </div>
-      {note && <div className="mt-1 text-[12px] text-muted">{note}</div>}
+        <span className={cx("text-[17px] font-semibold tnum", OUT.includes(t.state) && !isInvoiceCheck(t) && "text-muted", RETURNED.includes(t.state) && "line-through")}>{sign(t)}{num(t.amount)}</span>
+      </button>
+      {failed && (
+        <div className="border-t border-line px-4 pt-3 pb-4">
+          <p className="text-[13px] leading-snug">{t.note}</p>
+          <p className="mt-1 text-[13px] text-muted">₹{num(t.amount)} is back in your Solo wallet.</p>
+          <div className="mt-3 flex gap-2">
+            <Button size="sm" onClick={onRetry}>Try again</Button>
+            <Link href="/payout/method" className="btn-soft v-soft btn-sm">Change UPI</Link>
+          </div>
+        </div>
+      )}
+      {INVOICE.includes(t.state) && <InvoicePick className="invoice flex h-12 w-full cursor-pointer items-center justify-center gap-2 text-[13px] font-semibold" onPick={onInvoice}><Upload size={15} /> {t.state === "reupload" ? "Upload a new invoice" : "Upload invoice"}</InvoicePick>}
     </div>
   );
 }
 
-function CopyRef({ value }: { value: string }) {
-  const { copied, copy } = useCopied();
+function InvoicePick({ className, onPick, children }: { className: string; onPick: () => void; children: ReactNode }) {
   return (
-    <button aria-label={copied ? "Copied" : "Copy reference"} onClick={() => copy(value)} className="v-press -my-2 grid size-10 place-items-center rounded-full text-muted">
-      <SwapIcon on={copied} a={<Copy size={16} />} b={<Check size={16} />} />
-    </button>
-  );
-}
-
-/* ───────────── change UPI ───────────── */
-
-function UpiSheet({ upi, onSave, onClose }: { upi: string; onSave: (v: string) => void; onClose: () => void }) {
-  const [v, setV] = useState(upi);
-  const ok = /^[\w.\-]{2,}@[a-z]{2,}$/i.test(v.trim());
-  return (
-    <SheetFrame onClose={onClose} label="Change UPI ID">
-      <div className="text-[22px] font-semibold">Change UPI ID</div>
-      <div className="mt-1 pr-8 text-[14px] text-muted">The name on this UPI ID must match your Solo profile, or your bank will decline the payout.</div>
-      <div className="field mt-5 flex h-14 items-center px-4">
-        <input value={v} onChange={(e) => setV(e.target.value)} aria-label="UPI ID" placeholder="name@bank" className="flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted" />
-      </div>
-      <div className={cx("mt-2 min-h-5 text-[13px]", !ok && v ? "font-semibold text-bad" : "text-muted")}>{!ok && v ? "That doesn't look like a UPI ID (name@bank)" : ""}</div>
-      <Button block className={cx("mt-4", !ok && "cta-off")} aria-disabled={!ok} onClick={() => ok && onSave(v.trim())}>
-        Save UPI ID
-      </Button>
-    </SheetFrame>
-  );
-}
-
-function SheetFrame({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  return (
-    <MotionSheet label={label} onClose={onClose} className="sheet v-glass relative w-full rounded-t-[28px] px-5 pt-3 pb-12">
-      <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-faint" />
-      <button onClick={onClose} className="v-press absolute top-3 right-3 z-10 grid size-11 place-items-center rounded-full text-muted" aria-label="Close">
-        <X size={20} />
-      </button>
+    <label className={className}>
       {children}
-    </MotionSheet>
+      <input type="file" accept="application/pdf,image/*" className="sr-only" onChange={(e) => { if (e.target.files?.[0]) onPick(); }} />
+    </label>
+  );
+}
+
+/* ───────────── one transaction, in full ───────────── */
+
+function TxSheet({ t, to, earned, onClose, onCancel, onRetry, onInvoice }: { t: Tx; to: string | null; earned: number; onClose: () => void; onCancel: () => void; onRetry: () => void; onInvoice: () => void }) {
+  const out = OUT.includes(t.state) && !isInvoiceCheck(t);
+  const back = RETURNED.includes(t.state);
+  const spent = t.state === "spent";
+  const wd = out && !back && !spent; // money on its way to a bank
+  const tds = wd ? tdsOn(t.amount, earned) : 0;
+  const reason = spent ? undefined : reasonFor(t);
+  const ref = `UTR 4521 8890 ${t.id.replace(/\D/g, "").slice(-4).padStart(4, "1")}`;
+  return (
+    <InfoSheet title={t.title} onClose={onClose}>
+      <div className="flex items-center gap-4">
+        <TxIcon t={t} size={52} />
+        <div>
+          <div className={cx("v-display text-[34px] leading-none tnum", back && "text-muted line-through")}>₹{num(t.amount)}</div>
+          <Status tone={TX[t.state].tone === "muted" && !back ? "good" : TX[t.state].tone} className="mt-2"><span className="inline-block first-letter:uppercase">{label(t)}</span></Status>
+        </div>
+      </div>
+      {reason && <p className="mt-4 text-[14px] leading-[1.45] text-muted">{reason}</p>}
+      {wd && (
+        <div className="mt-6"><Timeline at={t.state === "sent" ? 3 : 1} steps={[{ title: "You asked for it", body: t.date }, { title: "Sent to your bank", body: t.state === "delayed" ? "Your bank is taking longer than usual" : undefined }, { title: "In your account" }]} /></div>
+      )}
+      <div className="mt-5 rounded-[18px] border border-line">
+        <Line label="Date" value={t.date} />
+        {out && !spent && to && <Line label="To" value={to} />}
+        {tds > 0 && <Line label="TDS (1%)" value={`₹${num(tds)}`} />}
+        {wd && <Line label="Reference" value={ref} action={<CopyRef value={ref} />} />}
+        {!out && <Line label="Goes to" value="Solo wallet" />}
+      </div>
+      <div className="mt-6 flex flex-col gap-3">
+        {spent && <Link href="/rewards/mine" className="btn v-jelly w-full">See what you bought</Link>}
+        {t.state === "failed" && <><Button block onClick={onRetry}>Try again</Button><Link href="/payout/method" className="btn-soft v-soft w-full">Change where it goes</Link></>}
+        {t.state === "processing" && out && <SoftButton block onClick={onCancel}>Cancel withdrawal</SoftButton>}
+        {(t.state === "delayed" || t.state === "rejected") && <Link href="/help" className="btn v-jelly w-full">Get help with this</Link>}
+        {INVOICE.includes(t.state) && <InvoicePick className="btn v-jelly w-full cursor-pointer" onPick={onInvoice}><Upload size={18} /> {t.state === "reupload" ? "Upload a new invoice" : "Upload invoice"}</InvoicePick>}
+        {["credited", "gst", "sent", "cancelled", "refund", "cashback"].includes(t.state) && <Button block onClick={onClose}><Check size={18} /> Done</Button>}
+      </div>
+    </InfoSheet>
   );
 }

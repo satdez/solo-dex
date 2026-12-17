@@ -6,7 +6,18 @@
 import type { Hue } from "@/components/ui";
 
 /** Where the creator is in a challenge. Drives the CTA at the bottom of the challenge screen. */
-export type Stage = "open" | "in-review" | "approved" | "live" | "ended";
+export type Stage =
+  | "locked" // not eligible: too few followers, wrong city…
+  | "full" // the whole pool is paid out
+  | "open"
+  | "in-review" | "changes" | "rejected" // the draft
+  | "approved" | "link-review" | "link-rejected" // the post link
+  | "live" | "removed" // tracked, or the post went missing
+  | "validating" | "credited" | "ended" // after the challenge closes: checking views, paid, nothing earned
+  | "missed"; // closed, and you never took part
+/** Your post exists and counts: "Post approval" is reached. */
+export const POSTED: Stage[] = ["live", "removed", "validating", "credited"];
+export const CLOSED: Stage[] = ["validating", "credited", "ended", "missed"];
 
 export interface Milestone {
   /** "Post approval" or a view count */
@@ -35,6 +46,8 @@ export interface Challenge {
   distributed: number;
   stage: Stage;
   currentViews: number;
+  /** open early to a few creators; the day everyone else gets it */
+  early?: string;
   milestones: Milestone[];
   caption: string;
   hashtags: string[];
@@ -44,6 +57,11 @@ export interface Challenge {
   donts: string[];
   payment: string[];
   aboutBrand: string;
+  /** a cash boost is on: rewards are 25% higher than the challenge's own ladder */
+  boosted?: boolean;
+  /** the reviewer's words when something was sent back */
+  note?: string;
+  city?: string;
 }
 
 const MILESTONES = (base: number): Milestone[] => [
@@ -61,18 +79,17 @@ export const CHALLENGES: Challenge[] = [
     brand: "Coca-Cola Zero Sugar",
     logo: "/brands/coke-zero-logo.svg",
     title: "Coca-Cola Zero",
-    cover: "/brands/coke-camp2.jpg",
+    cover: "/brands/coke-zero-red.jpg",
     hue: "pink",
     formats: ["instagram reels", "face"],
-    maxPayout: 10000,
-    wasPayout: 8000,
+    maxPayout: 8000,
     daysLeft: 11,
     totalDays: 30,
     pool: 100000,
     distributed: 30000,
     stage: "open",
     currentViews: 0,
-    milestones: MILESTONES(250),
+    milestones: MILESTONES(200),
     caption: "Zero sugar, all the taste. Cracking one open 🖤 @cocacola_india",
     hashtags: ["#CokeZeroSugar", "#RealMagic", "#solo", "#creatorsolo"],
     mentions: ["@solo", "@cocacola_india"],
@@ -137,11 +154,31 @@ export const CHALLENGES: Challenge[] = [
   },
 ];
 
+
+/** More open challenges, for All challenges (search and filters). */
+const more = (id: string, brand: string, logo: string, title: string, cover: string, hue: Hue, formats: string[], base: number, daysLeft: number, about: string): Challenge => ({
+  id, brand, logo, title, cover, hue, formats, maxPayout: 0, daysLeft, totalDays: 30, pool: base * 400, distributed: base * 90, stage: "open", currentViews: 0,
+  milestones: MILESTONES(base), caption: `${title} ✨`, hashtags: [`#${brand.replace(/\W/g, "")}`, "#solo"], mentions: ["@solo"], about: [about],
+  dos: ["Show the product in the first 3 seconds", "Film in good light, vertical 9:16"], donts: ["No competing brands in frame", "Don't archive the post for 30 days"],
+  payment: ["Rewards unlock as your views cross each milestone."], aboutBrand: `${brand} is looking for creators to show the product in real life.`,
+});
+CHALLENGES.push(
+  more("boat-airdopes", "boAt", "/demo/brands/boat.png", "boAt Airdopes · Sound on", "/demo/work/earbuds.jpg", "cyan", ["instagram reels", "face"], 180, 14, "Show the moment the music takes over: the gym, the metro, the kitchen."),
+  more("bluetokai-brew", "Blue Tokai", "/demo/brands/bluetokai.png", "Blue Tokai · Your 8am ritual", "/demo/work/desk.jpg", "orange", ["instagram reels", "no face"], 120, 9, "Film your morning brew from beans to first sip."),
+  more("hue-mood", "Hue Lights", "/demo/brands/hue.png", "Hue Lights · Set the mood", "/demo/work/banner.jpg", "violet", ["instagram reels", "no face"], 220, 3, "One room, three moods. Switch the lights on the beat."),
+  more("spigen-case", "Spigen", "/demo/brands/spigen.png", "Spigen · Case closed", "/demo/work/phone.jpg", "pink", ["instagram reels", "no face"], 90, 20, "Drop it, scratch it, show it survived."),
+);
+// only for creators with early access (rewards), until it opens to everyone
+CHALLENGES.push({ ...more("wildcraft-weekend", "Wildcraft", "/demo/brands/wildcraft.png", "Wildcraft · Packed for the weekend", "/demo/work/backpack.jpg", "cyan", ["instagram reels", "no face"], 210, 30, "Pack one bag for two days away. Show what goes in, and where it ends up."), early: "Friday", distributed: 0 });
+/** The ones Home shows; the rest are in All challenges. */
+/** Home shows these first, in this order */
+export const HOME_CHALLENGES = ["goldspot-zing", "coke-zero-black", "spotify-wrapped"];
+
 for (const c of CHALLENGES) c.maxPayout = c.milestones[c.milestones.length - 1].reward;
 
 /** Milestones reached so far, counting "Post approval" (which unlocks once the post is live). */
 export const reachedMilestones = (c: Challenge, views = c.currentViews) =>
-  c.milestones.filter((m) => (m.views === 0 ? c.stage === "live" || c.stage === "ended" : views >= m.views)).length;
+  c.milestones.filter((m) => (m.views === 0 ? POSTED.includes(c.stage) : POSTED.includes(c.stage) && views >= m.views)).length;
 /** Total earned at a view count: the reward of the last milestone reached. */
 export const earnedAt = (c: Challenge, views = c.currentViews) => {
   const n = reachedMilestones(c, views);
@@ -150,12 +187,43 @@ export const earnedAt = (c: Challenge, views = c.currentViews) => {
 
 export const challengeById = (id: string) => CHALLENGES.find((c) => c.id === id) ?? CHALLENGES[0];
 
+/** A cash boost lifts every payout on one challenge by this much. */
+export const BOOST = 0.25;
+export const boosted = (c: Challenge): Challenge => {
+  const milestones = c.milestones.map((m) => ({ ...m, reward: Math.round(m.reward * (1 + BOOST)) }));
+  return { ...c, boosted: true, milestones, wasPayout: c.maxPayout, maxPayout: milestones[milestones.length - 1].reward };
+};
+
+/** How each stage reads everywhere (cards, lists): its label, tone, and which group it lives in under Submissions. */
+export const STAGE: Record<Stage, { label: string; tone: "good" | "warn" | "bad" | "muted" | "next"; group: "action" | "review" | "live" | "done" | null }> = {
+  locked: { label: "Not eligible", tone: "muted", group: null },
+  full: { label: "Pool fully paid", tone: "muted", group: null },
+  open: { label: "Open", tone: "muted", group: null },
+  "in-review": { label: "Draft in review", tone: "warn", group: "review" },
+  changes: { label: "Changes needed", tone: "bad", group: "action" },
+  rejected: { label: "Draft not selected", tone: "muted", group: "done" },
+  approved: { label: "Approved, time to post", tone: "next", group: "action" },
+  "link-review": { label: "Post in review", tone: "warn", group: "review" },
+  "link-rejected": { label: "Post needs a fix", tone: "bad", group: "action" },
+  live: { label: "Post is live", tone: "good", group: "live" },
+  removed: { label: "Post not found", tone: "bad", group: "action" },
+  validating: { label: "Checking your views", tone: "warn", group: "live" },
+  credited: { label: "Earnings credited", tone: "good", group: "done" },
+  ended: { label: "Ended, nothing earned", tone: "muted", group: "done" },
+  missed: { label: "Ended", tone: "muted", group: null },
+};
+
 /** "Pitch to brands": brands open to collab requests at your own rate */
+/* wants: the idea they're after. makes: what they'd like from you. followers: who they reply to */
 export const PITCH_BRANDS = [
-  { id: "hue", brand: "Hue Lights", logo: "/demo/brands/hue.png", cover: "/demo/work/banner.jpg", type: "Paid collab", rate: "₹8k–20k", hue: "sun" as Hue },
-  { id: "spigen", brand: "Spigen", logo: "/demo/brands/spigen.png", cover: "/demo/work/phone.jpg", type: "Barter deal", rate: "Product + ₹2k", hue: "pink" as Hue },
-  { id: "wildcraft", brand: "Wildcraft", logo: "/demo/brands/wildcraft.png", cover: "/demo/work/backpack.jpg", type: "Open collab", rate: "Apply", hue: "cyan" as Hue },
+  { id: "hue", brand: "Hue Lights", logo: "/demo/brands/hue.png", cover: "/demo/work/banner.jpg", type: "Paid collab", rate: "₹8k–20k", wants: "A room that changes with the light", makes: ["1 reel", "2 stories"], followers: "5k+", hue: "sun" as Hue },
+  { id: "spigen", brand: "Spigen", logo: "/demo/brands/spigen.png", cover: "/demo/work/phone.jpg", type: "Barter deal", rate: "Product + ₹2k", wants: "Drop it, film it, show the case holds", makes: ["1 reel"], followers: "10k+", hue: "pink" as Hue },
+  { id: "wildcraft", brand: "Wildcraft", logo: "/demo/brands/wildcraft.png", cover: "/demo/work/backpack.jpg", type: "Open collab", rate: "Apply", wants: "One weekend trail, packed in one bag", makes: ["1 reel", "5 photos"], followers: "Any size", hue: "cyan" as Hue },
+  { id: "bluetokai", brand: "Blue Tokai", logo: "/demo/brands/bluetokai.png", cover: "/demo/rewards/coffee.jpg", type: "Barter deal", rate: "Coffee + ₹1k", wants: "Your slow morning, brewed at home", makes: ["1 reel", "1 story"], followers: "2k+", hue: "pink" as Hue },
+  { id: "boat", brand: "boAt", logo: "/demo/brands/boat.png", cover: "/demo/work/headphones.jpg", type: "Paid collab", rate: "₹10k–25k", wants: "A day where the music never stops", makes: ["2 reels"], followers: "15k+", hue: "sun" as Hue },
+  { id: "minimalist", brand: "Minimalist", logo: "/demo/brands/minimalist.png", cover: "/demo/work/keyboard.jpg", type: "Paid collab", rate: "₹5k–12k", wants: "Your night routine, kept honest", makes: ["1 reel", "3 stories"], followers: "5k+", hue: "sun" as Hue },
 ];
+export type PitchBrand = (typeof PITCH_BRANDS)[number];
 
 export const ME = {
   handle: "satish.makes",
@@ -186,49 +254,62 @@ export const leaderboardFor = (c: Challenge): BoardRow[] =>
   BOARD.map((r) => ({ handle: r.handle, avatar: r.avatar, views: short(r.views), earnings: earnedAt({ ...c, stage: "live" }, r.views) }));
 /** Your row on a challenge: same view count as the challenge screen, earnings from the same ladder. */
 export const myRank = (c: Challenge) => ({
-  position: c.currentViews > 0 ? 12 : null,
+  position: c.currentViews > 0 && POSTED.includes(c.stage) ? 12 : null,
   views: c.currentViews.toLocaleString("en-IN"),
   earnings: earnedAt(c),
 });
 
+export interface Past { id: string; title: string; cover: string; views: number; rank: number; of: number; earnings: number }
 /** Finished challenges on the profile. Their earnings plus the live Spotify Wrapped one add up to ME.cashEarned,
  *  and their views plus Spotify Wrapped's add up to ME.views. */
-export const PAST_CHALLENGES = [
+export const PAST_CHALLENGES: Past[] = [
   { id: "spigen-drop", title: "Spigen · Drop test", cover: "/demo/work/phone.jpg", views: 98000, rank: 4, of: 100, earnings: 12000 },
   { id: "hue-desk", title: "Hue Lights · Desk glow-up", cover: "/demo/work/banner.jpg", views: 54800, rank: 9, of: 100, earnings: 9000 },
   { id: "wildcraft-monsoon", title: "Wildcraft · Monsoon ready", cover: "/demo/work/backpack.jpg", views: 23100, rank: 31, of: 100, earnings: 4700 },
 ];
 
-export type TxState = "credited" | "gst" | "pending-invoice" | "sent" | "failed" | "reupload" | "processing";
-export const TRANSACTIONS: { id: string; title: string; date: string; amount: number; state: TxState }[] = [
-  { id: "t1", title: "Hue Lights · Desk glow-up", date: "19/08/25", amount: 1000, state: "credited" },
-  { id: "t2", title: "Spigen · Drop test", date: "19/08/25", amount: 180, state: "gst" },
-  { id: "t3", title: "Spotify Wrapped · React to your year", date: "19/08/25", amount: 1800, state: "pending-invoice" },
-  { id: "t4", title: "Withdrawal to UPI", date: "20/08/25", amount: 2500, state: "sent" },
-  { id: "t5", title: "Withdrawal to UPI", date: "20/08/25", amount: 1500, state: "failed" },
-  { id: "t6", title: "Wildcraft · Monsoon ready", date: "20/08/25", amount: 1000, state: "reupload" },
+export type TxState = "credited" | "gst" | "pending-invoice" | "sent" | "failed" | "reupload" | "processing" | "delayed" | "cancelled" | "rejected" | "spent" | "refund" | "cashback";
+export interface Tx { id: string; title: string; date: string; amount: number; state: TxState; note?: string }
+export const TRANSACTIONS: Tx[] = [
+  { id: "t1", title: "Hue Lights · Desk glow-up", date: "19 Aug", amount: 1000, state: "credited" },
+  { id: "t2", title: "Spigen · Drop test", date: "19 Aug", amount: 180, state: "gst" },
+  { id: "t3", title: "Spotify Wrapped · React to your year", date: "19 Aug", amount: 1800, state: "pending-invoice" },
+  { id: "t4", title: "Withdrawal to UPI", date: "20 Aug", amount: 2500, state: "sent" },
+  { id: "t5", title: "Withdrawal to UPI", date: "20 Aug", amount: 1500, state: "failed", note: "Your bank declined it: the name on this UPI ID doesn't match your Solo profile." },
+  { id: "t6", title: "Wildcraft · Monsoon ready", date: "20 Aug", amount: 1000, state: "reupload", note: "The invoice amount doesn't match the payout. It should read ₹1,000." },
 ];
-/** Why a failed transaction failed, and what the creator can do about it */
-export const TX_FAIL: Record<string, { reason: string; note: string }> = {
-  t5: { reason: "Your bank declined it: the name on this UPI ID doesn't match your Solo profile.", note: "₹1,500 is back in your Solo wallet." },
-};
-/** TDS on withdrawals once yearly payouts cross ₹20,000 (this creator has: ME.cashEarned) */
+/** TDS on withdrawals once yearly payouts cross ₹20,000 */
 export const TDS_RATE = 0.01;
-export const tdsOn = (amount: number) => (ME.cashEarned > 20000 ? Math.round(amount * TDS_RATE) : 0);
+export const tdsOn = (amount: number, earned: number) => (earned > 20000 ? Math.round(amount * TDS_RATE) : 0);
 export const MIN_WITHDRAW = 100;
 export const TX_LABEL: Record<TxState, string> = {
   credited: "credited to wallet",
   gst: "GST credited to wallet",
-  "pending-invoice": "credit to wallet pending",
-  sent: "sent to bank account",
+  "pending-invoice": "waiting for your invoice",
+  sent: "sent to your bank",
   failed: "withdrawal failed",
-  processing: "on its way to your UPI",
-  reupload: "credit to wallet pending",
+  processing: "on its way",
+  delayed: "taking longer than usual",
+  cancelled: "withdrawal cancelled",
+  rejected: "withdrawal declined by Solo",
+  reupload: "invoice sent back",
+  spent: "spent on Solo",
+  refund: "returned to wallet",
+  cashback: "cashback",
 };
 
 export type CollabType = "barter deal" | "paid collab" | "open collab";
-export type CollabStatus = "collab pending approval" | "draft in-review" | "approved" | "brand replied";
-export const COLLABS: { id: string; brand: string; logo: string; type: CollabType; status: CollabStatus; last: string; time: string; unread: number }[] = [
+export type CollabStatus =
+  | "collab pending approval" | "counter offer" | "declined" | "approved" | "brand replied"
+  | "address needed" | "product shipped" | "product received" // barter
+  | "draft in-review" | "payment processing" | "collab ended";
+/** how each collab status reads, wherever it shows */
+export const COLLAB_TONE: Record<CollabStatus, "good" | "warn" | "bad" | "muted" | "next"> = {
+  "collab pending approval": "muted", "counter offer": "next", declined: "muted", approved: "good", "brand replied": "next",
+  "address needed": "next", "product shipped": "warn", "product received": "next", "draft in-review": "warn", "payment processing": "warn", "collab ended": "muted",
+};
+export interface Collab { id: string; brand: string; logo: string; type: CollabType; status: CollabStatus; last: string; time: string; unread: number; rate?: number }
+export const COLLABS: Collab[] = [
   { id: "boat", brand: "boAt", logo: "/demo/brands/boat.png", type: "paid collab", status: "brand replied", last: "Love the draft! Could you push the case reveal to the first 2s?", time: "12:45 pm", unread: 2 },
   { id: "hue", brand: "Hue Lights", logo: "/demo/brands/hue.png", type: "paid collab", status: "collab pending approval", last: "I'd like to do a collab at ₹12,000", time: "11:20 am", unread: 0 },
   { id: "spigen", brand: "Spigen", logo: "/demo/brands/spigen.png", type: "barter deal", status: "draft in-review", last: "Draft submitted. We'll get back within 36 hours.", time: "Yesterday", unread: 1 },

@@ -1,20 +1,29 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Eye, EyeOff } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Check, ChevronDown, Eye, EyeOff, PanelLeft, RotateCcw } from "lucide-react";
 import { BRANDS, type Brand, type Mode } from "@/lib/theme-boot";
-import { ICON_STYLES, PRODUCTS, type Icons, type Look } from "./products";
+import { FLOWS, SCENES, sceneUrl, type Scene } from "@/lib/scenes";
+import { screenName } from "./screen-name";
+import { FlowsPanel } from "./flows-panel";
+import { ICON_STYLES, PRODUCTS, type Icons } from "./products";
 
 /**
  * The Vivid board: Solo, SCK and Hyperlocal as live phones (each its own dev server, framed at real size).
  * The screen belongs to the prototypes: one slim bar of dropdowns, phones scaled to fill the height.
+ * On the left, every flow and state of Solo (lib/scenes.ts): pick one to put it on the Solo phone, or show a whole
+ * flow side by side. Left and right arrows step through the states.
  */
-type View = Look | "compare";
 const BAR_H = 52;
 const LABEL_H = 34;
 
 export default function Board() {
-  const [view, setView] = useState<View>("vivid");
+  const [panel, setPanel] = useState(true);
+  const [scene, setScene] = useState<Scene | null>(null);
+  const [flow, setFlow] = useState<string | null>(null);
+  const [run, setRun] = useState(0); // picking the same state again restarts it
+  const [at, setAt] = useState<string | null>(null); // the screen the Solo phone is on now, once you've tapped around
+  const soloFrame = useRef<HTMLIFrameElement>(null);
   const [mode, setMode] = useState<Mode>("dark");
   const [brand, setBrand] = useState<Brand>("lime");
   const [icons, setIcons] = useState<Icons>("neon");
@@ -35,10 +44,11 @@ export default function Board() {
     const h = document.documentElement;
     h.dataset.theme = "board";
     h.dataset.mode = "dark";
-    // shareable board views: /board?compare=1&mode=light&look=current&brand=pink&icons=studio
+    // shareable board views (the board is also the plain URL on a desktop): /?state=home-new&mode=light&brand=pink&icons=studio, /?flow=payout
     const q = new URLSearchParams(location.search);
-    if (q.get("compare")) setView("compare");
-    else if (q.get("look") === "current") setView("current");
+    setScene(SCENES.find((s) => s.id === (q.get("state") ?? q.get("s"))) ?? null);
+    setFlow(FLOWS.find((f) => f.id === q.get("flow"))?.id ?? null);
+    setPanel(localStorage.getItem("board-panel") !== "0");
     if (q.get("mode") === "light") setMode("light");
     const b = q.get("brand");
     if (b && BRANDS.some((x) => x.id === b)) setBrand(b as Brand);
@@ -58,24 +68,51 @@ export default function Board() {
     return () => window.removeEventListener("resize", fit);
   }, []);
 
+  // what's on the board is in the address, so a state can be shared or reloaded
+  const mark = (k: "state" | "flow", v: string | null) => {
+    const u = new URL(location.href);
+    u.searchParams.delete("s");
+    u.searchParams.delete("state"); // not "s": that one would also set the app's own saved state
+    u.searchParams.delete("flow");
+    if (v) u.searchParams.set(k, v);
+    history.replaceState(null, "", u);
+  };
+  const pickScene = (s: Scene | null) => {
+    setScene(s);
+    setAt(null);
+    setFlow(null);
+    setRun((n) => n + 1);
+    if (s) setHidden((h) => h.filter((id) => id !== "solo"));
+    mark("state", s?.id ?? null);
+  };
+  const pickFlow = (id: string | null) => { setFlow(id); mark("flow", id); };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!step || !scene || flow) return;
+      const next = SCENES[SCENES.indexOf(scene) + step];
+      if (next) { e.preventDefault(); pickScene(next); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  useEffect(() => {
+    const on = (e: MessageEvent) => { if (e.origin === location.origin && e.source === soloFrame.current?.contentWindow && e.data?.soloAt) setAt(e.data.soloAt); };
+    window.addEventListener("message", on);
+    return () => window.removeEventListener("message", on);
+  }, []);
   // phones fill the height left under the bar
   const scale = Math.max(0.45, Math.min(1, (vh - BAR_H - LABEL_H - 28) / 920));
-  const looks: Look[] = view === "compare" ? ["current", "vivid"] : [view];
+  const opts = { mode, brand, icons };
+  const shownFlow = FLOWS.find((f) => f.id === flow);
   const hex = BRANDS.find((b) => b.id === brand)?.hex;
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-[#08080d] text-[#eceaf5]" style={{ fontFamily: "var(--font-gilroy), system-ui" }}>
       <header className="flex shrink-0 items-center gap-2 px-5" style={{ height: BAR_H }}>
+        <button onClick={() => { setPanel(!panel); localStorage.setItem("board-panel", panel ? "0" : "1"); }} aria-pressed={panel} title={panel ? "Hide flows" : "Show flows"} aria-label={panel ? "Hide flows" : "Show flows"} className="-ml-2 grid size-8 place-items-center rounded-full text-white/60 hover:bg-white/8 hover:text-white"><PanelLeft size={16} /></button>
         <span className="mr-auto text-[15px] font-semibold tracking-[-0.01em]">Vivid</span>
-        <Dropdown
-          value={view}
-          onChange={(v) => setView(v as View)}
-          options={[
-            ["vivid", "Vivid"],
-            ["current", "Current"],
-            ["compare", "Current vs Vivid"],
-          ]}
-        />
         <Dropdown value={mode} onChange={(v) => setMode(v as Mode)} options={[["dark", "Dark"], ["light", "Light"]]} />
         <Dropdown
           value={brand}
@@ -88,20 +125,47 @@ export default function Board() {
         <AppsMenu hidden={hidden} onToggle={toggleApp} />
       </header>
 
-      <main className="flex min-h-0 flex-1 items-start justify-center gap-8 overflow-x-auto px-5">
+      <div className="flex min-h-0 flex-1">
+      {panel && <FlowsPanel away={!!at && !!scene && at !== scene.path.split("?")[0]} scene={flow ? null : (scene?.id ?? null)} flow={flow} onScene={pickScene} onFlow={pickFlow} onSkip={() => soloFrame.current?.contentWindow?.postMessage("solo-skip", location.origin)} />}
+      {shownFlow ? (
+        <main key={shownFlow.id} className="board-scroll min-w-0 flex-1 overflow-y-auto px-8 pb-16">
+          <h1 className="pt-2 text-[22px] font-semibold tracking-[-0.02em]">{shownFlow.label}</h1>
+          {shownFlow.groups.map((g) => (
+            <section key={g.label} className="pt-7">
+              <h2 className="pb-3 text-[14px] text-white/50">{g.label}</h2>
+              <div className="flex flex-wrap gap-x-6 gap-y-7">
+                {g.scenes.map((s) => (
+                  <figure key={s.id}>
+                    <WhenSeen width={450 * FLOW_SCALE} height={920 * FLOW_SCALE}>
+                      <FramedPhone src={PRODUCTS[0].url(sceneUrl(s), opts)} mode={mode} scale={FLOW_SCALE} />
+                    </WhenSeen>
+                    <figcaption className="pt-2 text-center"><button onClick={() => pickScene(s)} title="Open on its own" className="rounded-full px-3 py-1 text-[13px] text-white/75 hover:bg-white/8 hover:text-white">{s.label}</button></figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          ))}
+        </main>
+      ) : (
+      <main className="flex min-w-0 flex-1 items-start gap-8 overflow-x-auto px-5 [justify-content:safe_center]">
         {PRODUCTS.filter((p) => !hidden.includes(p.id)).map((p) => {
+          const solo = p.id === "solo";
           const si = screens[p.id] ?? 0;
-          const screen = p.screens[si];
+          const picked = solo ? scene : null;
+          const start = (picked?.path ?? p.screens[si].path).split("?")[0];
+          const away = solo && at && at !== start ? screenName(at) : null;
           return (
             <div key={p.id} className="flex shrink-0 flex-col items-center">
               <div className="flex items-center" style={{ height: LABEL_H }}>
                 <Dropdown
-                  value={String(si)}
-                  onChange={(v) => setScreens((s) => ({ ...s, [p.id]: +v }))}
-                  options={p.screens.map((s, i) => [String(i), s.label] as [string, string])}
+                  value={picked ? "scene" : String(si)}
+                  onChange={(v) => { if (v === "scene") return; if (solo) pickScene(null); setScreens((s) => ({ ...s, [p.id]: +v })); }}
+                  options={[...(picked ? [["scene", picked.label] as [string, string]] : []), ...p.screens.map((s, i) => [String(i), s.label] as [string, string])]}
                   prefix={p.name}
                   quiet
                 />
+                {away && <span className="-ml-1 max-w-[190px] truncate text-[13px] text-white/55"><span className="pr-2 text-white/30">→</span>{away}</span>}
+                {solo && <button onClick={() => { setAt(null); setRun((n) => n + 1); }} title="Start this state again" aria-label="Start this state again" className="ml-1 grid size-7 place-items-center rounded-full text-white/45 transition-colors hover:bg-white/8 hover:text-white"><RotateCcw size={14} /></button>}
                 <button
                   onClick={() => toggleApp(p.id)}
                   disabled={hidden.length >= PRODUCTS.length - 1}
@@ -112,20 +176,28 @@ export default function Board() {
                   <EyeOff size={14} />
                 </button>
               </div>
-              <div className="flex gap-4">
-                {looks.map((l) => (
-                  <div key={l} className="relative">
-                    <FramedPhone src={p.url(screen.path, { look: l, mode, brand, icons })} web={p.kind === "web" ? p.domain : undefined} mode={mode} scale={scale} />
-                    {view === "compare" && <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[11px] font-medium text-white/40 capitalize">{l}</span>}
-                  </div>
-                ))}
-              </div>
+              <FramedPhone key={solo ? run : 0} frame={solo ? soloFrame : undefined} src={p.url(picked ? sceneUrl(picked) : p.screens[si].path, opts)} web={p.kind === "web" ? p.domain : undefined} mode={mode} scale={scale} />
             </div>
           );
         })}
       </main>
+      )}
+      </div>
     </div>
   );
+}
+
+/** Phones in a whole flow run only while they're near the screen: 40 live apps at once is too much for a browser. */
+const FLOW_SCALE = 0.56;
+function WhenSeen({ width, height, children }: { width: number; height: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { rootMargin: "500px 0px" });
+    io.observe(ref.current!);
+    return () => io.disconnect();
+  }, []);
+  return <div ref={ref} style={{ width, height }}>{seen && children}</div>;
 }
 
 /** Show / hide the three phones: a multi-select with a tick per app; the last visible one can't be hidden. */
@@ -240,7 +312,7 @@ function Dropdown({ value, onChange, options, prefix, quiet, swatch, trigger }: 
    An app fills the screen under the island and draws its own status bar.
    A website sits below a plain status bar, so its header never runs under the island; no browser bars. */
 const STATUS_H = 54;
-function FramedPhone({ src, web, mode, scale }: { src: string; web?: string; mode: Mode; scale: number }) {
+function FramedPhone({ src, web, mode, scale, frame }: { src: string; web?: string; mode: Mode; scale: number; frame?: RefObject<HTMLIFrameElement | null> }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const dark = mode === "dark";
@@ -257,7 +329,7 @@ function FramedPhone({ src, web, mode, scale }: { src: string; web?: string; mod
               </div>
             </div>
           ) : (
-            mounted && <iframe key={src} src={src} title={src} width={402} height={874} className="block border-0" loading="lazy" allow="accelerometer; gyroscope" />
+            mounted && <iframe ref={frame} key={src} src={src} title={src} width={402} height={874} className="block border-0" loading="lazy" allow="accelerometer; gyroscope" />
           )}
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}

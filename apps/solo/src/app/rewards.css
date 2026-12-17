@@ -1,0 +1,33 @@
+/* Rewards (components/rewards.tsx) */
+
+/* a coupon is a ticket: two notches and a perforation where the stub tears off, at --cut from the left */
+.tk { --cut: 92px; position: relative; display: flex; border-radius: 20px; background: var(--v-surface); overflow: hidden;
+  -webkit-mask: radial-gradient(circle 8px at var(--cut) 0, #0000 97%, #000) , radial-gradient(circle 8px at var(--cut) 100%, #0000 97%, #000);
+  mask: radial-gradient(circle 8px at var(--cut) 0, #0000 97%, #000), radial-gradient(circle 8px at var(--cut) 100%, #0000 97%, #000);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.tk::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px var(--v-line); }
+.tk::after { content: ""; position: absolute; left: var(--cut); top: 14px; bottom: 14px; border-left: 1.5px dashed color-mix(in srgb, var(--v-ink) 20%, transparent); }
+.tk-stub { width: var(--cut); flex: none; display: grid; place-content: center; text-align: center; }
+/* offers are sun (DESIGN.md hue roles): a faint light on the stub only */
+.tk-stub { background: radial-gradient(90% 70% at 30% 100%, color-mix(in srgb, var(--v-sun) 16%, transparent), transparent); }
+.tk-off .tk-stub { background: none; }
+.tk-off { opacity: .55; }
+
+/* the stage light for offers */
+.fl-offer { --g: var(--v-sun); }
+
+/* bill slider on a coupon */
+.rw-range { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: none; display: block; touch-action: pan-y; }
+.rw-range::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(to right, var(--v-ink) var(--p), color-mix(in srgb, var(--v-ink) 14%, transparent) var(--p)); }
+.rw-range::-moz-range-track { height: 6px; border-radius: 6px; background: linear-gradient(to right, var(--v-ink) var(--p), color-mix(in srgb, var(--v-ink) 14%, transparent) var(--p)); }
+.rw-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(0 0 0 / .08); }
+.rw-range::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgb(0 0 0 / .35); }
+.rw-range:focus-visible { outline: 2px solid var(--v-ink); outline-offset: 2px; border-radius: 10px; }
+
+/* a partner's app icon: clipped like an app icon, with a hairline so white ones hold their edge */
+.rw-mark { position: relative; display: grid; place-items: center; flex: none; overflow: hidden; border-radius: 24%; background: color-mix(in srgb, var(--v-ink) 8%, transparent); }
+.rw-mark::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(127 127 127 / .22); }
+
+/* how long to buy a plan for */
+.rw-term { display: flex; flex-direction: column; align-items: flex-start; padding: 14px 16px; border-radius: 20px; text-align: left; background: var(--v-surface); box-shadow: inset 0 0 0 1px var(--v-line); transition: box-shadow .18s var(--v-ease-out); }
+.rw-term.is-on { box-shadow: inset 0 0 0 2px var(--v-ink); }

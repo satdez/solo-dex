@@ -1,0 +1,64 @@
+/* Banner experiment (lib/banner.ts): the light gradients from SCK behind Solo's top banners (Home, Payout, Rewards).
+   Pick one from the shake sheet, or right-click on a laptop. Temporary: once one is chosen, keep it and drop the rest.
+   Drawn in CSS, not images: about 3 KB for all six. The square is cropped like background: cover at 40%. */
+html[data-banner="butter"] { --bn: linear-gradient(180deg, #feeeb9 0%, #fdeeb9 5%, #feeeb9 10%, #fdeeb9 15%, #feeeb9 20%, #fdeeb9 25%, #fdeeb8 30%, #fbe8b4 35%, #f8deae 40%, #f5c99e 45%, #f5b28e 50%, #f6a382 55%, #f99c7e 60%, #f8907c 65%, #f27c7d 70%, #ef647e 75%, #ed547e 80%, #ef4880 85%, #f13f82 90%, #f33c84 95%, #f23b83 100%); }
+html[data-banner="halftone"] { --bn: linear-gradient(180deg, #fbe0a2 0%, #fae0a2 5%, #fae0a2 10%, #fbe1a3 15%, #fae0a4 20%, #f9dea4 25%, #f8daa4 30%, #f8d5a6 35%, #f6c9a5 40%, #f3c2ab 45%, #d3bbb6 50%, #b0b9c6 55%, #74b2d1 60%, #43b0e0 65%, #2dabe2 70%, #1aa5e6 75%, #14a4e7 80%, #11a2e7 85%, #11a1e8 90%, #11a1e7 95%, #13a1e5 100%); }
+html[data-banner="lavender"] { --bn: linear-gradient(180deg, #eae6fc 0%, #eae6fc 30%, #e8e4fa 35%, #dcdcfc 40%, #cacefb 45%, #b4bdf9 50%, #a5b2f8 55%, #97adf2 60%, #77a8e3 65%, #4fa1c9 70%, #2c9cb2 75%, #1a9aa8 80%, #1798a5 85%, #1798a5 90%, #1797a5 95%, #1797a5 100%); }
+html[data-banner="mint"] { --bn: linear-gradient(180deg, #e2efe4 0%, #e1efe4 5%, #e1efe3 10%, #e2f0e4 15%, #e2f0e4 20%, #e1f0e4 25%, #dceee2 30%, #d4ecdf 35%, #c4e8dc 40%, #a9e2d5 45%, #92dccf 50%, #83d6cd 55%, #78cbcd 60%, #6ab8cd 65%, #5699cd 70%, #4379cf 75%, #335ecf 80%, #2a4ecf 85%, #2746cf 90%, #2644d0 95%, #2847d1 100%); }
+html[data-banner="peach"] { --bn: linear-gradient(180deg, #fde4ca 0%, #fde4c9 5%, #fde4c9 15%, #fde4ca 20%, #fde4ca 35%, #fce1c9 40%, #fbd9c5 45%, #faccc3 50%, #f8bcbd 55%, #f5b0ba 60%, #efa8bb 65%, #dc9eca 70%, #c794dc 75%, #b08beb 80%, #a386f4 85%, #a285f5 90%, #a284f5 95%, #9f81f5 100%); }
+html[data-banner="tangerine"] { --bn: linear-gradient(180deg, #f2ead9 0%, #f1e9d8 5%, #f2e9d9 10%, #f1ead9 15%, #f1e9d9 20%, #f1e9d8 25%, #f1e9d7 30%, #f2e4cf 35%, #f4dbbf 40%, #f4cea8 45%, #f3bc8b 50%, #f2ad75 55%, #f2a66a 60%, #f19b60 65%, #f1864f 70%, #f06b39 75%, #ef5829 80%, #ef4f21 85%, #f04d1f 90%, #ef4d1f 95%, #ef5224 100%); }
+html[data-banner="halftone"] { --bn-tex: radial-gradient(circle, rgb(17 161 231 / .55) 0 .6px, transparent .9px) 0 0 / 2.5px 2.5px; --bn-mask: linear-gradient(transparent 36%, #000 48%, #000 56%, transparent 68%); }
+html[data-banner="lavender"] { --bn-tex: repeating-linear-gradient(90deg, rgb(255 255 255 / .09) 0 .75px, transparent .75px 1.6px); --bn-mask: linear-gradient(transparent 45%, #000 78%); }
+
+html[data-banner][data-theme="vivid"] .v-hero.stage-banner {
+  background: var(--bn) center 40% / 100% 100vw no-repeat var(--bn-base, #f4f2ee);
+  --aura-scrim: 0;
+}
+html[data-banner-tone="light"][data-theme="vivid"] .v-hero.stage-banner {
+  /* dark type on the light gradient, as on Home's paper slide */
+  --ink: #0c0c0d; --muted: rgb(12 12 13 / .62); --faint: rgb(12 12 13 / .4); --line: rgb(12 12 13 / .1);
+  --v-ink: #0c0c0d; --v-muted: rgb(12 12 13 / .62); --v-faint: rgb(12 12 13 / .4); --v-line: rgb(12 12 13 / .1);
+  color: #0c0c0d; color-scheme: light;
+}
+html[data-banner] .stage-banner :is(.stage-bg:not(.stage-bg-paper), .fl-glow) { display: none; }
+/* the Hyperlocal slide always keeps its own white paper, whichever banner the other slides use: the paper layer fades in
+   over the banner, and the banner's texture and light-tone ink step aside while it shows */
+html[data-banner][data-theme="vivid"] .v-hero.stage-banner.stage-paper::before { opacity: 0; }
+/* the aura layer becomes the texture (halftone dots, lavender threads) */
+html[data-banner][data-theme="vivid"] .v-hero.stage-banner::before { inset: 0; filter: none; opacity: 1; background: var(--bn-tex, none);
+  -webkit-mask: var(--bn-mask, none) center 40% / 100% 100vw no-repeat; mask: var(--bn-mask, none) center 40% / 100% 100vw no-repeat; }
+html[data-banner-tone="light"][data-theme="vivid"] .v-hero.stage-banner::after { opacity: .3; }
+html[data-banner-tone="light"][data-theme="vivid"] .v-hero.stage-banner .v-jelly { background: #0c0c0d; color: #fff; }
+html[data-banner-tone="light"] .stage-banner .solo-wm-white {
+  --ui-brand: #0c0c0d;
+  --coin-face-0: #2a2a2d; --coin-face-1: #18181a; --coin-face-2: #0c0c0d;
+  --coin-rim-0: #3a3a3e; --coin-rim-1: #55555a; --coin-rim-2: #1f1f22; --coin-rim-3: #0c0c0d; --coin-rim-4: #2c2c30;
+}
+html[data-banner-tone="light"][data-theme="vivid"]:has(.stage-banner) .statusbar.on-stage { color: #0c0c0d !important; }
+
+/* the right-click menu (laptop) */
+.bn-menu { position: fixed; z-index: 9999; min-width: 196px; padding: 6px; border-radius: 16px; background: rgb(24 24 27 / .96); color: #fff;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 18px 40px -12px rgb(0 0 0 / .6); font: 500 14px/1.2 var(--font-sans, system-ui); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.bn-menu p { margin: 0; padding: 8px 10px 6px; font-size: 12px; color: rgb(255 255 255 / .55); }
+.bn-menu button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; text-align: left; }
+.bn-menu button:hover, .bn-menu button:focus-visible { background: rgb(255 255 255 / .1); outline: none; }
+.bn-menu i { width: 22px; height: 22px; flex: none; border-radius: 7px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
+.bn-menu b { margin-left: auto; font-weight: 600; }
+
+/* swatches for the menu */
+:root { --bn-sw-butter: linear-gradient(180deg, #feeeb9 0%, #fdeeb9 5%, #feeeb9 10%, #fdeeb9 15%, #feeeb9 20%, #fdeeb9 25%, #fdeeb8 30%, #fbe8b4 35%, #f8deae 40%, #f5c99e 45%, #f5b28e 50%, #f6a382 55%, #f99c7e 60%, #f8907c 65%, #f27c7d 70%, #ef647e 75%, #ed547e 80%, #ef4880 85%, #f13f82 90%, #f33c84 95%, #f23b83 100%); --bn-sw-halftone: linear-gradient(180deg, #fbe0a2 0%, #fae0a2 5%, #fae0a2 10%, #fbe1a3 15%, #fae0a4 20%, #f9dea4 25%, #f8daa4 30%, #f8d5a6 35%, #f6c9a5 40%, #f3c2ab 45%, #d3bbb6 50%, #b0b9c6 55%, #74b2d1 60%, #43b0e0 65%, #2dabe2 70%, #1aa5e6 75%, #14a4e7 80%, #11a2e7 85%, #11a1e8 90%, #11a1e7 95%, #13a1e5 100%); --bn-sw-lavender: linear-gradient(180deg, #eae6fc 0%, #eae6fc 30%, #e8e4fa 35%, #dcdcfc 40%, #cacefb 45%, #b4bdf9 50%, #a5b2f8 55%, #97adf2 60%, #77a8e3 65%, #4fa1c9 70%, #2c9cb2 75%, #1a9aa8 80%, #1798a5 85%, #1798a5 90%, #1797a5 95%, #1797a5 100%); --bn-sw-mint: linear-gradient(180deg, #e2efe4 0%, #e1efe4 5%, #e1efe3 10%, #e2f0e4 15%, #e2f0e4 20%, #e1f0e4 25%, #dceee2 30%, #d4ecdf 35%, #c4e8dc 40%, #a9e2d5 45%, #92dccf 50%, #83d6cd 55%, #78cbcd 60%, #6ab8cd 65%, #5699cd 70%, #4379cf 75%, #335ecf 80%, #2a4ecf 85%, #2746cf 90%, #2644d0 95%, #2847d1 100%); --bn-sw-peach: linear-gradient(180deg, #fde4ca 0%, #fde4c9 5%, #fde4c9 15%, #fde4ca 20%, #fde4ca 35%, #fce1c9 40%, #fbd9c5 45%, #faccc3 50%, #f8bcbd 55%, #f5b0ba 60%, #efa8bb 65%, #dc9eca 70%, #c794dc 75%, #b08beb 80%, #a386f4 85%, #a285f5 90%, #a284f5 95%, #9f81f5 100%); --bn-sw-tangerine: linear-gradient(180deg, #f2ead9 0%, #f1e9d8 5%, #f2e9d9 10%, #f1ead9 15%, #f1e9d9 20%, #f1e9d8 25%, #f1e9d7 30%, #f2e4cf 35%, #f4dbbf 40%, #f4cea8 45%, #f3bc8b 50%, #f2ad75 55%, #f2a66a 60%, #f19b60 65%, #f1864f 70%, #f06b39 75%, #ef5829 80%, #ef4f21 85%, #f04d1f 90%, #ef4d1f 95%, #ef5224 100%); }
+
+/* Home's balance is brushed white metal on the dark stage; on a light gradient it's plain ink */
+html[data-banner-tone="light"] .stage-banner .metal-text { background: none !important; -webkit-text-fill-color: #0c0c0d !important; color: #0c0c0d !important; filter: none !important; text-shadow: none !important; }
+html[data-banner-tone="light"] .stage-banner .metal-text::before, html[data-banner-tone="light"] .stage-banner .metal-text::after { display: none !important; }
+
+/* dark gradients: deep at the top where the type sits, the hue rises from the bottom */
+html[data-banner-tone="dark"] { --bn-base: #0b0b0d; }
+html[data-banner="midnight"] { --bn: linear-gradient(180deg, #07070b 0%, #0a0911 30%, #120f26 45%, #1f1850 58%, #33268a 72%, #4a36b8 86%, #5c45d6 100%); }
+html[data-banner="ember"] { --bn: linear-gradient(180deg, #0b0807 0%, #0f0a08 30%, #1f0f0a 45%, #3d170c 58%, #6b2410 72%, #a3361a 86%, #c9471f 100%); }
+html[data-banner="moss"] { --bn: linear-gradient(180deg, #070a08 0%, #090d0a 30%, #0e1a11 45%, #16301a 58%, #22501f 72%, #3d7322 86%, #5e8f1f 100%); }
+html[data-banner="abyss"] { --bn: linear-gradient(180deg, #06090a 0%, #080d0f 30%, #0b1a1e 45%, #0f2f36 58%, #145056 72%, #1c7678 86%, #2a9496 100%); }
+html[data-banner="plum"] { --bn: linear-gradient(180deg, #0a0709 0%, #0e090c 30%, #1c0d17 45%, #351227 58%, #5a1840 72%, #8a1f5c 86%, #b02872 100%); }
+html[data-banner="dusk"] { --bn: linear-gradient(180deg, #07080d 0%, #0b0d18 30%, #141a33 45%, #2a2547 58%, #55304f 70%, #8c3f45 84%, #c2563a 100%); }
+html[data-banner="graphite"] { --bn: linear-gradient(180deg, #08080a 0%, #0b0b0d 35%, #121215 50%, #1b1c21 65%, #26272e 80%, #34363f 100%); }
+:root { --bn-sw-midnight: linear-gradient(180deg, #07070b 0%, #0a0911 30%, #120f26 45%, #1f1850 58%, #33268a 72%, #4a36b8 86%, #5c45d6 100%); --bn-sw-ember: linear-gradient(180deg, #0b0807 0%, #0f0a08 30%, #1f0f0a 45%, #3d170c 58%, #6b2410 72%, #a3361a 86%, #c9471f 100%); --bn-sw-moss: linear-gradient(180deg, #070a08 0%, #090d0a 30%, #0e1a11 45%, #16301a 58%, #22501f 72%, #3d7322 86%, #5e8f1f 100%); --bn-sw-abyss: linear-gradient(180deg, #06090a 0%, #080d0f 30%, #0b1a1e 45%, #0f2f36 58%, #145056 72%, #1c7678 86%, #2a9496 100%); --bn-sw-plum: linear-gradient(180deg, #0a0709 0%, #0e090c 30%, #1c0d17 45%, #351227 58%, #5a1840 72%, #8a1f5c 86%, #b02872 100%); --bn-sw-dusk: linear-gradient(180deg, #07080d 0%, #0b0d18 30%, #141a33 45%, #2a2547 58%, #55304f 70%, #8c3f45 84%, #c2563a 100%); --bn-sw-graphite: linear-gradient(180deg, #08080a 0%, #0b0b0d 35%, #121215 50%, #1b1c21 65%, #26272e 80%, #34363f 100%); }

@@ -4,13 +4,8 @@
 @import "./components.css" layer(components);
 @import "./coin.css" layer(components);
 
-/* ───────────────────────────────────────────────────────────────────────────
-   Solo app tokens. Screens use only these semantic names (bg-surface, text-muted…)
-   and the component classes below, so the same screen renders in either theme:
-
-     data-theme="classic"  today's app: black, flat surfaces, lime on the action
-     data-theme="vivid"    the jelly direction, mapped from packages/vivid
-   ─────────────────────────────────────────────────────────────────────────── */
+/* Solo app tokens. Screens use only these semantic names (bg-surface, text-muted…) and the component classes,
+   all mapped from the shared Vivid tokens (packages/vivid). */
 
 @theme inline {
   --color-bg: var(--bg);
@@ -33,43 +28,6 @@
   --radius-btn: var(--r-btn);
 }
 
-/* ── Classic: the shipped Solo look (Dev-handoff Figma) ── */
-:root,
-[data-theme="classic"] {
-  /* exact values from the Dev-handoff Figma (docs/solo-figma/spec.md) */
-  --bg: #131313;
-  --surface: #131313;
-  --raised: #1d1d1d;
-  --sunken: #0d0d0d;
-  --line: rgb(251 251 251 / .18);
-  --ink: #fbfbfb;
-  --muted: rgb(251 251 251 / .6);
-  --faint: rgb(251 251 251 / .32);
-  --brand: #96ff43;
-  --brand-ink: #131313;
-  --spark: #ff006b;
-  --spark-ink: #fbfbfb;
-  --good: #96ff43;
-  --warn: #f5d90a;
-  --bad: #ff3b30;
-  --r-card: 10px;
-  --r-btn: 8px;
-  color-scheme: dark;
-}
-[data-theme="classic"][data-mode="light"] {
-  --bg: #f4f4f4;
-  --surface: #ffffff;
-  --raised: #ffffff;
-  --sunken: #ececec;
-  --line: #e3e3e3;
-  --ink: #0b0b0b;
-  --muted: #6b6b6b;
-  --faint: #a3a3a3;
-  --brand: #96ff43;
-  --brand-ink: #000000;
-  --good: #2f9e00;
-  color-scheme: light;
-}
 
 /* ── Vivid: map Solo's names to the Vivid tokens ── */
 [data-theme="vivid"] {
@@ -92,7 +50,6 @@
   --r-btn: 999px;
 }
 [data-theme="vivid"][data-mode="light"] { --good: var(--v-lime-lo); --warn: var(--v-sun-lo); --bad: #c4213c; }
-[data-theme="classic"][data-mode="light"] { --bad: #d70015; }
 
 html, body { background: var(--bg); color: var(--ink); }
 body { font-family: var(--font-gilroy), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -100,6 +57,15 @@ body { font-family: var(--font-gilroy), system-ui, sans-serif; -webkit-font-smoo
 b, strong, .font-bold, .font-extrabold, .font-black { font-weight: 600 !important; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+/* A row you swipe (components/rail.tsx): its ends fade into whatever is behind it. A mask, not a black box over it, so it
+   works on any ground and in light mode, and never blocks a tap. */
+@property --rail-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --rail-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.rail { transition: --rail-l 220ms ease-out, --rail-r 220ms ease-out;
+  -webkit-mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .45) calc(var(--rail-l) * .5), #000 var(--rail-l), #000 calc(100% - var(--rail-r)), rgb(0 0 0 / .45) calc(100% - var(--rail-r) * .5), transparent);
+  mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .45) calc(var(--rail-l) * .5), #000 var(--rail-l), #000 calc(100% - var(--rail-r)), rgb(0 0 0 / .45) calc(100% - var(--rail-r) * .5), transparent); }
+.rail[data-before] { --rail-l: 64px; }
+.rail[data-after] { --rail-r: 64px; }
 .tnum { font-variant-numeric: tabular-nums; }
 
 

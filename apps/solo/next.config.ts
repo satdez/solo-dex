@@ -16,13 +16,30 @@ const ZONES = [
   { prefix: "/hyperlocal", origin: "https://hyp-loc.vercel.app" },
 ];
 
+/**
+ * On a desktop, the plain URL opens the board; phones get the Solo app there. Only a page opened in the tab itself
+ * counts: the board's own Solo frame (?bare=1) and in-app navigation back to Home (rsc) still reach the app.
+ * /?app=1 opens Solo on its own on a desktop.
+ */
+const BOARD_AT_ROOT = {
+  source: "/",
+  destination: "/board",
+  missing: [
+    { type: "header" as const, key: "user-agent", value: ".*(?:Mobi|Android|iPhone|iPad).*" },
+    { type: "header" as const, key: "sec-fetch-dest", value: "iframe|empty" },
+    { type: "header" as const, key: "rsc" },
+    { type: "query" as const, key: "bare" },
+    { type: "query" as const, key: "app" },
+  ],
+};
+
 const nextConfig: NextConfig = {
   async rewrites() {
     const own = ZONES.flatMap(({ prefix, origin }) => [
       { source: prefix, destination: `${origin}${prefix}` },
       { source: `${prefix}/:path*`, destination: `${origin}${prefix}/:path*` },
     ]);
-    return { beforeFiles: own, afterFiles: [], fallback: [] };
+    return { beforeFiles: [...own, BOARD_AT_ROOT], afterFiles: [], fallback: [] };
   },
   devIndicators: false,
   // phones on the LAN / Tailscale (HTTPS via `tailscale serve`, for shake): hostnames only, no scheme or port

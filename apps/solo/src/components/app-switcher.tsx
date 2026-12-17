@@ -2,10 +2,13 @@
 import { useEffect, useRef } from "react";
 import { mountAppSwitcher } from "@/vivid/app-switcher.js";
 import { DEFAULT_DISPLAY, DISPLAY_FONTS } from "@/lib/display-fonts";
-import { useTheme, type Mode, type ThemeId } from "@/lib/theme";
+import { useTheme, type Mode } from "@/lib/theme";
+import { skipWait } from "@/lib/demo";
+import { BANNERS, getBanner, mountBannerMenu, setBanner } from "@/lib/banner";
+import "@/app/banners.css";
 
 // Shake (HTTPS), three-finger tap or the ` key opens a sheet to jump between the lab apps
-// and to pick Solo's look (Classic / Vivid), mode, and whether big numbers use the display serif.
+// to open any flow or state (/flows), skip a wait (reviews, transfers), and pick mode, tab bar and display font.
 export function AppSwitcher() {
   const { set } = useTheme();
   const setRef = useRef(set);
@@ -15,6 +18,26 @@ export function AppSwitcher() {
       mountAppSwitcher({
         current: "solo",
         extra: () => [
+          {
+            title: "Flows",
+            before: true,
+            fit: true,
+            items: [
+              { label: "All flows and states", close: true, onPick: () => window.location.assign("/flows") },
+              { label: "Skip the wait", close: true, onPick: skipWait },
+            ],
+          },
+          // experiment: the gradient behind the top banners (lib/banner.ts); right-click does the same on a laptop
+          {
+            title: "Banner",
+            fit: false,
+            items: BANNERS.filter((b) => !b.dark).map((b) => ({ label: b.label, on: getBanner() === b.id, onPick: () => setBanner(b.id) })),
+          },
+          {
+            title: "Banner · dark",
+            fit: false,
+            items: BANNERS.filter((b) => b.dark).map((b) => ({ label: b.label, on: getBanner() === b.id, onPick: () => setBanner(b.id) })),
+          },
           {
             title: "Tab bar",
             fit: false,
@@ -44,15 +67,13 @@ export function AppSwitcher() {
           },
         ],
         theme: {
-          looks: [
-            { id: "classic", label: "Classic" },
-            { id: "vivid", label: "Vivid" },
-          ],
-          get: () => ({ look: document.documentElement.dataset.theme ?? "vivid", mode: document.documentElement.dataset.mode ?? "dark" }),
-          set: ({ look, mode }) => setRef.current({ ...(look ? { theme: look as ThemeId } : {}), ...(mode ? { mode: mode as Mode } : {}) }),
+          looks: [],
+          get: () => ({ look: "vivid", mode: document.documentElement.dataset.mode ?? "dark" }),
+          set: ({ mode }) => mode && setRef.current({ mode: mode as Mode }),
         },
       }),
     [],
   );
+  useEffect(() => mountBannerMenu(), []);
   return null;
 }

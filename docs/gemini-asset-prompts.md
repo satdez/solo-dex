@@ -373,3 +373,24 @@ Then one of:
 - **Gold hour**: `Mood: a fashion editorial studio with a seamless backdrop lit from one side. On the right, a pool of warm light on rich mustard-gold paper #d9a21b glowing to amber #f0b429 at its hottest point, like late-afternoon sun through a window. The light falls off quickly to deep espresso brown #2a1606 and then to black toward the left and top. Velvety, warm, expensive, 90s R&B album-cover lighting. No hard shadows, no seams, no floor line.`
 
 If light creeps into the top left, add "the top-left corner is pure black, nothing there". The Gemini sparkle is painted out when exporting.
+
+## 15. Hyperlocal reward icons (`icon-assets/sck-neon/sheet-raw-5.png`, 4 × 3 grid, 4:3)
+For the offer tab on Hyperlocal's place cards. The colour says what kind of reward it is, the object says what you get: **green = free, violet = discount, orange = something extra**. Pink (12) is the strike icon for the profile page.
+The tab is white in dark mode, so these need solid, deep-coloured bodies and a tight glow. Send in the existing neon chat, so it matches the earlier sheets:
+```
+Make a fourth 4 by 3 sheet for the same icon set, aspect ratio 4:3. Match the previous sheet exactly: the same frosted glass lit from inside, the same chunky rounded silhouettes, the same size of object within its cell, on the same pure flat black #000000.
+
+The camera angle is different on this sheet: do not draw the objects flat or straight-on. Show every object in a gentle three-quarter view, turned about 25 degrees so its right side is visible, seen from slightly above, and leaning about 10 degrees clockwise, as if caught mid-float. You should see real thickness on every object: a front face, a side and a little of the top. Use exactly the same turn, height and lean for all twelve, so they look like one set photographed by one camera. Flat things such as the price tag, the ticket, the clock and the warning triangle become thick slabs of glass with a visible side edge, and their symbols sit on the front face and tilt with it.
+
+Two more changes, because these icons are shown very small (about 22 pixels) and on a white label: make every object's body solid, dense and deeply saturated right up to its edges, not pale or see-through, and keep the outer glow tight and close to the object. Use very simple, bold shapes with no thin lines or tiny details.
+
+Colour carries meaning here, so follow it strictly. Objects 1 to 8 are all the same green: rich green #2fc24a with a lime #a8ff3e core and a teal #19d3a2 edge. Objects 9 and 10 are violet #7d5cff with a blue #2f6bff edge. Object 11 is orange #ff5b1f with a sun yellow #ffcc2e edge. Object 12 is hot pink #ff2e88 with an orange #ff6a2b edge. One hue per object, even for food: the brownie is green, not brown.
+
+Twelve separate objects, evenly spaced, each centred in its own cell with clear black space around it, nothing touching or overlapping:
+Row 1: 1 a gift box with a bow, green; 2 a tall iced coffee glass with two ice cubes and a straw, green; 3 a single macaron standing slightly open to the camera, two domed shells with a thick filling, green; 4 a bubble tea cup with a domed lid, a wide straw and a few large pearls at the bottom, green.
+Row 2: 5 a thick square brownie with one bite taken out of the corner, green; 6 a rounded pump bottle with a single droplet beside it, green; 7 a chunky dumbbell, green; 8 a serving dish with a domed lid and a round knob, green.
+Row 3: 9 a price tag with a hole at its corner and a bold percent sign on it, violet; 10 a coupon ticket with a notch cut into each side and a bold percent sign on it, violet; 11 a round clock with two thick hands and a small plus sign at its top right, orange; 12 a rounded warning triangle with a bold exclamation mark, hot pink.
+
+The only symbols allowed are the percent signs on 9 and 10, the plus on 11 and the exclamation mark on 12. No other text, letters or numbers, no labels, no grid lines, no logos, no watermark.
+```
+Where each goes: 1 any other free offer (fallback); 2 Free cold brew; 3 Free macaron; 4 Free bubble tea; 5 Free brownie; 6 Free hair spa add-on; 7 Free 3-day pass; 8 free meal or dish (spare); 9 15% off desserts; 10 coupon or flat discount (spare); 11 30 min extra play; 12 Strikes, when there is at least one.

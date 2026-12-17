@@ -1,0 +1,30 @@
+/* Home stage: a ring of gold coins (components/coin-ring.tsx). Transforms only; every disc is painted once. */
+.cr { position: absolute; inset: 0; perspective: 520px; }
+/* the ring's plane, tipped back and turned a little, so it reads as a circle in space, not a flat clock face */
+.cr-plane { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; transform: rotateX(26deg) rotateY(-28deg) rotateZ(-12deg); }
+.cr-orbit { transform-style: preserve-3d; animation: cr-orbit 18s linear infinite; }
+@keyframes cr-orbit { to { transform: rotateZ(360deg); } }
+.cr-slot { position: absolute; transform-style: preserve-3d; transform: rotateZ(var(--a)) translateX(60px) rotateZ(calc(-1 * var(--a))) scale3d(.5, .5, .5); }
+/* coins are built at 2x (60px) and scaled to 30px above, so the GPU keeps them sharp as they turn */
+/* each coin tumbles on a slanted axis, out of step with its neighbours */
+.cr-coin { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; transform-style: preserve-3d; animation: cr-spin 4.2s linear var(--d) infinite; }
+@keyframes cr-spin { from { transform: rotate3d(.35, 1, 0, 0deg); } to { transform: rotate3d(.35, 1, 0, 360deg); } }
+.cr-coin i { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
+.cr-face { background-image: var(--cr-face) !important; transform: translateZ(3.8px); backface-visibility: hidden; }
+.cr-back { background-image: var(--cr-back) !important; transform: rotateY(180deg) translateZ(3.8px); backface-visibility: hidden; }
+.cr-rim { background-image: var(--cr-rim) !important; transform: translateZ(var(--z)); }
+/* the moving light: two fixed reflections per face, the band left of centre and right of it. As a face turns toward
+   the key light (up-left) one brightens, then the other, so the light seems to slide across; turned away, both fade.
+   Timed to the coin's own spin (same length and delay). Opacity only. The front face shows for the first and last
+   quarter of a turn, the back for the middle half. */
+.cr-lit { position: absolute; inset: 0; background: center / 100% 100% no-repeat; opacity: 0; animation: 4.2s linear var(--d) infinite; }
+.cr-face .cr-a { background-image: var(--cr-glint-a); animation-name: cr-fa; }
+.cr-face .cr-b { background-image: var(--cr-glint-b); animation-name: cr-fb; }
+.cr-back .cr-a { background-image: var(--cr-glint-a); animation-name: cr-ba; }
+.cr-back .cr-b { background-image: var(--cr-glint-b); animation-name: cr-bb; }
+@keyframes cr-fa { 0% { opacity: .35; } 10% { opacity: 0; } 75% { opacity: .2; } 88% { opacity: 1; } 100% { opacity: .35; } }
+@keyframes cr-fb { 0% { opacity: .7; } 10% { opacity: .5; } 25%, 75% { opacity: 0; } 90% { opacity: .1; } 100% { opacity: .7; } }
+@keyframes cr-ba { 0%, 25% { opacity: .2; } 38% { opacity: 1; } 50% { opacity: .35; } 60%, 100% { opacity: 0; } }
+@keyframes cr-bb { 0%, 25% { opacity: 0; } 40% { opacity: .1; } 50% { opacity: .7; } 60% { opacity: .5; } 75%, 100% { opacity: 0; } }
+.cr[data-off] :is(.cr-orbit, .cr-coin, .cr-lit) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .cr-orbit, .cr-coin, .cr-lit { animation: none; } }

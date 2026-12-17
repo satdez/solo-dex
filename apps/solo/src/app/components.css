@@ -1,7 +1,7 @@
 /* Solo component classes, in Tailwind's components layer so utilities can override them. */
 
 /* ───────────────────────────────────────────────────────────────────────────
-   Component classes. Each one is written twice: Classic, then Vivid (quiet surfaces, aura moments).
+   Component classes on top of the Vivid materials (quiet surfaces, aura moments).
    Use the components in src/components/ui.tsx rather than these names directly.
    A hue for one element in Vivid: add j-pink / j-violet / j-cyan / j-sun / j-orange / j-spark.
    ─────────────────────────────────────────────────────────────────────────── */
@@ -9,110 +9,48 @@
 /* primary action */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 22px; font-weight: 600; font-size: 16px; border-radius: var(--r-btn); white-space: nowrap; user-select: none; }
 .btn-sm { height: 36px; padding: 0 14px; font-size: 14px; }
-[data-theme="classic"] .btn { background: var(--brand); color: var(--brand-ink); transition: transform .15s; }
-[data-theme="classic"] .btn:active { transform: scale(.98); }
-[data-theme="classic"] .btn.j-spark, [data-theme="classic"] .btn.j-pink { background: var(--spark); color: var(--spark-ink); }
 
 /* secondary / tonal */
 .btn-soft { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 20px; font-weight: 600; font-size: 16px; border-radius: var(--r-btn); white-space: nowrap; }
 .btn-soft.btn-sm { height: 36px; padding: 0 14px; font-size: 14px; }
-[data-theme="classic"] .btn-soft { background: var(--raised); color: var(--ink); border: 1px solid var(--line); }
 
 /* surfaces */
-[data-theme="classic"] .card { background: var(--surface); border-radius: var(--r-card); border: .5px solid var(--line); }
-[data-theme="classic"] .card-tint { background: var(--surface); border-radius: var(--r-card); border: 1px solid var(--line); }
-[data-theme="classic"] .hero { background: var(--surface); border-radius: 20px; border: 1px solid var(--line); color: var(--ink); }
 
 /* icon tile */
 .tile { display: grid; place-items: center; flex: none; }
-[data-theme="classic"] .tile { background: var(--raised); color: var(--brand); border-radius: 12px; }
 
 /* chips / filters */
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; }
-[data-theme="classic"] .chip { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
-[data-theme="classic"] .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 /* money */
 .coin { display: inline-grid; place-items: center; border-radius: 50%; flex: none; }
-[data-theme="classic"] .coin { background: linear-gradient(180deg, #ffee9c, #edc500); color: #6b4e00; font-weight: 600; }
 
 /* progress */
-[data-theme="classic"] .track { background: var(--raised); border-radius: 999px; }
-[data-theme="classic"] .fill { background: var(--brand); border-radius: 999px; }
 
 /* tab bar / sheets */
-[data-theme="classic"] .bar { background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line); backdrop-filter: blur(12px); }
-[data-theme="classic"] .tab-on { background: var(--brand); color: var(--brand-ink); }
-[data-theme="classic"] .sheet { background: var(--surface); }
 
 /* headline numbers */
-[data-theme="classic"] .candy { color: var(--brand); }
-[data-theme="classic"][data-mode="light"] .candy { color: var(--ink); }
 
 /* Vivid needs no rules here: the components in src/components/ui.tsx add the matching
    Vivid material class next to each Solo class (btn + v-jelly, card + v-card, …). */
 
-/* elements that exist only in one theme (e.g. a 3D object in Vivid, its line icon in Classic) */
-[data-theme="classic"] .vivid-only { display: none !important; }
-[data-theme="vivid"] .classic-only { display: none !important; }
 
 /* "Your max payout" tag, flush to a card's right edge: lime, or pink when boosted */
-.payout-tag { border-radius: 10px 0 0 10px; }
-[data-theme="classic"] .payout-tag { background: var(--brand); color: var(--brand-ink); }
-[data-theme="classic"] .payout-tag.boosted { background: var(--spark); color: var(--spark-ink); }
-[data-theme="classic"] .payout-label { background: var(--brand); color: var(--brand-ink); }
-[data-theme="classic"] .payout-arrow { background: #131313; color: var(--brand); }
 
 
 /* fade behind the floating tab bar so content dissolves into the page */
 .tab-fade { background: linear-gradient(to top, var(--bg) 30%, transparent); }
-[data-theme="classic"] .boost-chip { background: var(--spark); color: var(--spark-ink); border: 0; }
 
 /* ── Challenge screen ── */
-[data-theme="classic"] .seg { border: .5px solid var(--line); }
-[data-theme="classic"] .seg-on { background: var(--ink); color: var(--bg); }
-[data-theme="vivid"] .seg { border-radius: 999px; }
-[data-theme="vivid"] .seg { background: var(--v-surface); box-shadow: inset 0 0 0 1px var(--v-line); }
-[data-theme="vivid"] .seg-on { background: var(--v-ink); color: var(--v-bg); }
-[data-theme="vivid"] .seg-ink-on { color: var(--v-bg); }
-[data-theme="classic"] .seg-ink-on { color: var(--bg); }
 
-[data-theme="classic"] .dashed { border: 1px dashed rgb(255 255 255 / .25); border-radius: 10px; }
-[data-theme="classic"][data-mode="light"] .dashed { border-color: rgb(0 0 0 / .2); }
-[data-theme="classic"] .dash-good { border: 1px dashed rgb(150 255 67 / .5); background: rgb(150 255 67 / .06); }
-[data-theme="classic"] .dash-good .tile { background: var(--brand); color: #131313; border: 3px solid #131313; outline: 1px solid var(--brand); }
 
-/* milestone cards: Classic = white header strip over a sunburst; reached = solid lime */
-[data-theme="classic"] .milestone { border: .5px solid var(--line); border-radius: 10px; background: var(--surface); }
-[data-theme="classic"] .milestone .ms-head { background: #fbfbfb; color: #131313; }
-[data-theme="classic"] .milestone .ms-body { background: repeating-conic-gradient(from 0deg at 50% 40%, rgb(255 255 255 / .05) 0 8deg, transparent 8deg 16deg); }
-[data-theme="classic"] .milestone.reached { background: var(--brand); color: #131313; border-color: var(--brand); }
-[data-theme="classic"] .milestone.reached .ms-head { background: transparent; }
-[data-theme="classic"] .milestone.reached .ms-body { background: none; }
-[data-theme="vivid"] .milestone .ms-head { color: var(--v-ink); }
-[data-theme="classic"] .ruler-knob { background: #131313; color: var(--brand); border: 2px solid var(--brand); }
 
 /* leaderboard rows */
-[data-theme="classic"] .lb-row { border: .5px solid var(--line); border-radius: 10px; }
-[data-theme="classic"] .lb-name.top1 { background: var(--spark); color: #fff; }
-[data-theme="classic"] .lb-name.top3 { background: var(--brand); color: #131313; }
-[data-theme="classic"] .lb-name.plain { background: transparent; }
-[data-theme="classic"] .lb-view { border: .5px solid currentColor; }
-[data-theme="vivid"] .lb-row { background: var(--v-surface); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--v-line); }
-[data-theme="vivid"] .lb-row.me { box-shadow: inset 0 0 0 1.5px var(--v-ink); }
 [data-theme="vivid"] .lb-name, [data-theme="vivid"] .lb-name.v-jelly { background: transparent !important; color: var(--v-ink) !important; }
 [data-theme="vivid"] .lb-view { background: var(--v-raised); color: var(--v-muted); }
-[data-theme="vivid"] .podium { background: var(--v-surface); color: var(--v-ink); box-shadow: inset 0 0 0 1px var(--v-line); }
-[data-theme="classic"] .podium { background: var(--brand); color: #131313; }
-[data-theme="classic"] .podium.first { background: var(--spark); color: #fff; }
 
 /* bottom sheet + status CTAs */
-[data-theme="classic"] .sheet { background: #131313; border-top: .5px solid rgb(251 251 251 / .3); }
-[data-theme="classic"][data-mode="light"] .sheet { background: var(--surface); }
 .status-box { border: 1px dashed; }
-[data-theme="classic"] .tone-warn { border-color: #f5d90a; color: #f5d90a; background: rgb(245 217 10 / .06); }
-[data-theme="classic"] .tone-good { border-color: var(--brand); color: var(--brand); background: rgb(150 255 67 / .06); }
-[data-theme="classic"] .tone-muted { border-color: rgb(255 255 255 / .4); color: var(--ink); background: var(--raised); }
 /* Vivid status: a neutral pill; the colour is a dot and the label tone, nothing more */
 [data-theme="vivid"] .status-box { border: 0; border-radius: 999px; background: var(--v-raised); }
 [data-theme="vivid"] .tone-warn { color: var(--v-sun); }
@@ -122,48 +60,25 @@
 [data-theme="vivid"][data-mode="light"] .tone-good { color: var(--v-lime-lo); }
 
 /* ── Payout ── */
-[data-theme="classic"] .tx { border: 1px dashed rgb(255 255 255 / .25); border-radius: 10px; background: var(--surface); }
-[data-theme="classic"][data-mode="light"] .tx { border-color: rgb(0 0 0 / .18); }
-[data-theme="classic"] .invoice { background: #fbfbfb; color: #131313; }
 [data-theme="vivid"] .invoice { background: transparent; color: var(--v-ink); box-shadow: inset 0 1px 0 var(--v-line); }
 
 /* ── Submissions / DM ── */
-[data-theme="classic"] .collab { border: .5px solid var(--line); border-radius: 12px; background: var(--surface); }
-[data-theme="classic"] .type-pill { color: #131313; }
-[data-theme="classic"] .pill-pink { background: #ff8fd0; }
-[data-theme="classic"] .pill-sun { background: #f5d90a; }
-[data-theme="classic"] .pill-cyan { background: #8fb8ff; }
-[data-theme="classic"] .unread { background: #ff3b30; color: #fff; }
 .status { border: .5px solid; }
 .st-muted { color: var(--ink); border-color: var(--line); background: var(--raised); }
 .st-warn { color: var(--warn); border-color: color-mix(in oklab, var(--warn) 40%, transparent); background: color-mix(in oklab, var(--warn) 10%, transparent); }
 .st-good { color: var(--good); border-color: color-mix(in oklab, var(--good) 40%, transparent); background: color-mix(in oklab, var(--good) 10%, transparent); }
 .st-spark { color: var(--spark); border-color: color-mix(in oklab, var(--spark) 40%, transparent); background: color-mix(in oklab, var(--spark) 10%, transparent); }
-[data-theme="classic"] .about-strip { background: var(--raised); }
 [data-theme="vivid"] .about-strip { background: var(--v-surface); }
-[data-theme="classic"] .paid-pill { border: 1px solid #f5d90a; color: #f5d90a; }
 [data-theme="vivid"] .paid-pill { background: var(--v-raised); color: var(--v-ink); }
-[data-theme="classic"] .bubble.me { background: var(--raised); color: var(--ink); border: .5px solid var(--line); }
-[data-theme="classic"] .bubble.them { background: var(--surface); border: .5px solid var(--line); }
-[data-theme="classic"] .composer { background: var(--bg); border-top: .5px solid var(--line); }
 
 /* ── Profile ── */
-[data-theme="classic"] .boost { background: var(--spark); color: #fff; border: 0; border-radius: 10px; }
-[data-theme="classic"] .boost-hl { color: var(--brand); }
-[data-theme="classic"] .earn-tag { background: #fbfbfb; color: #131313; }
 
 /* ── Onboarding ── */
-[data-theme="classic"] .field { border: .5px solid rgb(251 251 251 / .35); border-radius: 8px; background: transparent; }
-[data-theme="classic"][data-mode="light"] .field { border-color: rgb(0 0 0 / .2); }
 [data-theme="vivid"] .field { border-radius: 16px; background: var(--v-surface); box-shadow: inset 0 0 0 1px var(--v-line-hi); }
 [data-theme="vivid"] .otp { border-radius: 14px; background: var(--v-surface); box-shadow: inset 0 0 0 1px var(--v-line-hi); }
 [data-theme="vivid"] .otp.focus { outline: 0; box-shadow: inset 0 0 0 1.5px var(--v-ink); }
 [data-theme="vivid"] .check { background: var(--v-ink); color: var(--v-bg); }
-[data-theme="classic"] .otp { border: .5px solid rgb(251 251 251 / .35); border-radius: 8px; }
 .otp.focus { outline: 2px solid var(--brand); outline-offset: -2px; }
-[data-theme="classic"] .check { background: var(--brand); color: #131313; }
-/* disabled CTA: Classic is the dim olive from the Figma; Vivid drains the jelly */
-[data-theme="classic"] .cta-off { background: #3f6b1f; color: rgb(19 19 19 / .7); }
 [data-theme="vivid"] .cta-off { opacity: .3; }
 @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
 .float-obj { animation: bob 5s ease-in-out infinite; }
@@ -175,20 +90,19 @@
 [data-theme="vivid"] .avatar-ring { box-shadow: 0 0 0 2px var(--v-bg), 0 0 0 3px var(--v-line-hi); }
 [data-theme="vivid"] .tab-on { background: var(--v-ink); color: var(--v-bg); }
 [data-theme="vivid"] .tab-ink-on { color: var(--v-bg); }
-[data-theme="classic"] .tab-ink-on { color: var(--brand-ink); }
-[data-theme="vivid"] .milestone { background: var(--v-surface); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--v-line); }
-[data-theme="vivid"] .dash-good { box-shadow: inset 0 0 0 1px var(--v-line); }
 /* small uppercase-free meta label */
 .meta { font-size: 13px; color: var(--muted); }
-/* status bar over a full-bleed aura is always light */
-html:has(.onb.v-aura)[data-theme="vivid"] .statusbar { color: #fff !important; }
+/* the drawn status bar (components/phone.tsx): white over a dark stage or cover, else ink on a fade of the page */
+.statusbar::before { content: ""; position: absolute; inset: 0 0 -14px; z-index: -1; background: linear-gradient(to bottom, var(--bg) 70%, transparent); }
+.statusbar.on-stage { color: #fff !important; }
+.statusbar.on-stage::before, .app-screen:has([aria-modal="true"]) .statusbar::before { display: none; }
+/* errors on a dark stage keep the bright red in light mode */
+[data-theme="vivid"] .v-aura { --bad: var(--v-red); }
 /* Vivid: labels and pills are neutral; the hue survives only as the status dot */
 [data-theme="vivid"] .type-pill { background: var(--v-raised); color: var(--v-ink); box-shadow: 0 0 0 2px var(--v-surface); }
 [data-theme="vivid"] .status { background: var(--v-raised); border-color: transparent; }
-[data-theme="vivid"] .status .st-label { color: var(--v-ink); }
 /* "brand replied" is news, not a warning or a reward: an ink dot, so pink stays the boost colour only */
 [data-theme="vivid"] .st-spark { color: var(--v-ink); }
-[data-theme="classic"] .read-ticks { color: #4ea3ff; }
 [data-theme="vivid"] .read-ticks { color: var(--v-muted); }
 [data-theme="vivid"] .earn-tag { background: var(--v-raised); color: var(--v-ink); }
 [data-theme="vivid"] .onb.v-aura .lang-toggle { border: 0; border-radius: 999px; padding: 4px 10px; background: rgb(0 0 0 / .45); color: #fff; }
@@ -203,3 +117,21 @@ html:has(.onb.v-aura)[data-theme="vivid"] .statusbar { color: #fff !important; }
 .tab-ico.is-on { transition-delay: 120ms; }
 /* Vivid sheets are modal over a dimmed page: a solid surface, no glass (and no backdrop blur on a moving layer) */
 [data-theme="vivid"] .sheet.v-glass:is([role="dialog"], .sheet-modal) { background: var(--v-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* opened over a stage (sign-up), surfaces are see-through tints; a sheet stays solid */
+[data-theme="vivid"] .v-aura .sheet.v-glass[role="dialog"] { background: #161618; }
+
+/* Back and the title, pinned once the screen's own top bar has scrolled away (chrome.tsx Scroll) */
+.pinbar { position: absolute; inset: 0 0 auto; z-index: 25; display: flex; align-items: center; padding: var(--safe-top) 14px 4px; color: var(--ink); background: var(--bg); border-bottom: 1px solid var(--v-line); opacity: 0; transform: translateY(-8px); visibility: hidden; transition: opacity .18s var(--v-ease-out), transform .18s var(--v-ease-out), visibility 0s .18s; }
+.pinbar[data-on] { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .pinbar { transform: none; } }
+/* a card whose photo runs to its edges: the hairline is drawn over the photo, in one solid tone (a see-through one vanishes
+   on bright pictures), so the border reads the same all the way round */
+[data-theme="vivid"][data-mode="dark"] .v-card.card-rim { box-shadow: none; }
+.card-rim::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; corner-shape: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v-ink) 16%, var(--v-surface)); }
+[data-mode="light"] .card-rim::after { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v-ink) 10%, var(--v-surface)); }
+/* the Pitch page's big cards: quiet text sits high on the photo's fade, so it's a step brighter and the fade settles sooner */
+.pitch-big { --muted: color-mix(in srgb, var(--v-ink) 74%, transparent); }
+[data-theme="vivid"] .pitch-big.v-media { --media-t: color-mix(in oklab, var(--media, var(--v-surface)) 46%, var(--v-surface)); }
+[data-theme="vivid"][data-mode="light"] .pitch-big.v-media { --media-t: color-mix(in oklab, var(--media, var(--v-surface)) 22%, var(--v-surface)); }
+[data-theme="vivid"] .pitch-big .v-media__body { background: linear-gradient(to bottom, var(--media-t), var(--v-surface) 62%); }

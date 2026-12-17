@@ -48,13 +48,13 @@
     radial-gradient(90% 110% at 10% 100%, #3a1bd1 0%, transparent 75%),
     linear-gradient(160deg, #7b5bff 0%, #5a36f2 50%, #3417b8 100%);
 }
-/* the cash slide: still the dark grain field, lit by a green glow pouring down from the top edge */
+/* the cash slide: still the dark grain field, lit by a gold glow pouring down from the top edge */
 .stage-bg-glow {
   /* a soft glow rising from the bottom edge under the coin, so the left side (where the balance sits) stays dark
      and the text keeps its contrast. Eased falloff: it reads as light, not a gradient. */
   background:
     radial-gradient(56% 64% at 78% 84%,
-      rgb(150 240 80 / .26) 0%, rgb(150 240 80 / .18) 28%, rgb(150 240 80 / .085) 55%, rgb(150 240 80 / .024) 80%, transparent 100%);
+      rgb(240 190 70 / .24) 0%, rgb(240 190 70 / .16) 28%, rgb(240 190 70 / .075) 55%, rgb(240 190 70 / .02) 80%, transparent 100%);
 }
 
 /* ── Profile slide asset: avatar + progress ring (profile-ring.tsx) ── */
@@ -109,4 +109,17 @@
   --coin-face-0: #2a2a2d; --coin-face-1: #18181a; --coin-face-2: #0c0c0d;
   --coin-rim-0: #3a3a3e; --coin-rim-1: #55555a; --coin-rim-2: #1f1f22; --coin-rim-3: #0c0c0d; --coin-rim-4: #2c2c30;
 }
-html[data-theme="vivid"]:has(.stage-paper) .statusbar { color: #0c0c0d; }
+html[data-theme="vivid"]:has(.stage-paper) .statusbar.on-stage { color: #0c0c0d !important; }
+
+/* home stage progress (page.tsx StageBars): slim story bars on the sheet edge */
+.stage-bars { display: flex; justify-content: flex-end; gap: 5px; margin-left: auto; max-width: 100%; }
+.stage-bar { flex: none; width: clamp(8px, calc(180px / var(--n, 2) - 5px), 30px); height: 22px; display: grid; align-items: center; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.stage-bar > i { position: relative; display: block; height: 3px; border-radius: 2px; overflow: hidden; background: rgb(255 255 255 / .22); }
+.stage-bar[data-state="done"] > i { background: rgb(255 255 255 / .9); }
+.stage-bar > i > b { position: absolute; inset: 0; border-radius: inherit; background: #fff; transform-origin: 0 50%;
+  animation: stage-fill var(--slide-ms, 5s) linear both; }
+.stage-bars-ink .stage-bar > i { background: rgb(0 0 0 / .14); }
+.stage-bars-ink .stage-bar[data-state="done"] > i { background: rgb(0 0 0 / .75); }
+.stage-bars-ink .stage-bar > i > b { background: #0c0c0d; }
+.stage-bar:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
+@keyframes stage-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }

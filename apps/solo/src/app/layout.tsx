@@ -10,7 +10,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={fontVars} data-theme="vivid" data-mode="dark" data-brand="lime" suppressHydrationWarning>
+    <html lang="en" className={fontVars} data-theme="vivid" data-mode="dark" data-brand="lime" data-banner="abyss" data-banner-tone="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>

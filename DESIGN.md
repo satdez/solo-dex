@@ -4,8 +4,8 @@ The look we built for the Solo app (Dec 2026), written down so Solo Creator Kit 
 skin. **Solo is the reference implementation**: when this file and `apps/solo` disagree, Solo wins and this file is
 updated.
 
-Vivid is a **selectable theme**. Every app keeps its own Classic look; Vivid switches on with
-`<html data-theme="vivid" data-mode="dark|light">`. Nothing Vivid may leak into Classic.
+Vivid is on with `<html data-theme="vivid" data-mode="dark|light">`. **Solo is Vivid only.** SCK and Hyperlocal still keep
+their own Classic look beside it, and nothing Vivid may leak into that.
 
 Shared tokens and base classes live in `packages/vivid/` and are synced into each app with
 `npm run sync:vivid -- <app>`. App-specific Vivid pieces live in each app and follow this file.
@@ -25,7 +25,7 @@ Shared tokens and base classes live in `packages/vivid/` and are synced into eac
 5. **Logic, not position.** Icons, colours and states come from the data (milestone type, deal type, days left), never
    from an item's index in a list. A campaign with 3 steps or 10 steps must look right.
 6. **No dead UI.** Everything that looks tappable does something: opens a sheet, filters, shares, navigates, or shows a
-   toast. Helpers: `toast`, `InfoSheet`, `StepList`, `shareLink`, `SettingsSheet` (Solo: `components/kit.tsx`).
+   toast. Helpers: `toast`, `InfoSheet`, `StepList`, `shareLink`, `SettingsButton` (Solo: `components/kit.tsx`).
 
 **Rejected, do not bring back:** candy/jelly gloss, gloss orbs, coloured glows around nodes, multi-colour rainbow
 cards, 3D emoji coins, gradient text (except the two metal treatments in 4.3), outlines around icons, decorative blur,
@@ -137,6 +137,8 @@ Replaces segmented toggles for top-level tabs inside a screen (About / Leaderboa
 
 ### 3.4 Filter chips (`.fchip`, Solo `app/submissions.css`)
 
+- Any row you swipe sideways (chips or cards) fades into its background over 64px at each end that has more to see, so it
+  sits inside its section and never spills off the screen. Solo: use `components/rail.tsx`.
 - 34px pills. Idle: faint glass, 1px inner hairline, muted label, icon in the chip's hue.
 - Selected: **not solid**. A tint of the hue that deepens toward the bottom (inner shadow), a thin glossy rim in the
   hue, a bright top line, icon tilts −6°.
@@ -188,6 +190,10 @@ own edge colour. Content inside cards is quiet; the hue lives on the icon or the
 ### 4.3 Money
 - Big balance: Gloock with a **chrome metal fill** (`.metal-text`): bright top, light silver band, never a dark band
   (it must stay readable on the dark stage).
+- **Payout card** (`components/payout-card.tsx`): the balance as a brushed metal card, in six layers: base, brushed texture,
+  sheen, inner highlight, border, engraving. It carries only amount, name, where the money goes, and how (UPI or bank). No chip,
+  number or expiry: it can't be used to pay. Silver when money can be sent, graphite until then. It leans with the phone or a
+  finger (`lib/use-tilt.ts`). One metal object per screen; never use this material for ordinary cards.
 - The Solo **gold coin** (`components/gold-coin.tsx`): a real 3D coin (faces + edge slices, stamped bolt). Flips in
   place, never jumps. Small coins next to text don't animate.
 - UPI: the real UPI mark (`components/upi-mark.tsx`) inside "Withdraw to UPI".
@@ -234,6 +240,55 @@ Sheets: bottom, glass, `--v-ease-sheet`, grabber, title, close. Toast: small pil
 - Fixed-height `.hero` blocks never hold a stage: the stage grows to its content, or the CTA ends up under the sheet tab on short phones.
 - App logos keep their own colours in light mode (no brightness(0) mono filter on colour marks).
 
+## 5b. Flows and states (Solo: `components/flow.tsx`)
+
+Every wait, problem and empty list is built from the same few pieces, so they always read the same.
+
+| Piece | Use |
+|---|---|
+| `Outcome` | A whole screen saying what just happened: dark stage lit in the tone's colour, object, words; below it, what comes next and one action |
+| `Timeline` | Steps on one rail: done (ink check), now (violet), later (outline) |
+| `Notice` | Something on this screen needs saying: why, and the way out |
+| `Empty` | An empty list: object, what will be here, how to fill it |
+| `Status` | One thing's state as a dot and a word |
+| `Page`, `Rows`, `Row`, `Field` | Sub-pages, grouped lists, forms |
+| `ScreenSkeleton` | Loading: the same layout in grey, a slow breath, no shine |
+
+**Tone is meaning:** good (lime) = money or done; warn (sun) = waiting; bad (red) = needs fixing; next (violet) = your turn;
+muted = closed. Bad news never gets a 3D object, only a line icon on a glass disc. A disabled button stays visible and the
+reason sits next to it.
+
+### Getting around (Solo: `lib/nav.ts`)
+
+- **Every screen has a way out:** Back, Close or the tab bar. Only the first sign-up steps and whole-app stops (offline, update) don't.
+- **Back goes to the screen before**, or up a level on the first screen opened. Never out of the app. Use `goBack`, never `router.back()`.
+- **A finished form is gone.** After KYC, a pitch, a draft or a payout method, use `backTo` or `swapTo`, so Back can't land on it again.
+- **Back stays in reach.** `TopBar` inside a `Scroll` pins Back and the title once it scrolls away. A custom header calls `usePinnedBack`.
+- Coming back to a list opens it where you left it.
+
+## 5c. Rewards (Solo: `lib/rewards.ts`, `components/rewards.tsx`)
+
+- **Rupees, never points.** The wallet is money the creator earned; nothing in Rewards invents a second currency.
+- **Scratch cards** (`components/scratch.tsx`) hold what Solo gives; things you pay for are never hidden behind one. You earn a
+  card when a challenge pays, at a views milestone, and with an app or gear order. **No card is empty**, and there is no
+  "better luck next time". The prize is yours when the foil goes, with no extra tap. All sealed cards look the same.
+- **Where prizes by chance aren't allowed** (Tamil Nadu), the same card lets you choose your reward. "Open it for me" is always there
+  for anyone who can't scratch.
+- **Pictures talk, words don't** (as CRED does it): a card or a reward shows the prize, logo or photo big; the line under it only adds
+  what the picture can't ("Worth ₹349 · doesn't renew"). Never repeat in words what the picture already says.
+- **Light on the phone.** The foil is painted once per size and copied; scratch progress is counted on a 20×20 grid, never by
+  reading pixels back; idle animations run a few times then stop; the payout card's shadow is a gradient, not a blur, and
+  the tilt ignores hand tremor so it stops drawing when the phone is still.
+- **Show the saving after costs.** A coupon subtracts its own price, and says so when it isn't worth buying.
+- **Withdraw stays first.** On Payout, rewards are one row under the withdraw action. They never interrupt a withdrawal.
+- **What a reel needs every month leads**: editing app, licensed music, storage, design, data. Then Grow, gear, treats. A
+  ring light is bought once; these are paid for again and again.
+- **Help to earn more is never sold.** Boosts, early access and profile reviews turn up in scratch cards.
+  Paying for a better chance at work would be unfair to whoever has the least in the wallet.
+- **Plans never renew by themselves**, start when you turn them on, and can be refunded until then.
+- A partner shows its real app icon (`Mark`), on the photo or at the start of its row.
+- Offers are sun. The saving is lime (money). A coupon is a ticket (`.tk`) with its discount on the stub.
+
 ## 6. Shake menu (app switcher)
 
 Shake, three-finger tap or the backtick key opens a sheet to jump between the lab apps (`packages/vivid/app-switcher.js`).
@@ -248,4 +303,5 @@ Each app row shows **that app's own logo**, not a generic icon or a platform lab
 - [ ] Every tappable thing works.
 - [ ] Works in dark and light; works without `corner-shape`.
 - [ ] Reduced motion: still.
-- [ ] Classic untouched.
+- [ ] Every state exists: empty, waiting, needs fixing, closed, done (Solo: add each to `lib/scenes.ts`).
+- [ ] Classic untouched (SCK and Hyperlocal).

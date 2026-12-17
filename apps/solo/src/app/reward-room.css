@@ -1,0 +1,213 @@
+/* Home's reward room (components/reward-room.tsx). Walls are CSS 3D planes painted once; scrolling and swiping move transforms only. */
+.rr { position: relative; z-index: 0; height: 384px; margin: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
+/* with its own heading (Home) the room is taller: 30px more above the card, 34px more floor in front of it */
+.rr[data-head] { height: 448px; }
+.rr[data-head] .rr-view { bottom: 102px; }
+/* opening a screen (Rewards): up behind the status bar, half the screen, the top bar on its ceiling */
+.rr[data-top] { height: calc(var(--safe-top) + 408px); }
+.rr[data-top] .rr-view { bottom: 102px; }
+.rr-topbar { position: absolute; inset: 0 0 auto; z-index: 6; }
+.rr-bar { position: absolute; left: 20px; right: 132px; bottom: 8px; height: 36px; display: flex; align-items: center; white-space: nowrap; }
+.rr-dots { position: absolute; right: 0; bottom: 8px; height: 36px; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-right: 20px; }
+/* A window in the page: the room shows under the round corners of the sheet above and below (28px), and the scene is
+   40px taller again at each end so it can lag the page. overflow: clip, not hidden: hidden would make a scroll container
+   and steal the view timeline. */
+.rr-clip { position: absolute; inset: -28px 0; overflow: clip; z-index: -1; }
+.rr-scene { position: absolute; inset: -40px 0; transform: translate3d(0, calc(var(--rr-f, 0) * -40px), 0); will-change: transform; }
+/* the room's own 3D space. Moving the eye point is translateY(o) perspective() translateY(-o): one transform, so it
+   animates on the compositor and nothing repaints. o < 0 looks down into the room (more floor), o > 0 up (more ceiling) */
+.rr-view { position: absolute; left: 0; right: 0; bottom: 68px; height: 334px; /* 50px of ceiling above it for the heading */ transform-style: preserve-3d; transform-origin: 50% 126px;
+  transform: translateY(var(--rr-o, 0px)) perspective(700px) translateY(calc(-1 * var(--rr-o, 0px))); will-change: transform; }
+@supports (animation-timeline: view()) {
+  .rr { view-timeline: --rr block; }
+  .rr-scene { animation: rr-drift linear both; animation-timeline: --rr; }
+  .rr-view { animation: rr-look linear both; animation-timeline: --rr; }
+}
+@keyframes rr-drift { from { transform: translate3d(0, -40px, 0); } to { transform: translate3d(0, 40px, 0); } }
+@keyframes rr-look {
+  from { transform: translateY(-70px) perspective(700px) translateY(70px); }
+  to { transform: translateY(70px) perspective(700px) translateY(-70px); }
+}
+@media (prefers-reduced-motion: reduce) { .rr-scene, .rr-view { animation: none !important; } .rr-scene { transform: none; } .rr-view { transform: perspective(700px); } }
+
+/* the planes, in the view's px: the opening is the full width, y -24 (ceiling) to 277 (floor). There is no back wall to
+   see: floor, ceiling and walls run 1190px, from 800px deep to past the window, and their far half sinks into the void
+   (--rr-void, darker than the page), grid and edges with it, so the room reads as going on forever */
+.rr-p { position: absolute; display: block; pointer-events: none; --rr-line: color-mix(in srgb, var(--v-ink) 13%, transparent);
+  --rr-void: color-mix(in srgb, var(--v-bg) 45%, #000); }
+/* light mode: the distance is a pale haze, not a black hole */
+[data-mode="light"] .rr-p { --rr-void: color-mix(in srgb, var(--v-bg) 90%, #000); }
+.rr-back { left: 0; top: -24px; width: 100%; height: 301px; transform: translateZ(-801px); background: var(--rr-void); }
+.rr-floor, .rr-ceil { left: 0; width: 100%; height: 1190px; transform-origin: 50% 0; transform: translateZ(-800px) rotateX(90deg); }
+/* each plane's far end is its top (floor, ceiling) or left (walls): the void lies over everything there and thins toward you */
+.rr-floor { top: 277px; overflow: hidden; background: color-mix(in srgb, var(--v-ink) 4%, var(--v-bg)); }
+/* the prism light running into the distance: a tiny canvas stretched soft (reward-room.tsx), moved by transform only */
+.rr-prism { position: absolute; left: 0; top: 0; width: 100%; height: 1630px; animation: rr-prism 7s linear infinite; will-change: transform; }
+@keyframes rr-prism { to { transform: translateY(-440px); } }
+/* over the light: the far end sinks into the void, the sides fall off, and a dark veil keeps the colours under the card and
+   the words, heaviest at the front where the words are */
+.rr-floor::after { content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(color-mix(in srgb, var(--rr-void) 30%, transparent) 40%, color-mix(in srgb, var(--rr-void) 66%, transparent) 78%),
+    linear-gradient(var(--rr-void) 2%, transparent 34%),
+    linear-gradient(to right, var(--rr-void), transparent 34% 66%, var(--rr-void)); }
+.rr[data-off] .rr-prism { animation-play-state: paused; }
+[data-mode="light"] .rr-prism { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .rr-prism { animation: none; } }
+.rr-ceil { top: -24px;
+  background: linear-gradient(var(--rr-void) 8%, transparent 58%), linear-gradient(to right, var(--rr-line) 1px, transparent 1px),
+    linear-gradient(to left, var(--rr-line) 1px, transparent 1px), color-mix(in srgb, var(--v-ink) 2.5%, transparent); }
+.rr-wall-l, .rr-wall-r { top: -24px; width: 1190px; height: 301px; transform-origin: 0 50%; transform: translateZ(-800px) rotateY(-90deg);
+  background: linear-gradient(to right, var(--rr-void) 8%, transparent 58%), color-mix(in srgb, var(--v-ink) 4%, transparent); }
+.rr-wall-l { left: 0; }
+.rr-wall-r { left: 100%; }
+/* dust in the air: each mote drifts up and sideways once, fading in and out, then starts again; transform and opacity only */
+.rr-mote { position: absolute; left: var(--mx); top: var(--my); width: var(--ms); height: var(--ms); border-radius: 50%; pointer-events: none;
+  background: color-mix(in srgb, var(--v-ink) 85%, #e6c46a); opacity: 0; transform: translateZ(var(--mz)); animation: rr-dust var(--mt) linear var(--md) infinite; }
+@keyframes rr-dust {
+  0% { opacity: 0; transform: translate3d(0, 0, var(--mz)); }
+  30%, 65% { opacity: var(--mo); }
+  100% { opacity: 0; transform: translate3d(var(--mdx), var(--mdy), var(--mz)); }
+}
+.rr[data-off] .rr-mote { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .rr-mote { animation: none; opacity: calc(var(--mo) * .6); } }
+/* the card floats over the light; its shadow lies on the floor under it (z 0) and thins as a sealed card comes forward */
+.rr-shade { left: calc(50% - 120px); top: 276px; width: 240px; height: 170px; transform-origin: 50% 0; transform: translateZ(-85px) rotateX(90deg);
+  background: radial-gradient(closest-side, rgb(0 0 0 / .8), rgb(0 0 0 / .45) 45%, transparent); transition: opacity 560ms; }
+.rr[data-rising] .rr-shade { opacity: .7; }
+[data-mode="light"] .rr-shade { opacity: .35; --rr-dim: .35; }
+
+/* the sheet around the window: the block above ends in round corners, the one below starts with them; each edge carries
+   the same glossy 1px line as the sheet's top edge (sheet-tab.tsx) */
+.rr-lid-t, .rr-lid-b { position: relative; z-index: 1; background: var(--v-bg); --v-edge: #fff; }
+.rr-lid-t { border-radius: 0 0 28px 28px; padding-bottom: 14px; }
+.rr-lid-b { border-radius: 28px 28px 0 0; }
+.rr-lid-t::after, .rr-lid-b::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--v-edge) 5%, transparent), color-mix(in srgb, var(--v-edge) 55%, transparent) 12%,
+    color-mix(in srgb, var(--v-edge) 18%, transparent) 45%, color-mix(in srgb, var(--v-edge) 32%, transparent) 80%, color-mix(in srgb, var(--v-edge) 5%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.rr-lid-t::after { padding: 0 1px 1px; }
+.rr-lid-b::before { padding: 1px 1px 0; }
+[data-mode="light"] .rr-lid-t, [data-mode="light"] .rr-lid-b { --v-edge: #000; }
+
+/* the card in the middle floats just over the floor; neighbours lean on the side walls */
+.rr-cards { position: absolute; inset: 0; transform-style: preserve-3d; }
+.rr-card { position: absolute; left: 50%; bottom: 78px; width: 176px; margin-left: -88px; border-radius: 22px; transform-style: preserve-3d; will-change: transform;
+  transition: transform 560ms cubic-bezier(.2, .8, .2, 1), opacity 400ms; }
+.rr-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: 0; pointer-events: none; transition: opacity 400ms; }
+/* every card in the middle, sealed, opened or locked, stands at the same distance, so they all look the same size */
+.rr-card[data-pos="on"] { transform: translate3d(0, -20px, 130px); z-index: 3; }
+.rr-card[data-pos="l"] { transform: translate3d(-134px, -12px, -130px) rotateY(58deg); z-index: 2; }
+.rr-card[data-pos="r"] { transform: translate3d(134px, -12px, -130px) rotateY(-58deg); z-index: 2; }
+.rr-card[data-pos="ll"] { transform: translate3d(-184px, -12px, -270px) rotateY(70deg); opacity: 0; pointer-events: none; }
+.rr-card[data-pos="rr"] { transform: translate3d(184px, -12px, -270px) rotateY(-70deg); opacity: 0; pointer-events: none; }
+.rr-card:is([data-pos="l"], [data-pos="r"])::after { opacity: .5; }
+/* tapped, a sealed card comes a touch closer and holds still to be scratched */
+.rr-card[data-pos="on"][data-armed] { transform: translate3d(0, -20px, 150px); }
+/* it asks to be scratched: a slow levitation with a hint of tilt, its shadow breathing with it, and now and then a band of
+   light across the foil. All of it holds still under your finger, and rests off screen */
+.rr-card[data-pos="on"][data-sealed] .rr-float { animation: rr-levitate 2.6s ease-in-out 560ms infinite alternate; }
+@keyframes rr-levitate { from { transform: none; } to { transform: translateY(-9px) rotateX(2.5deg) rotateY(-3deg); } }
+.rr[data-rising] .rr-shade { animation: rr-breathe 2.6s ease-in-out 560ms infinite alternate; }
+@keyframes rr-breathe { from { opacity: var(--rr-dim, .75); } to { opacity: calc(var(--rr-dim, .75) * .65); } }
+.rr-shine { position: absolute; inset: 1px; overflow: hidden; border-radius: 21px; pointer-events: none; }
+.rr-shine::before { content: ""; position: absolute; inset: -30% 0; transform: translateX(-130%) rotate(18deg);
+  background: linear-gradient(to right, transparent 26%, rgb(255 255 255 / .16) 40%, rgb(255 255 255 / .6) 50%, rgb(255 255 255 / .16) 60%, transparent 74%);
+  animation: rr-shine 5.2s ease-in-out 900ms infinite; }
+@keyframes rr-shine { 0% { transform: translateX(-130%) rotate(18deg); } 26%, 100% { transform: translateX(130%) rotate(18deg); } }
+.rr-card[data-armed] .rr-float, .rr[data-off] .rr-float, .rr[data-off] .rr-shade, .rr[data-off] .rr-shine::before { animation-play-state: paused !important; }
+.rr-float { display: block; }
+/* every card is the same 176px square, foil or not */
+.rr-face { position: relative; display: block; width: 176px; height: 176px; border-radius: 22px; box-shadow: 0 18px 30px -14px rgb(0 0 0 / .7); }
+/* what's inside: a slim glossy border as a gradient edge. No mask: masks lose their round corners on a card turned in 3D */
+.rr-inside { position: absolute; inset: 0; display: grid; overflow: hidden; border: 1px solid transparent; border-radius: 22px;
+  background: linear-gradient(var(--rr-paper), var(--rr-paper)) padding-box,
+    linear-gradient(160deg, rgb(255 255 255 / .55), rgb(255 255 255 / .1) 40%, rgb(255 255 255 / .06) 70%, rgb(255 255 255 / .3)) border-box, var(--rr-paper);
+  --rr-paper: color-mix(in srgb, var(--v-surface) 100%, var(--v-bg)); }
+/* under a sealed foil: in by 1px, so it can't show round the foil's edge */
+[data-sealed] .rr-inside { inset: 1px; }
+.rr-deal { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
+/* the locked card: plain dark, only the eye moves */
+.rr-next { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; background: #151516; }
+.rr-eye { position: relative; display: block; overflow: visible; }
+.rr-eye-ball { transform-origin: 44px 28px; animation: rr-blink 6s ease-in-out 1s infinite; }
+.rr-eye-iris { animation: rr-look-around 6s cubic-bezier(.6, 0, .2, 1) 1s infinite; }
+@keyframes rr-look-around { 0%, 10% { transform: none; } 17%, 36% { transform: translateX(-17px); } 45%, 66% { transform: translateX(17px); } 74%, 100% { transform: none; } }
+/* a blink as it turns from left to right, then a quick double one looking at you */
+@keyframes rr-blink { 0%, 38%, 43%, 82%, 86%, 90%, 100% { transform: none; } 40.5%, 84%, 88% { transform: scaleY(.06); } }
+.rr-card:not([data-pos="on"]) :is(.rr-eye-ball, .rr-eye-iris), .rr[data-off] :is(.rr-eye-ball, .rr-eye-iris) { animation-play-state: paused; }
+.rr-prize { --p: var(--v-sun); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
+  background: radial-gradient(90% 70% at 50% 108%, color-mix(in srgb, var(--p) 38%, transparent), transparent), #17171a;
+  /* glossy: the same light caught inside the edge, along the bottom and curling up round its two corners. Lifted straight up
+     and pulled in, so the sides and top stay clean */
+  border-radius: 21px; box-shadow: inset 0 -1px .5px color-mix(in srgb, color-mix(in srgb, var(--p) 65%, #fff) 70%, transparent), inset 0 -4px 5px -3px color-mix(in srgb, var(--p) 55%, transparent),
+    inset 0 -16px 18px -14px color-mix(in srgb, var(--p) 60%, transparent); }
+.rr-prize[data-tone="good"] { --p: var(--v-lime); }
+.rr-prize[data-tone="next"] { --p: var(--v-violet); }
+/* the foil: corners and border are painted in (scratch.tsx), so nothing clips it in 3D */
+.rr-foil { position: absolute; inset: 0; transition: opacity 420ms var(--v-ease-out), transform 520ms var(--v-ease-out); }
+.rr-foil[data-armed] { touch-action: none; cursor: grab; }
+.rr-foil[data-gone] { opacity: 0; transform: translateY(-14px) scale(1.12); pointer-events: none; }
+/* the reveal: what's inside rises as the foil lifts off, and flecks of it fly */
+.rr-card[data-new] .rr-inside > * { animation: rr-rise 620ms var(--v-ease-out) backwards; }
+@keyframes rr-rise { from { transform: translateY(18px) scale(.94); } }
+.rr-burst { position: absolute; left: 50%; top: 140px; width: 0; height: 0; transform: translateZ(140px); --fleck: #f0d58c; }
+.rr-burst[data-tone="silver"] { --fleck: #e3e9f0; }
+.rr-burst i { position: absolute; width: var(--fs); height: var(--fs); margin: -2px; border-radius: 1px; background: var(--fleck); opacity: 0; animation: rr-fleck 1.15s cubic-bezier(.12, .7, .3, 1) both; }
+@keyframes rr-fleck {
+  0% { opacity: 1; transform: scale(1.6); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--fx), calc(var(--fy) + 34px)) rotate(var(--fr)) scale(.6); }
+}
+
+.rr-dot { display: block; width: 6px; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--v-ink) 22%, transparent); transition: width 300ms, background 300ms; }
+.rr-dot[data-tone="gold"] { background: #b8913f; }
+.rr-dot[data-tone="silver"] { background: #8b95a1; }
+.rr-dot[data-on] { width: 16px; background: var(--v-ink); }
+.rr-dot[data-on][data-tone="gold"] { background: #e6c46a; }
+.rr-dot[data-on][data-tone="silver"] { background: #dfe5ec; }
+
+@media (prefers-reduced-motion: reduce) { .rr-card, .rr-shade { transition: none; } .rr-float, .rr-card[data-new] .rr-inside > * { animation: none !important; } .rr-shade { animation: none !important; } .rr-eye-ball, .rr-eye-iris { animation: none !important; } .rr-burst, .rr-shine { display: none; } .rr-foil { transition: opacity 200ms; } .rr-foil[data-gone] { transform: none; } }
+/* a black gradient rising from the front of the floor, so the words and dots read whichever colour is passing under them */
+.rr::after { content: ""; position: absolute; inset: auto 0 -28px; height: 136px; pointer-events: none; z-index: 0; --rr-veil: color-mix(in srgb, var(--v-bg) 60%, #000);
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--rr-veil) 28%, transparent) 22%, color-mix(in srgb, var(--rr-veil) 74%, transparent) 46%, color-mix(in srgb, var(--rr-veil) 90%, transparent) 66%, var(--rr-veil)); }
+[data-mode="light"] .rr::after { --rr-veil: var(--v-bg); }
+.rr-bar, .rr-dots { z-index: 4; }
+.rr-bar > span, .rr-bar > button { text-shadow: 0 0 10px var(--v-bg), 0 1px 3px var(--v-bg); }
+.rr-bar .text-muted, .rr-dots.text-muted { color: color-mix(in srgb, var(--v-ink) 78%, transparent); }
+/* the room's heading, on its ceiling (kept apart from the bar rules: the minifier merged them once) */
+.rr-head { position: absolute; z-index: 5; top: 14px; left: 20px; right: 20px; height: 30px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* The fan (RewardFan): three cards in the hand, each leaning a little toward you, so its top is wider than its foot */
+.rf { --rf-x: 70px; display: flex; flex-direction: column; align-items: center; padding: 14px 20px 4px; -webkit-tap-highlight-color: transparent; }
+.rf-cards { position: relative; display: block; width: 176px; height: 208px; }
+.rf-card { position: absolute; left: 0; top: 0; width: 176px; height: 176px; border-radius: 22px; box-shadow: 0 18px 30px -12px rgb(0 0 0 / .75); transform-origin: 50% 100%;
+  transform: perspective(640px) rotateX(-16deg); transition: transform 720ms cubic-bezier(.2, .8, .2, 1); }
+.rf-card > * { display: block; }
+.rf-card > .rr-inside { display: grid; }
+.rf[data-open] .rf-card[data-pos="l"] { transform: translate(calc(-1 * var(--rf-x)), 16px) rotate(-13deg) scale(.88) perspective(640px) rotateX(-16deg); }
+.rf[data-open] .rf-card[data-pos="r"] { transform: translate(var(--rf-x), 16px) rotate(13deg) scale(.88) perspective(640px) rotateX(-16deg); }
+@media (max-width: 379px) { .rf { --rf-x: 58px; } }
+/* the two behind sit in the front card's shade */
+.rf-card:not([data-pos="on"])::after { content: ""; position: absolute; inset: 1px; border-radius: 21px; background: rgb(0 0 0 / .34); }
+/* no card there yet: the bolt struck into a dark one */
+.rf-none svg { fill: rgb(255 255 255 / .13); }
+/* scratched: what it gave you, in the outer strip that shows; a lighter shade, so it can be read */
+.rf-card[data-won]::after { background: rgb(0 0 0 / .08) !important; }
+.rf-peek { position: relative; display: block; overflow: hidden; color: #fff; }
+.rf-peek > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rf-peek[data-photo]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 22%, rgb(0 0 0 / .78) 82%); }
+.rf-strip { position: absolute; z-index: 1; top: 0; bottom: 0; width: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; }
+.rf-card[data-pos="l"] .rf-strip { left: 7px; }
+.rf-card[data-pos="r"] .rf-strip { right: 7px; }
+.rf-peek[data-photo] .rf-strip { justify-content: flex-end; padding-bottom: 26px; }
+.rf-strip b { font-size: 19px; line-height: 1; letter-spacing: -.02em; }
+.rf-strip small { font-size: 12px; font-weight: 600; color: rgb(255 255 255 / .75); }
+[data-mode="light"] .rf-card { box-shadow: 0 16px 26px -14px rgb(0 0 0 / .4); }
+[data-mode="light"] .rf-card:not([data-pos="on"])::after { background: rgb(0 0 0 / .12); }
+.rf-go { min-width: 148px; margin-top: 18px; }
+.rf-apps { display: flex; gap: 4px; margin: 0 4px 0 -6px; }
+.rf[data-off] :is(.rr-eye-ball, .rr-eye-iris) { animation-play-state: paused; }
+.rf:active .rf-cards { transform: scale(.98); }
+.rf-cards { transition: transform 160ms var(--v-ease-out); }
+@media (prefers-reduced-motion: reduce) { .rf-card, .rf-cards { transition: none; } }

@@ -1,19 +1,18 @@
 import type { Brand, Mode } from "@/lib/theme-boot";
 
-export type Look = "current" | "vivid";
 /** icon style across all three apps: Lucide line icons, the 3D "studio" objects, or the Gemini Neon glass set */
 export type Icons = "line" | "studio" | "neon";
 export const ICON_STYLES: [Icons, string][] = [["line", "Line icons"], ["studio", "3D objects"], ["neon", "Neon glass"]];
 /** Solo's studio style already swaps to neon glass in dark mode (lib/neon-icon.ts) */
 const soloIcons = (i: Icons): Icons => (i === "neon" ? "studio" : i);
-interface Opts { look: Look; mode: Mode; brand: Brand; icons: Icons }
+interface Opts { mode: Mode; brand: Brand; icons: Icons }
 
 export interface Product {
   id: string;
   name: string;
   blurb: string;
   screens: { label: string; path: string }[];
-  /** builds the framed URL for a screen in a look */
+  /** builds the framed URL for a screen */
   url: (path: string, o: Opts) => string;
   ready: boolean;
   note?: string;
@@ -35,7 +34,7 @@ const join = (path: string, q: Record<string, string>) => `${path}${path.include
 
 /**
  * Each product runs its own dev server (root package.json: dev:solo 3000, dev:sck 3001, dev:hyperlocal 3002).
- * Every URL selects its look and mode through params only, so frames work with no saved state.
+ * Every URL selects its mode through params only, so frames work with no saved state.
  */
 export const PRODUCTS: Product[] = [
   {
@@ -53,7 +52,7 @@ export const PRODUCTS: Product[] = [
       { label: "Profile", path: "/profile" },
       { label: "Onboarding", path: "/onboarding" },
     ],
-    url: (path, o) => host(3000) + join(path, { bare: "1", theme: o.look === "vivid" ? "vivid" : "classic", mode: o.mode, brand: o.brand, icons: soloIcons(o.icons) }),
+    url: (path, o) => host(3000) + join(path, { bare: "1", mode: o.mode, brand: o.brand, icons: soloIcons(o.icons) }),
     ready: true,
     kind: "app",
   },
@@ -72,7 +71,7 @@ export const PRODUCTS: Product[] = [
     // icons map onto SCK's own prefs: objIcons on/off and the object set (studio or neon PNGs)
     url: (path, o) =>
       host(3001) +
-      join(path, { skin: o.look === "vivid" ? "vivid" : "debit", mode: o.mode, "ui.objIcons": o.icons === "line" ? "off" : "on", ...(o.icons === "line" ? {} : { "ui.objects": o.icons }) }),
+      join(path, { skin: "vivid", mode: o.mode, "ui.objIcons": o.icons === "line" ? "off" : "on", ...(o.icons === "line" ? {} : { "ui.objects": o.icons }) }),
     ready: true,
     kind: "web",
     domain: "sck.bio",
@@ -91,8 +90,7 @@ export const PRODUCTS: Product[] = [
       { label: "Brand home", path: "/?role=brand&screen=home" },
       { label: "Brand payouts", path: "/?role=brand&screen=payouts" },
     ],
-    // the original look is a plain light/dark theme; Vivid is ?theme=vivid&mode=…
-    url: (path, o) => host(3002) + join(path, { ...(o.look === "vivid" ? { bare: "1", browser: "1", theme: "vivid", mode: o.mode } : { bare: "1", browser: "1", theme: o.mode }), icons: o.icons }),
+    url: (path, o) => host(3002) + join(path, { bare: "1", browser: "1", theme: "vivid", mode: o.mode, icons: o.icons }),
     ready: true,
     kind: "web",
     domain: "local.solo.city",

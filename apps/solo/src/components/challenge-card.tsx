@@ -2,80 +2,60 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowUp, Camera, Clock, Smile } from "lucide-react";
-import type { Challenge } from "@/lib/data";
-import { num } from "@/lib/data";
-import { Card, Coin, Instagram, cx } from "./ui";
+import { Camera, Clock, Smile } from "lucide-react";
+import { CLOSED, POSTED, STAGE, earnedAt, num, type Challenge } from "@/lib/data";
+import { Card, Instagram, cx } from "./ui";
+import { Status } from "./flow";
 import { useMediaTint } from "./media-tint";
 
-/** Live challenge card (Figma: Home → Live challenges). Cover, days-left pill, title, format chips, max payout. */
+const timeLeft = (c: Challenge) => (CLOSED.includes(c.stage) ? "Ended" : c.daysLeft === 0 ? "Ends tonight" : `${c.daysLeft} day${c.daysLeft === 1 ? "" : "s"} left`);
+
+/** Challenge card: cover, time left, title, then formats, or where you are once you've joined. Every card is the
+    same size: the cover and the strip under it have fixed heights; long titles are cut short, never wrapped. */
 export function ChallengeCard({ c, compact }: { c: Challenge; compact?: boolean }) {
-  // Vivid: the cover dissolves into its own bottom-edge colour, then into the card (vivid.css .v-media)
+  // the cover dissolves into its own bottom-edge colour, then into the card (vivid.css .v-media)
   const tint = useMediaTint(c.cover);
+  const st = STAGE[c.stage];
+  const earned = POSTED.includes(c.stage) ? earnedAt(c) : 0;
   return (
     <Link href={`/campaign/${c.id}`} className="block transition-transform duration-150 ease-out active:scale-[.985]">
       <Card className="v-media overflow-hidden" style={tint ? ({ "--media": tint } as CSSProperties) : undefined}>
-        <div className={cx("v-media__img relative overflow-hidden", compact ? "h-[120px]" : "h-[150px]")}>
+        <div className={cx("v-media__img relative overflow-hidden", compact ? "h-[112px]" : "h-[128px]")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={c.cover} alt="" className="size-full object-cover" />
-          <div className="classic-only absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+          <img src={c.cover} alt="" className={cx("size-full object-cover", CLOSED.includes(c.stage) && "saturate-[.35]")} />
           <span className="absolute top-3 right-3 z-[1] flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[13px] font-semibold text-white backdrop-blur-md">
-            <Clock size={14} /> {c.daysLeft} days left
+            <Clock size={14} /> {c.early ? `Yours early, others get it ${c.early}` : timeLeft(c)}
           </span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={c.logo} alt="" className="absolute bottom-3 left-3 z-[1] size-9 rounded-full bg-white object-contain p-1 ring-2 ring-white/40" />
         </div>
-        <div className="v-media__body flex items-center gap-3 py-4 pl-4">
+        <div className="v-media__body flex h-[84px] items-center gap-3 pl-4">
           <div className="min-w-0 flex-1">
-            <div className="line-clamp-2 text-[17px] leading-snug font-semibold">{c.title}</div>
-            <div className="mt-2.5 flex gap-1.5">
-              {c.formats.map((f) => (
-                <span key={f} className="chip v-chip !h-7 !px-2.5 !text-[12px]">
-                  {f.includes("instagram") ? <Instagram size={12} /> : f.includes("face") ? <Smile size={12} /> : <Camera size={12} />} {f}
-                </span>
-              ))}
-            </div>
-          </div>
-          <span className="classic-only">
-            <PayoutTag c={c} />
-          </span>
-          {/* Vivid: the number is the information; boosted is a dot of colour, not a pink slab */}
-          <div className="vivid-only shrink-0 pr-4 text-right">
-            <div className="meta">Earn up to</div>
-            <div className="v-display mt-0.5 text-[22px] leading-none font-semibold tracking-[-0.02em] tnum">₹{num(c.maxPayout)}</div>
-            {c.wasPayout && (
-              <div className="j-spark mt-1.5 inline-flex items-center gap-1.5 text-[12px] font-semibold" style={{ color: "var(--v-on-hue)" }}>
-                <span className="v-dot" /> Boosted from ₹{num(c.wasPayout)}
+            <div className="truncate text-[17px] leading-snug font-semibold">{c.title}</div>
+            {st.group ? (
+              <Status tone={st.tone} className="mt-2 h-7">{st.label}</Status>
+            ) : (
+              <div className="mt-2 flex gap-1.5 overflow-hidden">
+                {c.formats.map((f) => (
+                  <span key={f} className="chip v-chip !h-7 !px-2.5 !text-[12px]">
+                    {f.includes("instagram") ? <Instagram size={12} /> : f.includes("face") ? <Smile size={12} /> : <Camera size={12} />} {f}
+                  </span>
+                ))}
               </div>
             )}
+          </div>
+          {/* the number is the information; boosted is a dot of colour */}
+          <div className="shrink-0 pr-4 text-right">
+            {/* boosted takes the label's place, so the strip keeps its height */}
+            {c.wasPayout && !earned ? (
+              <div className="j-spark inline-flex items-center gap-1.5 text-[12px] font-semibold" style={{ color: "var(--v-on-hue)" }} aria-label={`Boosted from ₹${num(c.wasPayout)}`}>
+                <span className="v-dot" /> Boosted
+              </div>
+            ) : <div className="meta">{earned ? "Earned" : "Earn up to"}</div>}
+            <div className="v-display mt-1 text-[22px] leading-none font-semibold tracking-[-0.02em] tnum">₹{num(earned || c.maxPayout)}</div>
           </div>
         </div>
       </Card>
     </Link>
-  );
-}
-
-/** The pink "Your max payout" block, flush to the card's right edge. */
-export function PayoutTag({ c }: { c: Challenge }) {
-  return (
-    <div className={cx("payout-tag relative flex shrink-0 flex-col items-end py-2 pr-3 pl-4", c.wasPayout ? "boosted j-spark" : "j-brand")}>
-      <span className="payout-label absolute -top-2.5 left-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold">Your max payout</span>
-      {c.wasPayout && <span className="text-[12px] line-through opacity-70">{num(c.wasPayout)}</span>}
-      <span className="flex items-center gap-1.5 text-[22px] font-semibold tnum">
-        <span className="payout-arrow grid size-5 place-items-center rounded-full">
-          <ArrowUp size={12} strokeWidth={3} />
-        </span>
-        ₹{num(c.maxPayout)}
-      </span>
-    </div>
-  );
-}
-
-export function CoinAmount({ n, size = 18, className }: { n: number; size?: number; className?: string }) {
-  return (
-    <span className={cx("inline-flex items-center gap-1.5 tnum", className)}>
-      <Coin size={size} />
-      {num(n)}
-    </span>
   );
 }

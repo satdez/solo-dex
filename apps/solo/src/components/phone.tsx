@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 /**
  * iPhone 17 bezel (public/iphone-17.png, 450×920; screen 402×874 at x24 y23, radius 62, island in the art).
@@ -90,8 +90,26 @@ export function Phone({ children }: { children: ReactNode }) {
 }
 
 function StatusBar() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [stage, setStage] = useState(true);
+  // what's under the bar right now: follows scrolling and screen changes
+  useEffect(() => {
+    const screen = ref.current!.parentElement!;
+    let queued = 0;
+    const look = () => {
+      queued = 0;
+      const top = screen.getBoundingClientRect().top + 30;
+      setStage(!screen.querySelector(".pinbar[data-on]") && [...screen.querySelectorAll(".v-aura-bleed, .onb.v-aura, .cmp-cover")].some((e) => { const r = e.getBoundingClientRect(); return r.top <= top && r.bottom > top; }));
+    };
+    const ask = () => { queued ||= requestAnimationFrame(look); };
+    ask();
+    const mo = new MutationObserver(ask);
+    mo.observe(screen, { childList: true, subtree: true });
+    screen.addEventListener("scroll", ask, { capture: true, passive: true });
+    return () => { mo.disconnect(); screen.removeEventListener("scroll", ask, { capture: true }); cancelAnimationFrame(queued); };
+  }, []);
   return (
-    <div className="statusbar pointer-events-none absolute inset-x-0 top-0 z-50 flex h-[54px] items-center justify-between px-[38px] pt-1 text-ink">
+    <div ref={ref} className={`statusbar ${stage ? "on-stage" : ""} pointer-events-none absolute inset-x-0 top-0 z-50 flex h-[54px] items-center justify-between px-[38px] pt-1 text-ink`}>
       <span className="text-[16px] font-semibold tnum">9:41</span>
       <span className="flex items-center gap-[6px]">
         <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden>

@@ -2,30 +2,66 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { HomeIcon, PayoutIcon, SubmissionsIcon } from "./tab-icons";
 import { ArrowLeft } from "lucide-react";
 import { motion } from "motion/react";
 import { SPRING } from "./motion";
 import { cx } from "./ui";
+import { goBack, saveScroll, savedScroll } from "@/lib/nav";
 import "@/app/tabbar.css";
 
-/** The scrolling body of a screen. Bars (top, bottom, tab) sit outside it, pinned to the phone. */
+/** The top bar inside a Scroll tells it what to keep pinned once it has scrolled away. */
+interface Pin { title?: string; back: () => void }
+const PinContext = createContext<((p: Pin | null) => void) | null>(null);
+/** Keeps Back (and the title) in reach on a long screen. Used by TopBar; a screen with its own header calls it too. */
+export function usePinnedBack(title: string | undefined, back: (() => void) | null) {
+  const set = useContext(PinContext);
+  const latest = useRef(back);
+  useEffect(() => { latest.current = back; });
+  const has = !!back;
+  useEffect(() => {
+    if (!set || !has) return;
+    set({ title, back: () => latest.current?.() });
+    return () => set(null);
+  }, [set, title, has]);
+}
+
+/** The scrolling body of a screen. Bars (top, bottom, tab) sit outside it, pinned to the phone. It opens where you left it when you come back. */
 export function Scroll({ children, bottom = 0, className }: { children: ReactNode; bottom?: number; className?: string }) {
+  const path = usePathname();
+  const box = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const [pin, setPin] = useState<Pin | null>(null);
+  // straight on the element: no render while scrolling
+  const show = (y: number) => bar.current?.toggleAttribute("data-on", y > 60);
+  useLayoutEffect(() => { if (box.current) box.current.scrollTop = savedScroll(path); }, [path]);
+  useEffect(() => { if (pin && box.current) show(box.current.scrollTop); }, [pin]);
   return (
-    <div className={cx("no-scrollbar absolute inset-0 overflow-y-auto", className)} style={{ paddingBottom: bottom }}>
-      {children}
-    </div>
+    <PinContext.Provider value={setPin}>
+      <div ref={box} onScroll={(e) => { if (e.target !== e.currentTarget) return; saveScroll(path, e.currentTarget.scrollTop); show(e.currentTarget.scrollTop); }} className={cx("no-scrollbar absolute inset-0 overflow-y-auto", className)} style={{ paddingBottom: bottom }}>
+        {children}
+      </div>
+      {pin && (
+        <div ref={bar} className="pinbar">
+          <button onClick={pin.back} aria-label="Back" className="grid size-11 shrink-0 place-items-center rounded-full"><ArrowLeft size={22} /></button>
+          <div className="min-w-0 flex-1 truncate text-center text-[16px] font-semibold">{pin.title}</div>
+          <span className="size-11 shrink-0" />
+        </div>
+      )}
+    </PinContext.Provider>
   );
 }
 
 /** Back arrow, centred title, optional right action. Sits under the status bar. */
-export function TopBar({ title, right, back = true, overlay }: { title?: string; right?: ReactNode; back?: boolean; overlay?: boolean }) {
+export function TopBar({ title, pinTitle, right, back = true, overlay, onBack }: { title?: string; /** shown once pinned, when the bar itself has no title */ pinTitle?: string; right?: ReactNode; back?: boolean; overlay?: boolean; onBack?: () => void }) {
   const router = useRouter();
+  const go = onBack ?? (() => goBack(router));
+  usePinnedBack(title ?? pinTitle, back ? go : null);
   return (
-    <div className={cx("relative z-20 flex h-[52px] items-center justify-between px-4", overlay ? "absolute inset-x-0" : "")} style={{ marginTop: "var(--safe-top)", top: overlay ? 0 : undefined }}>
+    <div className={cx("z-20 flex h-[52px] items-center justify-between px-4", overlay ? "absolute inset-x-0" : "relative")} style={{ marginTop: "var(--safe-top)", top: overlay ? 0 : undefined }}>
       {back ? (
-        <button onClick={() => router.back()} aria-label="Back" className={cx("grid size-10 place-items-center rounded-full", overlay && "bg-black/35 text-white backdrop-blur-md")}>
+        <button onClick={go} aria-label="Back" className={cx("grid size-10 place-items-center rounded-full", overlay && "bg-black/35 text-white backdrop-blur-md")}>
           <ArrowLeft size={22} />
         </button>
       ) : (
@@ -113,6 +149,9 @@ function useScrollCompact(bar: RefObject<HTMLDivElement | null>, path: string) {
 function WideTabBar() {
   const path = usePathname();
   const [tap, setTap] = useState<{ i: number; from: string } | null>(null);
+  // once the screen has changed the tap has done its job; forget it, or coming Back to the screen it was tapped on
+  // would light the old tab again
+  if (tap && tap.from !== path) setTap(null);
   const active = tap && tap.from === path ? tap.i : TAB_ROUTES.indexOf(path);
   const barRef = useRef<HTMLDivElement>(null);
   useScrollCompact(barRef, path);
@@ -165,6 +204,9 @@ function DockTabBar() {
   // a second later, by which time the new screen covers the slide). Tied to the path it was tapped on,
   // so it falls back to the real route as soon as navigation lands or is abandoned.
   const [tap, setTap] = useState<{ i: number; from: string } | null>(null);
+  // once the screen has changed the tap has done its job; forget it, or coming Back to the screen it was tapped on
+  // would light the old tab again
+  if (tap && tap.from !== path) setTap(null);
   const active = tap && tap.from === path ? tap.i : TAB_ROUTES.indexOf(path);
   const shown = active >= 0;
   useLayoutEffect(() => {

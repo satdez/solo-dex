@@ -36,7 +36,8 @@ function corner(cx: number, cy: number, x0: number, y0: number, x1: number, y1: 
 // top, or the page shows through right of the tab.
 export const SHEET_TAB_OVERLAP = STEP_MAX + RR + 2;
 /** aside: sits on the stage right of the tab, above the edge's lower run (e.g. the stage's micro menu) */
-export function SheetTab({ children, aside, overlap = SHEET_TAB_OVERLAP }: { children: ReactNode; aside?: ReactNode; overlap?: number }) {
+/** flat: no tab, just the sheet's rounded top at the depth of the tab's lower run; aside sits in line with the title */
+export function SheetTab({ children, aside, overlap = SHEET_TAB_OVERLAP, flat }: { children: ReactNode; aside?: ReactNode; overlap?: number; flat?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; t: number; step: number } | null>(null);
@@ -60,14 +61,14 @@ export function SheetTab({ children, aside, overlap = SHEET_TAB_OVERLAP }: { chi
     const { w, t, step: STEP } = size;
     // up from the left edge into the tab, across the title, an S-curve down, across, and down at the right edge
     const top = 1, low = STEP + 1, l = 0.5, r = w - 0.5;
-    edge =
+    edge = flat ? `M${l},${top + RR}` + corner(l, top, l, top + RR, l + RR, top) + ` L${r - RR},${top}` + corner(r, top, r - RR, top, r, top + RR) :
       `M${l},${top + RL}` + corner(l, top, l, top + RL, l + RL, top) +
       ` L${t},${top} C${t + 30},${top} ${t + 18},${low} ${t + 52},${low} L${r - RR},${low}` +
       corner(r, low, r - RR, low, r, low + RR);
   }
 
   return (
-    <div ref={box} className="v-sheet-edge relative" style={{ marginTop: -overlap }}>
+    <div ref={box} className="v-sheet-edge relative" style={{ marginTop: -(flat ? overlap - 12 : overlap) }}>
       {size && (
         <svg className="pointer-events-none absolute inset-x-0 top-0" width={size.w} height={h + 40} aria-hidden>
           <defs>
@@ -86,15 +87,16 @@ export function SheetTab({ children, aside, overlap = SHEET_TAB_OVERLAP }: { chi
           <path d={edge} fill="none" stroke="url(#v-edge-gloss)" strokeWidth="1" />
         </svg>
       )}
-      {aside && size && (
+      {aside && size && !flat && (
         <div className="absolute right-5 z-10 flex items-center" style={{ top: 0, height: size.step + 1, left: size.t + 52 }}>
           <div className="ml-auto">{aside}</div>
         </div>
       )}
-      <div className="relative px-5 pt-4 pb-3">
+      <div className={flat ? "relative flex items-center justify-between px-5 pt-5 pb-3" : "relative px-5 pt-4 pb-3"}>
         <div ref={title} className="inline-block">
           {children}
         </div>
+        {flat && aside}
       </div>
     </div>
   );

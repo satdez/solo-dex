@@ -1,223 +1,400 @@
 "use client";
 
+import { startAt } from "@/lib/nav";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, AtSign, Check, ChevronDown, Languages, ShieldCheck, Zap } from "lucide-react";
-import { CopyButton, MotionSheet, Steps } from "@/components/motion";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, AtSign, Check, ChevronDown, Languages, ShieldCheck, UserX, Zap } from "lucide-react";
 import { AnimatePresence } from "motion/react";
-import { Button, Card, Coin, Instagram, SoftButton, Tile, cx } from "@/components/ui";
+import { CopyButton, Steps } from "@/components/motion";
+import { InfoSheet, toast } from "@/components/kit";
+import { Choices, Field, Notice, Obj, Outcome, Spinner, Timeline, useCountdown } from "@/components/flow";
+import { SoloCoinWordmark } from "@/components/solo-logo";
+import { StageCoin } from "@/components/stage-coin";
+import { Button, Hero, Instagram, SoftButton, cx } from "@/components/ui";
 import { ME } from "@/lib/data";
+import { FRESH, setDemo, skipWait, useDemo, useSceneUi, type Demo } from "@/lib/demo";
 
-type Step = "phone" | "otp" | "ig" | "confirm" | "verify" | "invite";
-const ORDER: Step[] = ["phone", "otp", "ig", "confirm", "verify", "invite"];
+type Step = "splash" | "intro" | "phone" | "otp" | "ig" | "verify" | "invite" | "notify" | "welcome" | "review" | "rejected" | "resume";
+const ORDER: Step[] = ["splash", "intro", "phone", "otp", "ig", "verify", "invite", "notify", "welcome"];
+type IgState = "idle" | "searching" | "missing" | "private" | "taken" | "small";
+type OtpError = "wrong" | "expired" | "locked" | null;
+type Ui = {
+  step: Step; hold: boolean; mode: "up" | "in"; phone: string; otp: string; otpError: OtpError; tried: boolean;
+  ig: string; igState: IgState; checking: boolean; failed: boolean; code: string; codeState: "ok" | "bad" | null; sheet: "language" | "country" | "confirm" | null;
+};
 
-/** Figma Flow-app onboarding: mobile → OTP → IG handle → confirm → verify (emojis in bio) → invite code → Home. */
+/** The first screens speak the picked language; the rest of the app follows once the copy is settled. */
+const T = {
+  English: {
+    slides: [["Post reels.", "Get paid."], ["Brands pay", "for your views."], ["Cash out", "to your UPI."]],
+    create: "Create account", have: "I already have an account", slay: "You slay.", pay: "We'll pay.", back: "Welcome back.", in: "Sign in.",
+    number: "Enter mobile number", wa: "Send me updates on WhatsApp", cont: "Continue",
+  },
+  "हिन्दी": {
+    slides: [["रील बनाओ.", "पैसे कमाओ."], ["आपके व्यूज़ के", "ब्रांड पैसे देते हैं."], ["सीधा अपने", "UPI में लो."]],
+    create: "अकाउंट बनाएं", have: "मेरा अकाउंट पहले से है", slay: "कमाल आपका.", pay: "पैसे हमारे.", back: "फिर से स्वागत है.", in: "साइन इन करें.",
+    number: "मोबाइल नंबर डालें", wa: "WhatsApp पर अपडेट भेजें", cont: "आगे बढ़ें",
+  },
+};
+const COUNTRIES = [["India", "+91", "IN"], ["United Arab Emirates", "+971", "AE"], ["Singapore", "+65", "SG"], ["United Kingdom", "+44", "UK"], ["United States", "+1", "US"]];
+
+/** Indian mobile numbers start 6 to 9 */
+const okPhone = (p: string, cc: string) => (cc === "IN" ? /^[6-9]\d{9}$/.test(p) : p.length >= 7);
+const IG_PROBLEM: Record<Exclude<IgState, "idle" | "searching">, (h: string) => string> = {
+  missing: (h) => `We couldn't find @${h}. Check the spelling.`,
+  private: () => "This account is private. Make it public on Instagram, then try again.",
+  taken: () => "This account is already on Solo with another number.",
+  small: () => "Solo needs at least 1,000 followers. Come back when you get there.",
+};
+const look = (h: string): IgState => (h.includes("private") ? "private" : h.includes("taken") ? "taken" : h.includes("new") ? "small" : h.length < 4 ? "missing" : "idle");
+
 export default function Onboarding() {
   const router = useRouter();
-  const [step, setStep] = useState<Step>("phone");
-  const [phone, setPhone] = useState("");
-  const [otp, setOtp] = useState("");
-  const [ig, setIg] = useState("");
-  const [code, setCode] = useState("");
+  const ui = useSceneUi<Ui>();
+  const { language, account } = useDemo();
+  const t = T[language];
+  const [step, setStep] = useState<Step>(ui.step ?? (account === "review" || account === "rejected" ? account : "splash"));
   const [dir, setDir] = useState(1);
-  const next = () => {
-    setDir(1);
-    const i = ORDER.indexOf(step);
-    if (i === ORDER.length - 1) router.push("/");
-    else setStep(ORDER[i + 1]);
-  };
-  const back = () => {
-    setDir(-1);
-    const i = ORDER.indexOf(step);
-    if (i > 0) setStep(ORDER[step === "verify" ? i - 2 : i - 1]);
-  };
+  const [mode, setMode] = useState<"up" | "in">(ui.mode ?? "up");
+  const [cc, setCc] = useState("IN");
+  const [phone, setPhone] = useState(ui.phone ?? "");
+  const [phoneTried, setPhoneTried] = useState(!!ui.tried);
+  const [whatsapp, setWhatsapp] = useState(true);
+  const [ig, setIg] = useState(ui.ig ?? "");
+  const [sheet, setSheet] = useState<Ui["sheet"]>(ui.sheet ?? null);
 
+  const go = (s: Step) => { setDir(ORDER.indexOf(s) >= ORDER.indexOf(step) ? 1 : -1); setStep(s); };
+  const back = () => go(ORDER[Math.max(1, ORDER.indexOf(step) - 1)]);
+
+  // the splash holds for a beat, then opens
+  useEffect(() => {
+    if (step !== "splash" || ui.hold) return;
+    const t = setTimeout(() => { setDir(1); setStep("intro"); }, 1500);
+    return () => clearTimeout(t);
+  }, [step, ui.hold]);
+
+  if (step === "splash")
+    return (
+      <Hero className="v-aura-bleed onb absolute inset-0 grid place-items-center" style={{ "--aura-k": 0, "--bleed-fade": "0px" } as CSSProperties}>
+        <div className="stage-bg stage-bg-glow" aria-hidden />
+        <span className="solo-wm-white fl-splash inline-flex"><SoloCoinWordmark height={46} tapOnly /></span>
+      </Hero>
+    );
+  if (step === "welcome")
+    return (
+      <Outcome tone="good" obj="verify-ig" bar={false} title={`You're in, @${ig || ME.handle}`} body="Your account is verified. You can join any live challenge now."
+        sheetTitle="How you get paid"
+        sheet={<Timeline at={0} steps={[
+          { title: "Pick a challenge", body: "Each one shows the most you can earn." },
+          { title: "Send a draft", body: "The brand replies within 36 hours." },
+          { title: "Post it and add the link", body: "We count your views every 4 hours." },
+          { title: "Cash out to UPI", body: "Earnings land in your Solo wallet first." },
+        ]} />}
+        actions={<Button block onClick={() => { setDemo({ ...FRESH, account: "active", handle: ig || ME.handle } as Partial<Demo>); startAt(router, "/"); }}>See live challenges <ArrowRight size={18} /></Button>} />
+    );
+  if (step === "review")
+    return (
+      <Outcome tone="warn" obj="in-review" bar={false} title="We're checking your account" body="It usually takes a few hours, 24 at most. We'll message you on WhatsApp."
+        sheetTitle="Where you are"
+        sheet={<Timeline at={2} steps={[{ title: "Mobile number" }, { title: "Instagram verified" }, { title: "Our team checks your profile", body: "Real followers, public posts, original content." }, { title: "Join challenges" }]} />}
+        actions={<><Button block onClick={() => startAt(router, "/")}>Look around Solo</Button><SoftButton block onClick={() => { skipWait(); startAt(router, "/"); }}>Check again</SoftButton></>} />
+    );
+  if (step === "rejected")
+    return (
+      <Outcome tone="bad" icon={UserX} bar={false} title="We can't approve this account yet" body="Many of the followers on it look inactive, so brands won't accept it."
+        sheetTitle="What you can do"
+        sheet={<Timeline at={0} steps={[{ title: "Link a different Instagram", body: "Use the account you post on most." }, { title: "Or apply again in 30 days", body: "Remove inactive followers and keep posting." }, { title: "Think this is wrong?", body: "Ask us to take another look from Help." }]} />}
+        actions={<><Button block onClick={() => { setDemo({ account: "active" }); setIg(""); setStep("ig"); }}>Link another account</Button><Link href="/help" className="btn-soft v-soft w-full">Ask for another look</Link></>} />
+    );
+  if (step === "resume")
+    return (
+      <Outcome tone="next" obj="verify-ig" bar={false} title="Almost there" body="You stopped at verifying your Instagram. It takes about 30 seconds."
+        sheetTitle="Your progress"
+        sheet={<Timeline at={2} steps={[{ title: "Mobile number", body: "+91 98765 43210" }, { title: "Instagram added", body: `@${ME.handle}` }, { title: "Verify it's yours" }, { title: "Start earning" }]} />}
+        actions={<><Button block onClick={() => setStep("verify")}>Continue <ArrowRight size={18} /></Button><SoftButton block onClick={() => { setPhone(""); setIg(""); setStep("phone"); }}>Use another number</SoftButton></>} />
+    );
+
+  const lit = step === "intro" || step === "phone";
+  const phoneBad = phoneTried && !okPhone(phone, cc);
   return (
-    <div
-      className={cx("onb absolute inset-0 flex flex-col overflow-hidden", step === "phone" && "v-aura v-aura-live j-brand !rounded-none")}
-      style={{ paddingTop: "var(--safe-top)", ...(step === "phone" ? AURA_FULL : {}) }}
-    >
-
-      <div className="relative z-10 flex h-[52px] items-center justify-between px-5">
-        {step === "phone" ? (
-          <span className="text-[24px] font-semibold tracking-[-0.04em]">solo<span className="text-brand">.</span></span>
+    <div className={cx("onb absolute inset-0 flex flex-col overflow-hidden", lit && "v-aura v-aura-live j-brand !rounded-none")} style={{ paddingTop: "var(--safe-top)", ...(lit ? AURA_FULL : {}) }}>
+      <div className="relative z-10 flex h-[52px] shrink-0 items-center justify-between px-5">
+        {step === "intro" ? (
+          <span className="solo-wm-white inline-flex"><SoloCoinWordmark height={24} tapOnly /></span>
         ) : (
-          <button onClick={back} aria-label="Back" className="grid size-10 place-items-center rounded-full">
-            <ArrowLeft size={22} />
-          </button>
+          <button onClick={back} aria-label="Back" className="-ml-2 grid size-10 place-items-center rounded-full"><ArrowLeft size={22} /></button>
         )}
-        {step === "phone" && (
-          <span className="lang-toggle flex items-center gap-1 border-b border-ink text-[13px] font-semibold"><Languages size={14} /> hindi</span>
+        {lit && (
+          <button onClick={() => setSheet("language")} className="lang-toggle flex h-9 items-center gap-1.5 text-[13px] font-semibold"><Languages size={14} /> {language}</button>
         )}
-        {step === "verify" && (
-          <span className="chip v-chip !h-8 !text-[12px]"><Zap size={12} className="text-brand" fill="currentColor" /> It takes only 30 seconds</span>
-        )}
-        {step === "invite" && (
-          <button onClick={() => router.push("/")} className="chip v-chip !h-8 !text-[12px]">Skip <ArrowRight size={12} /></button>
-        )}
+        {step === "verify" && <span className="chip v-chip !h-8 !text-[12px]"><Zap size={12} fill="currentColor" /> Takes 30 seconds</span>}
+        {step === "invite" && <button onClick={() => go("notify")} className="chip v-chip !h-9 !text-[13px]">Skip</button>}
       </div>
 
-      <div className="relative z-10 flex flex-1 flex-col">
-      <Steps step={step === "confirm" ? "ig" : step} dir={dir} className="flex flex-1 flex-col px-5">
-        {step === "phone" && (
-          <>
-            <div className="flex-1" />
-            <div className="text-[22px] font-semibold">You slay.</div>
-            <div className="text-[44px] leading-[1] font-semibold tracking-[-0.03em]">
-              We&apos;ll <span className="candy v-candy-text">pay.</span>
-            </div>
-            <Field className="mt-8">
-              <span className="flex items-center gap-1 border-r border-line pr-3 text-[15px] font-semibold">(IN) +91 <ChevronDown size={14} /></span>
-              <input inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="Enter mobile number" className="h-14 flex-1 bg-transparent pl-3 text-[16px] outline-none placeholder:text-muted" />
-            </Field>
-            <label className="mt-4 flex items-start gap-3 text-[13px] text-muted">
-              <span className="check v-jelly j-lime mt-0.5 grid size-5 shrink-0 place-items-center rounded-[6px]"><Check size={13} strokeWidth={3} /></span>
-              I agree to receive communication on WhatsApp from Solo.
-            </label>
-            <Cta disabled={phone.length < 10} onClick={next} fill={() => setPhone("9876543210")}>Continue</Cta>
-          </>
-        )}
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+        <Steps step={step} dir={dir} className="flex min-h-0 flex-1 flex-col px-5">
+          {step === "intro" && (
+            <>
+              <Slides slides={t.slides} />
+              <div className="flex flex-col gap-3 pb-12">
+                <Button block onClick={() => { setMode("up"); go("phone"); }}>{t.create}</Button>
+                <SoftButton block onClick={() => { setMode("in"); go("phone"); }}>{t.have}</SoftButton>
+              </div>
+            </>
+          )}
 
-        {step === "otp" && (
-          <>
-            <div className="flex justify-center pt-2 pb-8">
-              <Card hue="pink" className="w-[86%] rotate-[-3deg] p-4">
-                <div className="text-[12px] text-muted">Current views:</div>
-                <div className="v-display text-[26px] font-semibold tnum">1,36,316</div>
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  {[["5k views", "3,550"], ["250k views", "10,000"]].map(([a, b]) => (
-                    <div key={a} className="rounded-xl bg-black/25 p-2.5">
-                      <div className="text-[12px] text-muted">{a}</div>
-                      <div className="flex items-center gap-1 text-[17px] font-semibold"><Coin size={14} /> {b}</div>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-            </div>
-            <h1 className="text-[28px] font-semibold tracking-[-0.02em]">Enter OTP</h1>
-            <p className="mt-1 text-[14px] text-muted">enter the otp sent to +91-{phone || "9876543210"}</p>
-            <div className="mt-6 grid grid-cols-4 gap-3">
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className={cx("otp v-card grid h-16 place-items-center text-[26px] font-semibold", otp.length === i && "focus")}>
-                  {otp[i] ?? ""}
-                </div>
-              ))}
-            </div>
-            <input autoFocus inputMode="numeric" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 4))} className="absolute size-0 opacity-0" aria-label="OTP" />
-            <div className="mt-4 flex justify-between text-[13px]">
-              <span className="text-muted">Didn&apos;t receive OTP?</span>
-              <span className="border-b border-ink font-semibold">Resend OTP</span>
-            </div>
-            <div className="flex-1" />
-            <Cta disabled={otp.length < 4} onClick={next} fill={() => setOtp("2222")}>Verify</Cta>
-          </>
-        )}
+          {step === "phone" && (
+            <>
+              <div className="flex-1" />
+              <div className="text-[22px] font-semibold">{mode === "in" ? t.back : t.slay}</div>
+              <h1 className="text-[44px] leading-[1.05] font-semibold tracking-[-0.03em]">{mode === "in" ? t.in : t.pay}</h1>
+              <Field
+                className="mt-8" inputMode="numeric" autoComplete="tel-national" placeholder={t.number} value={phone}
+                error={phoneBad && (phone.length < 10 ? "Enter all 10 digits" : "That isn't a mobile number. Indian numbers start with 6, 7, 8 or 9.")}
+                onChange={(e) => { setPhone(e.target.value.replace(/\D/g, "").slice(0, 10)); setPhoneTried(false); }}
+                before={<button type="button" onClick={() => setSheet("country")} className="flex h-full shrink-0 items-center gap-1 border-r border-line pr-3 text-[15px] font-semibold">{cc} {COUNTRIES.find((c) => c[2] === cc)![1]} <ChevronDown size={14} /></button>}
+              />
+              {mode === "up" && (
+                <button type="button" role="checkbox" aria-checked={whatsapp} onClick={() => setWhatsapp(!whatsapp)} className="mt-2 flex min-h-11 items-center gap-3 text-left text-[14px] text-muted">
+                  <span className={cx("grid size-5 shrink-0 place-items-center rounded-[6px]", whatsapp ? "check" : "shadow-[inset_0_0_0_1.5px_var(--faint)]")}>{whatsapp && <Check size={13} strokeWidth={3} />}</span>
+                  {t.wa}
+                </button>
+              )}
+              <Cta off={phone.length < 10} fill={() => setPhone("9876543210")} onClick={() => (okPhone(phone, cc) ? go("otp") : setPhoneTried(true))}>{t.cont}</Cta>
+            </>
+          )}
 
-        {(step === "ig" || step === "confirm") && (
-          <>
-            <h1 className="pt-6 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em]">
-              What&apos;s your <span className="candy v-candy-text j-pink">@ instagram</span> <Instagram className="inline" size={26} />
-            </h1>
-            <Field className="mt-8">
-              <AtSign size={18} className="text-muted" />
-              <input value={ig} onChange={(e) => setIg(e.target.value.replace(/\s/g, ""))} placeholder="Enter your username" className="h-14 flex-1 bg-transparent pl-3 text-[16px] outline-none placeholder:text-muted" />
-            </Field>
-            <div className="flex-1" />
-            <Cta disabled={!ig} onClick={next} fill={() => setIg(ME.handle)}>Find me</Cta>
-          </>
-        )}
+          {step === "otp" && <Otp ui={ui} phone={phone || "9876543210"} onEdit={() => go("phone")} onDone={() => {
+            if (mode === "in") { toast(`Welcome back, ${ME.name}`); startAt(router, "/"); } else go("ig");
+          }} />}
 
-        {step === "verify" && (
-          <>
-            <span className="mt-4 inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-brand"><ShieldCheck size={16} /> Verify your instagram account</span>
-            <h1 className="mt-3 text-[30px] leading-[1.1] font-semibold tracking-[-0.03em]">Paste the emojis in your instagram bio.</h1>
-            <div className="dashed v-card relative mt-6 p-5 text-[30px] tracking-[.15em]">
-              💰🚀✅🥑👀⚡
-              <CopyButton text="💰🚀✅🥑👀⚡" className="btn-soft v-soft btn-sm absolute right-2 bottom-2 !h-9 min-w-[88px] !text-[12px]" />
-            </div>
-            <div className="my-6 h-px bg-line" />
-            <div className="flex flex-col gap-4 text-[14px] text-muted">
-              {[
-                "Solo only allows verified creators to join and earn cash in challenges.",
-                "To verify your account, copy and paste emojis above in your instagram bio.",
-                "Once done, come back to the app and click verify account!",
-              ].map((t, i) => (
-                <p key={t} className="flex gap-3">
-                  <Tile size={26}><span className="text-[12px] font-semibold">{i + 1}</span></Tile>
-                  {t}
-                </p>
-              ))}
-            </div>
-            <div className="flex-1" />
-            <Cta onClick={next}>Verify account</Cta>
-          </>
-        )}
+          {step === "ig" && <Ig ui={ui} ig={ig} setIg={setIg} onFound={() => setSheet("confirm")} onSignIn={() => { setMode("in"); go("phone"); }} />}
 
-        {step === "invite" && (
-          <>
-            <h1 className="pt-10 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em]">
-              Did someone invite you to <span className="candy v-candy-text">Solo?</span>
-            </h1>
-            <p className="mt-2 text-[14px] text-muted">Enter your referral code below</p>
-            <Field className="mt-8">
-              <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 8))} placeholder="XYZMNOTR" className="h-14 flex-1 bg-transparent text-[18px] tracking-[.2em] outline-none placeholder:text-muted" />
-            </Field>
-            <div className="flex-1" />
-            <Cta disabled={code.length < 4} onClick={next} fill={() => setCode("SATISH24")}>Let&apos;s go</Cta>
-          </>
-        )}
-      </Steps>
+          {step === "verify" && <Verify ui={ui} onDone={() => go("invite")} />}
+
+          {step === "invite" && <Invite ui={ui} onDone={() => go("notify")} />}
+
+          {step === "notify" && (
+            <>
+              <h1 className="max-w-[320px] pt-6 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em]">Know the moment you get paid</h1>
+              <p className="mt-3 text-[15px] leading-[1.45] text-muted">We only message you when something needs you.</p>
+              <div className="mt-8 flex flex-col gap-3">
+                {[["submission", "Draft approved", "Time to post your Coca-Cola reel"], ["cash-coin", "₹4,500 credited", "From Spotify Wrapped 2026"], ["challenge", "New challenges", "3 dropped this Monday"]].map(([o, a, b], i) => (
+                  <div key={a} className="card v-card v-enter flex items-center gap-3.5 p-4" style={{ "--i": i } as CSSProperties}>
+                    <Obj obj={o} size={40} />
+                    <div><div className="text-[15px] font-semibold">{a}</div><div className="mt-0.5 text-[13px] text-muted">{b}</div></div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex-1" />
+              <div className="flex flex-col gap-3 pb-12">
+                <Button block onClick={() => go("welcome")}>Turn on notifications</Button>
+                <SoftButton block onClick={() => go("welcome")}>Not now</SoftButton>
+              </div>
+            </>
+          )}
+        </Steps>
       </div>
 
       <AnimatePresence>
-      {step === "confirm" && (
-        <MotionSheet key="confirm" label="Confirm your account" onClose={() => { setDir(-1); setStep("ig"); }} className="sheet sheet-modal v-glass w-full rounded-t-[28px] px-5 pt-3 pb-12">
-            <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-faint" />
-            <div className="text-[24px] font-semibold">Confirm your account.</div>
-            <Card className="mt-5 flex items-center gap-4 p-4">
-              <div className="relative">
+        {sheet === "confirm" && (
+          <InfoSheet key="confirm" title="Is this you?" onClose={() => setSheet(null)}>
+            <div className="flex items-center gap-4">
+              <span className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={ME.avatar} alt="" className="size-16 rounded-full object-cover" />
-                <span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-white text-black"><Instagram size={14} /></span>
-              </div>
-              <div>
-                <div className="text-[16px] font-semibold">{ig || ME.handle}</div>
-                <div className="mt-1 flex gap-3 text-[12px] text-muted">
-                  <span><b className="text-ink">{ME.ig.posts}</b> posts</span>
-                  <span><b className="text-ink">{ME.ig.followers}</b> followers</span>
-                  <span><b className="text-ink">{ME.ig.following}</b> following</span>
+                <span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-ink text-bg"><Instagram size={14} /></span>
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-[17px] font-semibold">@{ig || ME.handle}</div>
+                <div className="mt-1 flex gap-3 text-[13px] text-muted">
+                  {[[ME.ig.posts, "posts"], [ME.ig.followers, "followers"], [ME.ig.following, "following"]].map(([n, l]) => <span key={l}><b className="text-ink">{n}</b> {l}</span>)}
                 </div>
               </div>
-            </Card>
-            <Button block className="mt-6" onClick={next}>Yes</Button>
-            <SoftButton block className="mt-3" onClick={() => { setDir(-1); setStep("ig"); }}>No, that&apos;s not</SoftButton>
-        </MotionSheet>
-      )}
+            </div>
+            <Button block className="mt-6" onClick={() => { setSheet(null); go("verify"); }}>Yes, that&apos;s me</Button>
+            <SoftButton block className="mt-3" onClick={() => setSheet(null)}>No, change it</SoftButton>
+          </InfoSheet>
+        )}
+        {sheet === "language" && (
+          <InfoSheet key="lang" title="Language" onClose={() => setSheet(null)}>
+            <Choices value={language} options={[["English", "English"], ["हिन्दी", "हिन्दी"]]} onPick={(v) => { setDemo({ language: v as Demo["language"] }); setSheet(null); }} />
+          </InfoSheet>
+        )}
+        {sheet === "country" && (
+          <InfoSheet key="country" title="Country" onClose={() => setSheet(null)}>
+            <Choices value={cc} options={COUNTRIES.map(([n, code, id]) => [id, n, code])} onPick={(v) => { setCc(v); setPhoneTried(false); setSheet(null); }} />
+          </InfoSheet>
+        )}
       </AnimatePresence>
     </div>
   );
 }
 
-function Field({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx("field v-card flex items-center px-4", className)}>{children}</div>;
+/* ── intro: one lit coin, three lines you can swipe ── */
+function Slides({ slides }: { slides: string[][] }) {
+  const [i, setI] = useState(0);
+  const row = useRef<HTMLDivElement>(null);
+  return (
+    <div className="-mx-5 flex min-h-0 flex-1 flex-col justify-end pb-8">
+      <div className="pointer-events-none mx-auto size-[220px] flex-none scale-[1.35]" aria-hidden><StageCoin /></div>
+      <div className="min-h-8 flex-1" />
+      <div ref={row} onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
+        {slides.map(([a, b]) => (
+          <h1 key={a} className="w-full shrink-0 snap-center px-5 text-[42px] leading-[1.06] font-semibold tracking-[-0.03em]">{a}<br />{b}</h1>
+        ))}
+      </div>
+      <div className="mt-5 flex px-3" role="tablist" aria-label="Intro">
+        {slides.map(([a], n) => (
+          <button key={a} role="tab" aria-selected={n === i} aria-label={`Slide ${n + 1}`} onClick={() => row.current?.scrollTo({ left: n * row.current.clientWidth, behavior: "smooth" })} className="grid h-8 place-items-center px-1">
+            <span className={cx("h-1.5 rounded-full bg-white transition-[width,opacity] duration-300", n === i ? "w-5" : "w-1.5 opacity-40")} />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
-/** Primary CTA pinned to the bottom. Tapping it while disabled fills a demo value, so the prototype can be clicked straight through. */
-function Cta({ disabled, onClick, fill, children }: { disabled?: boolean; onClick: () => void; fill?: () => void; children: ReactNode }) {
+function Otp({ ui, phone, onEdit, onDone }: { ui: Partial<Ui>; phone: string; onEdit: () => void; onDone: () => void }) {
+  const [otp, setOtp] = useState(ui.otp ?? "");
+  const [error, setError] = useState<OtpError>(ui.otpError ?? null);
+  const [tries, setTries] = useState(0);
+  const [left, setLeft] = useCountdown(ui.otpError === "expired" ? 0 : 30, !!ui.step);
+  const input = useRef<HTMLInputElement>(null);
+  const check = () => {
+    if (otp !== "1111") return onDone(); // the prototype takes any code except 1111
+    const n = tries + 1;
+    setTries(n);
+    setError(n >= 3 ? "locked" : "wrong");
+    setOtp("");
+  };
+  const resend = () => { setOtp(""); setError(null); setLeft(30); toast("New code sent"); input.current?.focus(); };
+  const locked = error === "locked";
+  return (
+    <>
+      <h1 className="pt-6 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em]">Enter the code</h1>
+      <p className="mt-3 text-[15px] text-muted">
+        Sent to +91 {phone.slice(0, 5)} {phone.slice(5)}{" "}
+        <button onClick={onEdit} className="font-semibold text-ink underline underline-offset-4">Change</button>
+      </p>
+      {locked ? (
+        <Notice tone="bad" title="Too many wrong codes" className="mt-8" action={<Link href="/help" className="btn-soft v-soft btn-sm">Get help</Link>}>
+          For your safety, try again in 15 minutes.
+        </Notice>
+      ) : (
+        <>
+          <label className={cx("relative mt-8 grid grid-cols-4 gap-3", error === "wrong" && "fl-shake")}>
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className={cx("otp grid h-16 place-items-center text-[26px] font-semibold tnum", error ? "is-bad" : otp.length === i && "focus")}>{otp[i] ?? ""}</span>
+            ))}
+            <input ref={input} autoFocus inputMode="numeric" autoComplete="one-time-code" value={otp} aria-label="4-digit code" className="absolute inset-0 text-[16px] opacity-0"
+              onChange={(e) => { setOtp(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(null); }} />
+          </label>
+          <div className="mt-4 min-h-5 text-[14px]">
+            {error === "wrong" ? <span className="font-semibold text-bad">That code isn&apos;t right. {Math.max(1, 3 - Math.max(1, tries))} tries left.</span>
+              : error === "expired" ? <span className="font-semibold text-bad">That code has expired.</span> : null}
+          </div>
+          <div className="mt-1 flex min-h-11 items-center gap-1.5 text-[14px] text-muted">
+            {left > 0 ? <>Resend code in <span className="font-semibold text-ink tnum">0:{String(left).padStart(2, "0")}</span></> : (
+              <>Didn&apos;t get it? <button onClick={resend} className="py-2 font-semibold text-ink underline underline-offset-4">Send a new code</button></>
+            )}
+          </div>
+        </>
+      )}
+      <div className="flex-1" />
+      {!locked && <Cta off={otp.length < 4} fill={() => setOtp("2222")} onClick={check}>Verify</Cta>}
+    </>
+  );
+}
+
+function Ig({ ui, ig, setIg, onFound, onSignIn }: { ui: Partial<Ui>; ig: string; setIg: (v: string) => void; onFound: () => void; onSignIn: () => void }) {
+  const [state, setState] = useState<IgState>(ui.igState ?? "idle");
+  useEffect(() => {
+    if (state !== "searching" || ui.hold) return;
+    const t = setTimeout(() => { const s = look(ig); setState(s); if (s === "idle") onFound(); }, 1200);
+    return () => clearTimeout(t);
+  }, [state, ui.hold, ig, onFound]);
+  const bad = state !== "idle" && state !== "searching";
+  return (
+    <>
+      <h1 className="pt-6 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em]">What&apos;s your Instagram?</h1>
+      <p className="mt-3 text-[15px] leading-[1.45] text-muted">The account you&apos;ll post challenges from. It needs to be public.</p>
+      <Field className="mt-8" placeholder="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={ig}
+        before={<AtSign size={18} className="text-muted" />}
+        after={state === "searching" ? <Spinner /> : undefined}
+        error={bad && IG_PROBLEM[state](ig)}
+        onChange={(e) => { setIg(e.target.value.replace(/[\s@]/g, "").toLowerCase()); setState("idle"); }} />
+      {state === "taken" && <button onClick={onSignIn} className="mt-1 h-11 self-start text-[14px] font-semibold underline underline-offset-4">Sign in instead</button>}
+      <div className="flex-1" />
+      <Cta off={!ig || bad} busy={state === "searching"} fill={() => { setIg(ME.handle); setState("idle"); }} onClick={() => setState("searching")}>{state === "searching" ? "Looking you up" : "Find me"}</Cta>
+    </>
+  );
+}
+
+const EMOJIS = "💰🚀✅🥑👀⚡";
+function Verify({ ui, onDone }: { ui: Partial<Ui>; onDone: () => void }) {
+  const [checking, setChecking] = useState(!!ui.checking);
+  const [failed, setFailed] = useState(!!ui.failed);
+  useEffect(() => {
+    if (!checking || ui.hold) return;
+    const t = setTimeout(() => { setChecking(false); onDone(); }, 1700);
+    return () => clearTimeout(t);
+  }, [checking, ui.hold, onDone]);
+  return (
+    <>
+      <h1 className="max-w-[330px] pt-6 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em]">Paste these in your Instagram bio</h1>
+      <p className="mt-3 text-[15px] leading-[1.45] text-muted">It proves the account is yours. Remove them once you&apos;re verified.</p>
+      <div className="v-card mt-6 flex items-center justify-between gap-3 py-3 pr-3 pl-5">
+        <span className="text-[25px] tracking-[.1em]">{EMOJIS}</span>
+        <CopyButton text={EMOJIS} className="btn-soft v-soft btn-sm min-w-[92px] !h-10 !text-[13px]" />
+      </div>
+      {failed ? (
+        <Notice tone="bad" title="We didn't find the emojis" className="mt-5">
+          Check that they&apos;re saved in your bio, in the same order, and your account is public. Instagram can take a minute to update.
+        </Notice>
+      ) : (
+        <div className="mt-7"><Timeline at={0} steps={[{ title: "Copy the emojis" }, { title: "Paste them in your bio", body: "Instagram, Edit profile, Bio. Then save." }, { title: "Come back and tap Verify" }]} /></div>
+      )}
+      <div className="flex-1" />
+      <div className="flex flex-col gap-3 pb-12">
+        <Button block aria-disabled={checking} onClick={() => { if (!checking) { setFailed(false); setChecking(true); } }}>
+          {checking ? <><Spinner /> Checking your bio</> : failed ? "Try again" : <><ShieldCheck size={18} /> Verify</>}
+        </Button>
+        <a href="https://instagram.com/accounts/edit" target="_blank" rel="noopener noreferrer" className="btn-soft v-soft w-full"><Instagram size={18} /> Open Instagram</a>
+      </div>
+    </>
+  );
+}
+
+function Invite({ ui, onDone }: { ui: Partial<Ui>; onDone: () => void }) {
+  const [code, setCode] = useState(ui.code ?? "");
+  const [state, setState] = useState<"ok" | "bad" | null>(ui.codeState ?? null);
+  return (
+    <>
+      <h1 className="pt-6 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em]">Did someone invite you?</h1>
+      <p className="mt-3 text-[15px] leading-[1.45] text-muted">Add their code and you both get a cash boost: 25% more on one challenge.</p>
+      <Field className="mt-8" placeholder="Invite code" autoCapitalize="characters" value={code} good={state === "ok"}
+        error={state === "bad" && "We don't know this code. Check it, or skip for now."}
+        after={state === "ok" ? <Check size={18} className="text-good" /> : undefined}
+        help={state === "ok" ? "From @ishita.frames. Your boost is ready." : undefined}
+        onChange={(e) => { setCode(e.target.value.toUpperCase().replace(/\W/g, "").slice(0, 10)); setState(null); }} />
+      <div className="flex-1" />
+      <Cta off={code.length < 4} fill={() => setCode("ISHITA24")} onClick={() => (state === "ok" ? onDone() : setState(/\d\d$/.test(code) && code.length > 5 ? "ok" : "bad"))}>{state === "ok" ? "Continue" : "Use code"}</Cta>
+    </>
+  );
+}
+
+/** Primary CTA at the foot. Tapping it while it's off fills a demo value, so the prototype can be clicked straight through. */
+function Cta({ off, busy, onClick, fill, children }: { off?: boolean; busy?: boolean; onClick: () => void; fill?: () => void; children: ReactNode }) {
   return (
     <div className="pt-6 pb-12">
-      <Button block aria-disabled={disabled} onClick={() => (disabled ? fill?.() : onClick())} className={cx(disabled && "cta-off")}>
-        {children} <ArrowRight size={18} />
+      <Button block aria-disabled={off || busy} onClick={() => (busy ? undefined : off ? fill?.() : onClick())}>
+        {busy && <Spinner />} {children} {!busy && <ArrowRight size={18} />}
       </Button>
     </div>
   );
 }
 
-/** Vivid first screen: the whole phone is lit (one big light high, its partner low-left; a heavy scrim under the form). */
-const AURA_FULL = {
-  "--aura-x": "70%",
-  "--aura-y": "30%",
-  "--aura-x2": "24%",
-  "--aura-y2": "46%",
-  "--aura-scrim": ".9",
-} as CSSProperties;
+/** The first screens are lit edge to edge (one big light high, its partner low-left; a heavy scrim under the form). */
+const AURA_FULL = { "--aura-x": "70%", "--aura-y": "30%", "--aura-x2": "24%", "--aura-y2": "46%", "--aura-scrim": ".9" } as CSSProperties;

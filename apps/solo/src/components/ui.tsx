@@ -1,11 +1,11 @@
 "use client";
 
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
 
 /**
- * Themed primitives. Each one writes the Solo class (Classic) and the Vivid class next to it,
- * so screens never branch on the theme.
+ * Solo primitives on the Vivid material classes (packages/vivid).
  *
  * Vivid is quiet by default: no `hue` means neutral. Pass a hue only when the colour carries meaning.
  * Hue roles: brand/lime = money, pink = social, violet = rewards, cyan = local, sun = passes, orange = urgency.
@@ -28,7 +28,7 @@ export function SoftButton({ hue, size = "md", block, className, ...rest }: BtnP
 
 type DivProps = HTMLAttributes<HTMLDivElement> & { hue?: Hue };
 
-/** Neutral surface. (`hue` is kept for Classic call sites; Vivid cards stay neutral.) */
+/** Neutral surface. Cards stay neutral; `hue` only feeds the pieces inside that ask for it. */
 export function Card({ hue, className, ...rest }: DivProps) {
   return <div {...rest} className={cx(hue ? "card-tint v-card v-tinted" : "card v-card", j(hue), className)} />;
 }
@@ -57,15 +57,6 @@ export function Tile({ hue, size = 44, ring, solid, className, style, children, 
   );
 }
 
-/** Icon on a tile. (`obj` was a 3D emoji in v1; Vivid v2 uses the line icon until the Gemini set lands.) */
-export function IconTile({ icon: Icon, hue, size = 44 }: { icon: LucideIcon; obj?: string; hue?: Hue; size?: number }) {
-  return (
-    <Tile hue={hue} size={size}>
-      <Icon size={size * 0.46} strokeWidth={2} />
-    </Tile>
-  );
-}
-
 export function Chip({ on, hue, className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { on?: boolean; hue?: Hue }) {
   return <button {...rest} aria-pressed={!!on} className={cx("chip v-chip", j(hue), className)} />;
 }
@@ -88,20 +79,26 @@ export function Progress({ value, hue, className, height = 8, lit }: { value: nu
   );
 }
 
-/** A display number / word: brand-coloured in Classic; solid ink in Vivid (solid hue if `hue` is set). */
-export function Candy({ hue, className, children }: { hue?: Hue; className?: string; children: ReactNode }) {
-  return <span className={cx("candy v-candy-text", j(hue), className)}>{children}</span>;
+/**
+ * "See all", as an arrow at the end of a heading, pointing up and out: it opens another place. (A right arrow means the next
+ * step of what you are doing: Continue, Send.) `label` says where it goes, for screen readers. 32px to look at, 44px to touch.
+ */
+export function SeeAll({ label, href, onClick }: { label: string; href?: string; onClick?: () => void }) {
+  const face = (
+    <span className="grid size-8 place-items-center rounded-full bg-[color-mix(in_srgb,var(--v-ink)_10%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--v-ink)_10%,transparent)] transition-transform duration-150 group-active:scale-90">
+      <ArrowUpRight size={18} strokeWidth={2.2} />
+    </span>
+  );
+  const hit = "group -my-2 -mr-1.5 grid size-11 shrink-0 place-items-center";
+  return href ? <Link href={href} aria-label={label} className={hit}>{face}</Link> : <button onClick={onClick} aria-label={label} className={hit}>{face}</button>;
 }
 
-export function SectionTitle({ children, action, onAction }: { children: ReactNode; action?: string; onAction?: () => void }) {
+/** seeAll: an arrow at the end of the heading (SeeAll) */
+export function SectionTitle({ children, seeAll }: { children: ReactNode; seeAll?: { label: string; onClick: () => void } }) {
   return (
-    <div className="flex items-baseline justify-between px-5 pt-8 pb-3">
+    <div className="flex items-center justify-between px-5 pt-8 pb-3">
       <h2 className="text-[18px] font-semibold tracking-[-0.01em]">{children}</h2>
-      {action && (
-        <button onClick={onAction} className="-my-3 py-3 text-[14px] font-semibold text-muted">
-          {action}
-        </button>
-      )}
+      {seeAll && <SeeAll {...seeAll} />}
     </div>
   );
 }

@@ -1,0 +1,54 @@
+/* Shared pieces for flows and states (components/flow.tsx). Imported from the component. */
+
+/* the outcome stage's light: the same soft source as Home's, in the colour of what happened */
+.fl-glow { position: absolute; inset: 0; z-index: -3; pointer-events: none;
+  background: radial-gradient(64% 58% at 76% 70%,
+    color-mix(in srgb, var(--g) 30%, transparent) 0%, color-mix(in srgb, var(--g) 20%, transparent) 28%,
+    color-mix(in srgb, var(--g) 9%, transparent) 55%, color-mix(in srgb, var(--g) 2.5%, transparent) 80%, transparent 100%); }
+.fl-good { --g: var(--v-lime); } .fl-warn { --g: var(--v-sun); } .fl-bad { --g: var(--v-red); }
+.fl-next { --g: var(--v-violet); } .fl-muted { --g: #8e8e93; } .fl-social { --g: var(--v-pink); }
+/* the outcome's object: settles in once */
+.fl-obj { animation: fl-obj 620ms var(--v-ease-out) 80ms backwards; }
+@keyframes fl-obj { from { opacity: 0; transform: translateY(12px) scale(.86); } }
+/* no object for bad news: a quiet glass disc with a line icon */
+.fl-disc { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; color: #fff;
+  background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), inset 0 1px 0 rgb(255 255 255 / .14); }
+.fl-bad .fl-disc { color: var(--v-red); }
+
+/* tone as text: the hue, or its deep shade on light pages */
+.tn-good { --t: var(--good); } .tn-warn { --t: var(--warn); } .tn-bad { --t: var(--bad); } .tn-muted { --t: var(--muted); }
+.tn-next { --t: #9d85ff; }
+[data-mode="light"] .tn-next { --t: #5b3be6; }
+.tn-text { color: var(--t); }
+.tn-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--t); }
+/* relative: it can be the first thing under a SheetTab, which overlaps what follows */
+.fl-notice { position: relative; border-radius: 20px; background: var(--v-surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 34%, var(--v-line)); }
+
+/* fields */
+.field { transition: box-shadow 160ms; }
+[data-theme="vivid"] .field:focus-within { box-shadow: inset 0 0 0 1.5px var(--v-ink); }
+[data-theme="vivid"] .field.is-bad, [data-theme="vivid"] .otp.is-bad { box-shadow: inset 0 0 0 1.5px var(--bad); }
+[data-theme="vivid"] .field.is-good { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--good) 70%, transparent); }
+.fl-shake { animation: fl-shake 380ms cubic-bezier(.36, .07, .19, .97); }
+@keyframes fl-shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+
+/* spinner: a thin ring, for waits under a few seconds */
+.fl-spin { display: inline-block; width: 18px; height: 18px; border-radius: 50%; flex: none;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; animation: fl-spin 760ms linear infinite; }
+@keyframes fl-spin { to { transform: rotate(360deg); } }
+
+/* skeletons: a slow breath, no sweeping shine */
+.fl-sk { background: color-mix(in srgb, var(--ink) 8%, transparent); border-radius: 10px; animation: fl-sk 1.6s ease-in-out infinite alternate; }
+@keyframes fl-sk { from { opacity: 1; } to { opacity: .45; } }
+
+/* progress ring for uploads */
+.fl-ring circle { transition: stroke-dashoffset 260ms linear; }
+
+/* splash: the wordmark settles, then the app opens */
+.fl-splash { animation: fl-splash 900ms var(--v-ease-out) backwards; }
+@keyframes fl-splash { from { opacity: 0; transform: scale(.94); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fl-obj, .fl-shake, .fl-splash, .fl-sk { animation: none; }
+  .fl-spin { animation-duration: 2.4s; }
+}

@@ -1,93 +1,67 @@
 "use client";
 
-import { useIconSrc } from "@/lib/neon-icon";
 import Link from "next/link";
-import { Info, MapPin, UserRound, Wallet, Zap, type LucideIcon } from "lucide-react";
+import { useState, type CSSProperties } from "react";
+import { ArrowUpRight, Bell, ChevronRight, type LucideIcon, MapPin, ShieldAlert, UserRound, Wallet } from "lucide-react";
+import { useIconSrc } from "@/lib/neon-icon";
 import { SwoopArrow } from "@/components/swoop-arrow";
 import { Scroll, TAB_SPACE } from "@/components/chrome";
 import { ChallengeCard } from "@/components/challenge-card";
+import { Empty, Obj } from "@/components/flow";
+import { toast } from "@/components/kit";
 import { Enter, useFirstVisit } from "@/components/motion";
-import { Avatar, Card, Hero, SectionTitle } from "@/components/ui";
-import { CHALLENGES, ME, PITCH_BRANDS, num } from "@/lib/data";
+import { PitchRow } from "@/components/pitch-card";
+import { ProfileRing } from "@/components/profile-ring";
+import { Avatar, Card, Hero, SectionTitle, SeeAll, SoftButton } from "@/components/ui";
+import { CLOSED, HOME_CHALLENGES, PITCH_BRANDS, STAGE, num } from "@/lib/data";
+import { useChallenges, useDemo, type Demo } from "@/lib/demo";
 import { SoloCoinWordmark } from "@/components/solo-logo";
 import { SHEET_TAB_OVERLAP, SheetTab } from "@/components/sheet-tab";
-import { StageCoin } from "@/components/stage-coin";
+import { CoinRing } from "@/components/coin-ring";
 import { labAppUrl } from "@/vivid/app-switcher.js";
 import { HyperlocalBadge } from "@/components/hyperlocal-badge";
+import "@/app/pitch-band.css";
 import { SoloSignoff } from "@/components/solo-signoff";
-import { useMediaTint } from "@/components/media-tint";
-import { useState, type CSSProperties } from "react";
+import { useScratch } from "@/components/scratch";
+import { RewardRoom, useSealed } from "@/components/reward-room";
 
-/** The Home stage's artwork (right of the balance). null = show the placeholder outline. */
-const STAGE_ASSET: string | null = null;
+const rank = (id: string) => { const i = HOME_CHALLENGES.indexOf(id); return i < 0 ? HOME_CHALLENGES.length : i; };
 
 export default function Home() {
   const icon = useIconSrc(); // neon in dark mode, studio in light (lib/neon-icon.ts)
   const first = useFirstVisit("home");
   const [stage, setStage] = useState(0);
-  const [allBrands, setAllBrands] = useState(false);
+  // the stage rotates on its own; a finger on the banner holds the current slide, like stories
+  const [held, setHeld] = useState(false);
+  const demo = useDemo();
+  const scratch = useScratch();
+  const sealed = useSealed();
+  const all = useChallenges();
+  const STAGES = stagesFor(demo);
   const slide = STAGES[stage];
+  const live = demo.challengesOn ? all.filter((c) => (HOME_CHALLENGES.includes(c.id) || (STAGE[c.stage].group && STAGE[c.stage].group !== "done")) && !CLOSED.includes(c.stage)).sort((a, b) => rank(a.id) - rank(b.id)) : [];
+  const todo = needsYou(demo, all);
+  const boostOn = demo.boostHours ? all.find((c) => c.boosted && c.stage === "open") : undefined;
   return (
     <>
       <Scroll bottom={TAB_SPACE}>
-        {/* Classic: header on the page */}
-        <div className="classic-only">
-          <div style={{ paddingTop: "var(--safe-top)" }} />
-          <HomeHeader />
-        </div>
-
-        {/* Classic: the "Complete your profile" carousel card (Figma Home 8) */}
-        <div className="classic-only px-5 pt-5">
-          <div className="card relative flex h-[146px] overflow-hidden">
-            <div className="relative w-[110px] shrink-0 overflow-hidden bg-brand">
-              <div className="absolute top-1/2 -right-[70px] size-[150px] -translate-y-1/2 rounded-full bg-[#131313]" />
-              <div className="absolute top-1/2 -right-[40px] size-[90px] -translate-y-1/2 rounded-full border-[14px] border-brand/30" />
-              <UserRound className="absolute top-1/2 left-3 -translate-y-1/2 text-[#131313]" size={22} />
-            </div>
-            <div className="flex flex-col justify-center gap-1 px-5">
-              <div className="text-[20px] leading-tight font-semibold">
-                Complete your <span className="text-brand">profile</span>
-              </div>
-              <div className="text-[12px] text-muted">and participate in challenges</div>
-              <Link href="/profile" className="mt-3 w-fit border-b border-ink pb-1 text-[12px] font-semibold">
-                Calculate earning potential →
-              </Link>
-            </div>
-          </div>
-          <div className="mt-3 flex justify-center gap-1.5">
-            <span className="h-1.5 w-5 rounded-full bg-ink" />
-            <span className="size-1.5 rounded-full bg-faint" />
-          </div>
-        </div>
-
-        {/* Vivid: the top stage. Kept to about a third of the first screen so live challenges start above the fold's
+        {/* The top stage. Kept to about a third of the first screen so live challenges start above the fold's
             halfway line: header, the withdrawable balance, and Withdraw. Nothing else. */}
-        <div className="vivid-only">
-          <Hero className={`v-aura-bleed ${slide.theme === "paper" ? "stage-paper" : ""}`} style={{ paddingBottom: SHEET_TAB_OVERLAP + 16, "--aura-k": 0, "--bleed-fade": "0px" } as CSSProperties}>
+        <div>
+          <Hero onPointerDown={() => setHeld(true)} onPointerUp={() => setHeld(false)} onPointerCancel={() => setHeld(false)} onPointerLeave={() => setHeld(false)} className={`v-aura-bleed stage-banner ${slide.theme === "paper" ? "stage-paper" : ""}`} style={{ paddingBottom: SHEET_TAB_OVERLAP + 16, "--aura-k": 0, "--bleed-fade": "0px" } as CSSProperties}>
             {/* the banner's colour: one layer per theme, cross-faded when the slide changes (under the grain) */}
             {STAGES.filter((x) => x.theme !== "dark").map((x) => (
               <div key={x.id} className={`stage-bg stage-bg-${x.theme}`} style={{ opacity: x.id === slide.id ? 1 : 0 }} aria-hidden />
             ))}
             <div style={{ paddingTop: "var(--safe-top)" }} />
-            <HomeHeader compact />
+            <HomeHeader avatar={demo.avatar} unread={demo.notifs.some((n) => n.unread)} />
             <div className="relative mt-5 px-5">
-              {/* the slide's artwork, right of the copy. STAGE_ASSET overrides the cash slide's coin with a real image */}
+              {/* the slide's artwork, right of the copy */}
               <div className="pointer-events-none absolute -top-3 right-3 size-[148px]" aria-hidden>
                 <div key={slide.id} className="stage-swap size-full">
-                  {slide.asset === "coin" ? (
-                    STAGE_ASSET ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={STAGE_ASSET} alt="" className="size-full object-contain" />
-                    ) : (
-                      <StageCoin />
-                    )
-                  ) : slide.asset === "hyperlocal" ? (
-                    <HyperlocalBadge />
-                  ) : (
-                    <div className="grid size-full place-items-center rounded-[28px] border border-dashed border-white/35 text-[11px] font-semibold tracking-wide text-white/60 uppercase">
-                      Asset
-                    </div>
-                  )}
+                  {slide.asset === "coin" ? <CoinRing /> : slide.asset === "hyperlocal" ? <HyperlocalBadge /> : slide.asset === "ring" ? (
+                    <ProfileRing avatar={demo.avatar} pct={demo.profileDone} missing={["UPI", "KYC"]} />
+                  ) : <span className="grid size-full place-items-center"><Obj obj={slide.obj} icon={slide.icon} size={112} /></span>}
                 </div>
               </div>
               {/* every slide's copy sits in the same grid cell (the others invisible), so the banner keeps one height when
@@ -107,58 +81,118 @@ export default function Home() {
           </Hero>
         </div>
 
-        <div className="classic-only">
-          <SectionTitle>Live challenges</SectionTitle>
-        </div>
-        {/* Vivid: the content sheet starts here, its edge rising into a tab over the first section title */}
-        <div className="vivid-only">
-          <SheetTab aside={<StageMenu value={stage} onChange={setStage} light={slide.theme === "paper"} />}>
-            <h2 className="text-[18px] font-semibold tracking-[-0.01em]">Live challenges</h2>
-          </SheetTab>
-        </div>
-        <div className="flex flex-col gap-3 px-5">
-          {CHALLENGES.filter((c) => c.stage !== "ended").map((c, i) => (
-            <Enter key={c.id} i={i} on={first}>
-              <ChallengeCard c={c} />
-            </Enter>
-          ))}
-        </div>
+        
+        {/* the content sheet starts here, its edge rising into a tab over the first section title */}
+        <SheetTab aside={STAGES.length > 1 ? <StageBars stages={STAGES} value={stage} onChange={setStage} paused={held} light={slide.theme === "paper"} /> : undefined}>
+          <h2 className="text-[18px] font-semibold tracking-[-0.01em]">{todo.length ? "Needs you" : "Live challenges"}</h2>
+        </SheetTab>
+        {todo.length > 0 && (
+          <>
+            <div className="flex flex-col gap-3 px-5">
+              {todo.map((t) => <ActionCard key={t.title} {...t} />)}
+            </div>
+            <SectionTitle>Live challenges</SectionTitle>
+          </>
+        )}
+        {live.length === 0 ? (
+          <Empty obj="challenge" title="No live challenges right now" body="New ones drop every Monday. Pitch to a brand while you wait." action={<SoftButton onClick={() => toast("We'll tell you when they drop")}>Tell me when they drop</SoftButton>} />
+        ) : (
+          <div className="flex flex-col gap-3 px-5">
+            {boostOn && <ActionCard obj="boost" title={`Boost running: ${demo.boostHours} hours left`} body={`Send your ${boostOn.title} draft to use it`} href={`/campaign/${boostOn.id}`} />}
+            {live.map((c, i) => (
+              <Enter key={c.id} i={i} on={first}><ChallengeCard c={c} /></Enter>
+            ))}
+            <Link href="/challenges" className="btn-soft v-soft w-full">See all challenges <ArrowUpRight size={18} /></Link>
+          </div>
+        )}
 
-        <SectionTitle action={allBrands ? "Show less" : "See all"} onAction={() => setAllBrands((v) => !v)}>
-          Pitch to brands{" "}
-          <span className="vivid-only ml-1.5 inline-flex items-center gap-1.5 align-middle text-[13px] font-semibold text-muted">
-            <span className="v-dot" /> 3 want you
-          </span>
-        </SectionTitle>
-        {/* See all: the row opens into a grid of every brand */}
-        <div key={String(allBrands)} className={allBrands ? "v-fade grid grid-cols-2 gap-3 px-5 pb-2" : "no-scrollbar flex gap-3 overflow-x-auto px-5 pb-2"}>
-          {PITCH_BRANDS.map((b) => (
-            <PitchCard key={b.id} b={b} full={allBrands} />
-          ))}
-        </div>
-
+        {/* the cut closes the challenges; the room opens below it with its own heading */}
+        <div className="rr-lid-t pt-4" aria-hidden />
+        {/* every card in it is a scratch card: prizes in gold, your own prices in silver, then the next one, locked */}
+        <RewardRoom onChoose={scratch.open} onHow={scratch.how}
+          title={<span className="flex items-center gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={icon("barter-deal")} alt="" width={30} height={30} draggable={false} className="-ml-1" />
+            {sealed ? `${sealed} card${sealed > 1 ? "s" : ""} to scratch` : "Your rewards"}
+          </span>}
+          action={<SeeAll href="/rewards" label="See all rewards" />} />
+        {/* the sheet below the room's window: brands to pitch to, on their own ground */}
+        <div className="rr-lid-b pb-band">
+        <section className="pb-brands">
+          <div className="pb-head">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={icon("open-collab", "full")} alt="" className="pb-horn" draggable={false} />
+            <div className="relative">
+              <h2 className="v-display text-[34px] leading-[1.02]">Pitch to<br />brands</h2>
+              <p className="mt-2.5 flex items-center gap-1.5 text-[13px] font-semibold text-muted"><span className="v-dot" /> 3 want you</p>
+            </div>
+            <SeeAll href="/pitch" label="See all brands" />
+          </div>
+          <div className="flex flex-col gap-2.5 px-5">
+            {PITCH_BRANDS.slice(0, 4).map((b) => <PitchRow key={b.id} b={b} />)}
+            <Link href="/pitch" className="btn-soft v-soft mt-1.5 w-full">See more <ArrowUpRight size={18} /></Link>
+          </div>
+        </section>
         <div className="flex items-center justify-center gap-2 py-8 text-[13px] text-muted">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={icon("calendar")} alt="" width={24} height={24} className="-my-1" /> New challenges drop every Monday
         </div>
-        {/* Vivid: the solo sign-off closes the page */}
-        <div className="vivid-only -mt-6"><SoloSignoff bleed={TAB_SPACE} /></div>
+        {/* the solo sign-off closes the page */}
+        <div className="-mt-6"><SoloSignoff bleed={TAB_SPACE} /></div>
+        </div>
       </Scroll>
+      {scratch.overlay}
       <div className="tab-fade pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[140px]" />
     </>
   );
 }
 
+/* ── What's waiting on you: a post to add, a fix, a payout that bounced ── */
+type Todo = { obj: string; title: string; body: string; href: string };
+function needsYou(d: Demo, all: ReturnType<typeof useChallenges>): Todo[] {
+  const jobs: Todo[] = all.filter((c) => STAGE[c.stage].group === "action").map((c) => ({
+    obj: c.stage === "approved" ? "post-live" : "submission",
+    title: { approved: "Draft approved. Time to post", changes: "Your draft needs changes", "link-rejected": "Your post needs a fix", removed: "We can't find your post" }[c.stage as string] ?? STAGE[c.stage].label,
+    body: c.title,
+    href: `/campaign/${c.id}`,
+  }));
+  const failed = d.txs.find((t) => t.state === "failed" && t.date === "Today");
+  if (failed) jobs.push({ obj: "withdraw", title: `₹${num(failed.amount)} didn't reach your bank`, body: "It's back in your wallet. See why", href: "/payout" });
+  return jobs;
+}
+
+function ActionCard({ obj, title, body, href }: Todo) {
+  return (
+    <Link href={href}>
+      <Card className="flex items-center gap-3.5 p-4">
+        <Obj obj={obj} size={40} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] leading-snug font-semibold">{title}</span>
+          <span className="mt-0.5 block truncate text-[13px] text-muted">{body}</span>
+        </span>
+        <ChevronRight size={18} className="text-muted" />
+      </Card>
+    </Link>
+  );
+}
+
 /* ── The stage's slides: the top section shows one thing at a time, picked from the micro menu on the sheet edge ── */
 // each slide owns the whole banner: its colour (theme), its artwork and its copy. Switching slides swaps all of it.
-// line: a one-line headline in place of the big figure (promo slides). app: href is another lab app's id, opened on its own port.
-type Slide = { id: string; icon: LucideIcon; menu: string; theme: "dark" | "glow" | "violet" | "paper"; asset: "coin" | "hyperlocal" | null; label: string; big?: string; line?: string; sub: string; cta: string; href: string; app?: boolean };
-const STAGES: Slide[] = [
-  // momentum only; lifetime earnings live on Payout and Profile
-  { id: "cash", icon: Wallet, menu: "Balance", theme: "glow", asset: "coin", label: "Ready to withdraw", big: `₹${num(ME.balance)}`, sub: "+₹4,200 this week", cta: "Withdraw", href: "/payout?withdraw=1" },
-  // promotes Hyperlocal: one line, one action, with Hyperlocal's own poster as the artwork
-  { id: "hyperlocal", icon: MapPin, menu: "Hyperlocal", theme: "paper", asset: "hyperlocal", label: "Hyperlocal", line: "Post nearby. Get treats & cash.", sub: "", cta: "Participate", href: "hyperlocal", app: true },
-];
+// line: a one-line headline in place of the big figure. app: href is another lab app's id, opened on its own port.
+type Slide = { id: string; icon: LucideIcon; menu: string; theme: "dark" | "glow" | "violet" | "paper"; asset: "coin" | "hyperlocal" | "ring" | "obj"; obj?: string; label: string; big?: string; line?: string; sub: string; cta: string; href: string; app?: boolean };
+// promotes Hyperlocal: one line, one action, with Hyperlocal's own poster as the artwork
+const HYPERLOCAL: Slide = { id: "hyperlocal", icon: MapPin, menu: "Hyperlocal", theme: "paper", asset: "hyperlocal", label: "Hyperlocal", line: "Post nearby. Get treats & cash.", sub: "", cta: "Participate", href: "hyperlocal", app: true };
+
+/** The first slide follows your situation: money once you've earned, your profile before that, your account if it's held up. */
+function stagesFor(d: Demo): Slide[] {
+  const first: Slide =
+    d.account === "review" ? { id: "review", icon: UserRound, menu: "Account", theme: "dark", asset: "obj", obj: "in-review", label: "Account in review", line: "We're checking your profile", sub: "Usually a few hours", cta: "See status", href: "/onboarding" }
+    : d.account === "blocked" ? { id: "blocked", icon: ShieldAlert, menu: "Account", theme: "dark", asset: "obj", label: "Account blocked", line: "You can't join challenges", sub: "You can still withdraw", cta: "Get help", href: "/help" }
+    : d.earned === 0 ? { id: "profile", icon: UserRound, menu: "Profile", theme: "violet", asset: "ring", label: `Profile ${d.profileDone}% done`, line: "Finish it so you can get paid", sub: "Add KYC and a UPI ID", cta: "Continue", href: "/payout/kyc" }
+    // momentum only; lifetime earnings live on Payout and Profile
+    : { id: "cash", icon: Wallet, menu: "Balance", theme: "glow", asset: "coin", label: "Ready to withdraw", big: `₹${num(d.balance)}`, sub: d.week ? `+₹${num(d.week)} this week` : "", cta: "Withdraw", href: "/payout?withdraw=1" };
+  return [first, HYPERLOCAL];
+}
 
 function StagePanel({ s }: { s: Slide }) {
   return (
@@ -186,76 +220,40 @@ function StagePanel({ s }: { s: Slide }) {
   );
 }
 
-/** Tiny segmented menu on the stage, right of the "Live challenges" tab: switches what the top section shows. */
-// light: the banner behind it is white (paper slide), so the pills go ink instead of white
-function StageMenu({ value, onChange, light = false }: { value: number; onChange: (i: number) => void; light?: boolean }) {
+/** Story-style progress on the sheet edge, right of the "Live challenges" tab: one slim bar per slide. The current one
+ *  fills over SLIDE_MS, then the stage moves on (the bar's own CSS animation is the timer, so pausing it pauses
+ *  everything). Bars stay slim however many slides there are; each one is a tap target to jump to its slide. */
+// light: the banner behind it is white (paper slide), so the bars go ink instead of white
+const SLIDE_MS = 5000;
+function StageBars({ stages, value, onChange, paused, light = false }: { stages: Slide[]; value: number; onChange: (i: number) => void; paused: boolean; light?: boolean }) {
   return (
-    <div role="tablist" aria-label="Top section" className="flex gap-1.5">
-      {STAGES.map((s, i) => {
-        const on = i === value;
-        return (
-          <button
-            key={s.id}
-            role="tab"
-            aria-selected={on}
-            aria-label={s.menu}
-            onClick={() => onChange(i)}
-            className={`stage-menu-btn relative grid h-[22px] w-[34px] place-items-center rounded-full transition-[background-color,color,box-shadow] duration-200 ${light ? (on ? "bg-[#0c0c0d] text-white" : "bg-black/[.05] text-black/55 shadow-[inset_0_0_0_1px_rgb(0_0_0/.12)]") : on ? "bg-white text-[#0c0c0d]" : "bg-white/[.07] text-white/60 shadow-[inset_0_0_0_1px_rgb(255_255_255/.12)]"}`}
-          >
-            <s.icon size={12} strokeWidth={2.2} />
-          </button>
-        );
-      })}
+    <div role="tablist" aria-label="Top section" className={`stage-bars ${light ? "stage-bars-ink" : ""}`} style={{ "--slide-ms": `${SLIDE_MS}ms`, "--n": stages.length } as CSSProperties}>
+      {stages.map((s, i) => (
+        <button key={s.id} role="tab" aria-selected={i === value} aria-label={`${s.menu}, ${i + 1} of ${stages.length}`} onClick={() => onChange(i)}
+          className="stage-bar" data-state={i < value ? "done" : i === value ? "on" : "next"}>
+          <i>
+            {/* keyed to the slide, so the fill restarts whenever this bar becomes current */}
+            {i === value && <b key={value} style={{ animationPlayState: paused ? "paused" : "running" }} onAnimationEnd={() => onChange((value + 1) % stages.length)} />}
+          </i>
+        </button>
+      ))}
     </div>
   );
 }
 
-/** Avatar → profile, plus the quick chips. In Vivid it sits on the balance aura, with the chip left and the avatar right. */
-// compact (Vivid stage): tucked right under the status bar, smaller avatar
-function HomeHeader({ compact = false }: { compact?: boolean }) {
+/** Wordmark left, the bell and you on the right, tucked under the status bar. */
+function HomeHeader({ avatar, unread }: { avatar: string; unread: boolean }) {
   return (
-    <div className={`flex items-center justify-between px-5 ${compact ? "pt-0" : "pt-3"} [[data-theme=vivid]_&]:flex-row-reverse`}>
-      <Link href="/profile" aria-label="Profile">
-        <Avatar src={ME.avatar} size={compact ? 34 : 44} ring />
-      </Link>
-      <div className="flex gap-2">
-        {/* Vivid drops "How solo works": the top stage keeps only what you act on */}
-        <span className="classic-only chip v-chip !h-8 !text-[12px]">
-          How solo works <Info size={13} />
-        </span>
-        <Link href="/profile" className="classic-only btn-soft v-soft j-spark boost-chip !h-8 !rounded-full !px-3 !text-[12px]">
-          <Zap size={13} fill="currentColor" /> earn extra cash
+    <div className="flex items-center justify-between px-5">
+      {/* the Solo wordmark in white, its "o" the bolt coin; tap to toss it */}
+      <span className="solo-wm-white inline-flex"><SoloCoinWordmark height={24} tapOnly /></span>
+      <div className="flex items-center gap-2">
+        <Link href="/notifications" aria-label={unread ? "Notifications, new" : "Notifications"} className="relative grid size-[38px] place-items-center rounded-full">
+          <Bell size={20} strokeWidth={2} />
+          {unread && <span className="absolute top-[8px] right-[9px] size-2 rounded-full bg-[var(--v-pink)] shadow-[0_0_0_2px_#141416]" />}
         </Link>
-        {/* Vivid: just the Solo wordmark, in white, its "o" the bolt coin that tosses (from SCK); tap to toss it again */}
-        <span className="vivid-only solo-wm-white inline-flex">
-          <SoloCoinWordmark height={24} tapOnly />
-        </span>
+        <Link href="/profile" aria-label="Profile"><Avatar src={avatar} size={34} ring /></Link>
       </div>
     </div>
-  );
-}
-
-/** Pitch to brands: in Vivid the cover dissolves into the card, like the challenge cards (vivid.css .v-media). */
-function PitchCard({ b, full }: { b: (typeof PITCH_BRANDS)[number]; full?: boolean }) {
-  const tint = useMediaTint(b.cover);
-  return (
-    // each brand opens its own chat
-    <Link href={`/submissions/${b.id}`} className={full ? "min-w-0" : "w-[220px] shrink-0"}>
-      <Card hue={b.hue} className="v-media overflow-hidden" style={tint ? ({ "--media": tint } as CSSProperties) : undefined}>
-        <div className="v-media__img relative h-[110px] overflow-hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={b.cover} alt="" className="size-full object-cover" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={b.logo} alt="" className="absolute bottom-2 left-2 z-[1] size-8 rounded-full bg-white object-contain p-1" />
-        </div>
-        <div className="v-media__body p-3">
-          <div className="text-[15px] font-semibold">{b.brand}</div>
-          <div className="mt-1 flex items-center justify-between text-[12px] text-muted">
-            <span>{b.type}</span>
-            <span className="font-semibold text-ink">{b.rate}</span>
-          </div>
-        </div>
-      </Card>
-    </Link>
   );
 }

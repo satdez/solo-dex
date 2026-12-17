@@ -1,155 +1,273 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ArrowRight, CheckCircle2, CloudUpload, Hourglass, Link2, Play, Plus } from "lucide-react";
-import { Scroll, TopBar } from "./chrome";
-import { Button, Card, Hero, IconTile } from "./ui";
-import type { Challenge } from "@/lib/data";
+import { backTo } from "@/lib/nav";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Check, FolderOpen, Images, Link2, Pause, Play, Plus, X } from "lucide-react";
+import { AnimatePresence, InfoSheet, toast } from "./kit";
+import { Field, Notice, Outcome, Page, Timeline } from "./flow";
+import { Button, SoftButton, cx } from "./ui";
+import { ME, type Challenge } from "@/lib/data";
+import { setProgress, useChallenge, useDemo, useSceneUi } from "@/lib/demo";
 
-type Step = "draft" | "drafted" | "link" | "linked";
+type Step = "draft" | "uploading" | "failed" | "sent" | "link" | "linked";
+type Sheet = "ask" | "gallery" | "check" | null;
+type Ui = { step: Step; hold: boolean; sheet: Sheet; denied: boolean; picked: number; caption: string; saved: boolean; url: string; tried: boolean };
+interface Video { src: string; s: number; name?: string }
 
-/** Figma: Submit draft → (36h review) → Add post link → Link submitted. */
-export function SubmitScreen({ c }: { c: Challenge }) {
-  const [step, setStep] = useState<Step>("draft");
-  // ?step=link jumps straight to the link step (read here so the page itself stays static)
+const MAX_S = 90;
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const gallery = (c: Challenge): Video[] => [
+  { src: c.cover, s: 28 }, { src: "/demo/work/headphones.jpg", s: 41 }, { src: "/demo/work/desk.jpg", s: 19 },
+  { src: "/demo/work/keyboard.jpg", s: 33 }, { src: "/demo/work/laptop.jpg", s: 134 }, { src: "/demo/work/phone.jpg", s: 52 },
+];
+/** what you had when you left, per challenge, so coming back picks it up */
+const kept = new Map<string, { video: Video | null; caption: string }>();
+let allowed = false; // the phone asks for photo access once
+
+const linkProblem = (url: string) =>
+  !/instagram\.com\/.*(reel|p)\//i.test(url) ? "That's not an Instagram post link. It should start with instagram.com/reel."
+    : /USED/.test(url) ? "This post is already linked to another challenge."
+    : /instagram\.com\/(?!reel|p\/)([\w.]+)\//i.test(url) && !url.includes(ME.handle) ? `This post isn't from @${ME.handle}. Link a post from your verified account.`
+    : "";
+
+/** Pick a video, write the caption, check, upload, sent. Then, once approved: the post link. */
+export function SubmitScreen({ id }: { id: string }) {
+  const c = useChallenge(id);
+  const { handle } = useDemo();
+  const router = useRouter();
+  const ui = useSceneUi<Ui>();
+  const videos = gallery(c);
+  const was = kept.get(id);
+  const [step, setStep] = useState<Step>(ui.step ?? (c.stage === "approved" || c.stage === "link-rejected" ? "link" : "draft"));
+  const [sheet, setSheet] = useState<Sheet>(ui.sheet ?? null);
+  const [denied, setDenied] = useState(!!ui.denied);
+  const [video, setVideo] = useState<Video | null>(ui.picked !== undefined ? videos[ui.picked] : was?.video ?? null);
+  const [caption, setCaption] = useState(ui.caption ?? was?.caption ?? "");
+  const [restored, setRestored] = useState(!!ui.saved || !!(was && (was.video || was.caption)));
+  const [pct, setPct] = useState(ui.hold ? 62 : 0);
+
+  useEffect(() => { if (step === "draft" && (video || caption)) kept.set(id, { video, caption }); }, [id, step, video, caption]);
   useEffect(() => {
-    if (new URLSearchParams(location.search).get("step") === "link") setStep("link");
-  }, []);
-  const [picked, setPicked] = useState(false);
-  const [caption, setCaption] = useState("");
-  const [url, setUrl] = useState("");
+    if (step !== "uploading" || ui.hold) return;
+    if (pct >= 100) {
+      kept.delete(id);
+      setProgress(id, { stage: "in-review" });
+      setStep("sent");
+      return;
+    }
+    const t = setTimeout(() => setPct((n) => Math.min(100, n + 7)), 130);
+    return () => clearTimeout(t);
+  }, [step, pct, ui.hold, id]);
 
-  if (step === "drafted" || step === "linked") {
-    const linked = step === "linked";
+  const back = <Button block onClick={() => backTo(router, `/campaign/${id}`)}>Back to challenge</Button>;
+  if (step === "sent")
     return (
-      <div className="absolute inset-0 flex flex-col">
-        <TopBar title={linked ? "Add post link" : "Submit draft"} />
-        <div className="flex flex-1 flex-col items-center justify-center gap-5 px-8 text-center">
-          <div className="relative">
-            <div className="vivid-only">
-              <Hero live hue={linked ? "brand" : "sun"} className="grid size-[120px] place-items-center !rounded-full">
-                {linked ? <CheckCircle2 size={46} strokeWidth={1.8} /> : <Hourglass size={42} strokeWidth={1.8} />}
-              </Hero>
-            </div>
-            <div className="classic-only grid size-24 place-items-center rounded-full bg-brand text-[#131313]">
-              {linked ? <CheckCircle2 size={44} /> : <Hourglass size={40} />}
-            </div>
+      <Outcome tone="warn" obj="in-review" barTitle="Submit draft" onBack={() => backTo(router, `/campaign/${id}`)} title="Draft sent to the brand" body="You'll hear back within 36 hours, here and on WhatsApp."
+        sheetTitle="What happens next" actions={back}
+        sheet={<Timeline at={1} steps={[{ title: "Draft sent" }, { title: `${c.brand} reviews it`, body: "Please don't post it yet." }, { title: "Post it and add the link", body: "You get 48 hours once it's approved." }, { title: "Earn as views come in" }]} />} />
+    );
+  if (step === "linked")
+    return (
+      <Outcome tone="good" obj="post-live" barTitle="Add post link" onBack={() => backTo(router, `/campaign/${id}`)} title="Link sent. Nice work" body="We check your post within 4 hours. Views already count."
+        sheetTitle="What happens next" actions={back}
+        sheet={<Timeline at={2} steps={[{ title: "Draft approved" }, { title: "Posted on Instagram" }, { title: "We check the post", body: "Caption, mentions and the product." }, { title: "Earn as views come in", body: "Keep the post up for 30 days." }]} />} />
+    );
+  if (step === "link") return <PostLink c={c} ui={ui} handle={handle} onSent={() => { setProgress(id, { stage: "link-review", views: 0 }); setStep("linked"); }} />;
+
+  if (step === "uploading" || step === "failed") {
+    const failed = step === "failed";
+    const shown = failed ? 38 : pct;
+    return (
+      <Page title="Submit draft" onBack={() => setStep("draft")} foot={failed ? (
+        <div className="flex flex-col gap-3"><Button block onClick={() => { setPct(38); setStep("uploading"); }}>Try again</Button><SoftButton block onClick={() => setStep("draft")}>Save for later</SoftButton></div>
+      ) : <SoftButton block onClick={() => setStep("draft")}>Cancel</SoftButton>}>
+        <div className="flex flex-col items-center px-5 pt-10 text-center">
+          <div className="relative h-[284px] w-[160px] overflow-hidden rounded-[20px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={(video ?? videos[0]).src} alt="" className="size-full object-cover" />
+            <div className="absolute inset-0 grid place-items-center bg-black/55"><Ring pct={shown} bad={failed} /></div>
           </div>
-          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em]">
-            {linked ? (
-              <>Your post is <span className="candy v-candy-text">live!</span></>
-            ) : (
-              <>Draft sent for <span className="candy v-candy-text">review!</span></>
-            )}
-          </h1>
-          <p className="text-[15px] text-muted">
-            {linked
-              ? "We'll track views every 4 hours. Rewards unlock as you cross each milestone."
-              : "The Solo team will approve it within 36 hours. We'll ping you here and on WhatsApp."}
-          </p>
+          <h1 className="mt-7 text-[24px] font-semibold tracking-[-0.02em]">{failed ? "The upload stopped" : "Uploading your draft"}</h1>
+          <p className="mt-2 max-w-[280px] text-[15px] leading-[1.45] text-muted">{failed ? "Your connection dropped at 38%. Your video and caption are safe." : "Keep Solo open. This usually takes under a minute."}</p>
         </div>
-        <div className="px-5 pb-12">
-          <Link href={`/campaign/${c.id}`} className="btn v-jelly w-full">
-            Back to challenge
-          </Link>
-        </div>
-      </div>
+      </Page>
     );
   }
 
-  if (step === "link") {
-    return (
-      <div className="absolute inset-0 flex flex-col">
-        <TopBar title="Add post link" />
-        <div className="flex-1 px-5 pt-6">
-          <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">
-            Draft approved 🎉<br />
-            <span className="text-muted">Post it, then paste the link.</span>
-          </h1>
-          <label className="mt-8 block text-[13px] font-semibold text-muted">Instagram post link</label>
-          <Card className="mt-2 flex items-center gap-3 px-4 py-1">
-            <Link2 size={18} className="text-muted" />
-            <input
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://www.instagram.com/reel/…"
-              className="h-12 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted"
-            />
-            {!url && (
-              <button onClick={() => setUrl("https://www.instagram.com/reel/C9xk2Lp")} className="btn-soft v-soft btn-sm !h-8 !text-[12px]">
-                Paste
-              </button>
-            )}
-          </Card>
-          <div className="mt-6 flex flex-col gap-4 text-[14px] text-muted">
-            <Hint icon={<CheckCircle2 size={16} />}>Post from your verified account @{"satish.makes"}</Hint>
-            <Hint icon={<CheckCircle2 size={16} />}>Use the caption and mentions from the brief</Hint>
-            <Hint icon={<CheckCircle2 size={16} />}>Keep the post live for at least 30 days</Hint>
-          </div>
-        </div>
-        <div className="px-5 pb-12">
-          <Button block disabled={!url} aria-disabled={!url} onClick={() => setStep("linked")} className="disabled:opacity-40">
-            Submit link <ArrowRight size={18} />
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
+  const tooLong = !!video && video.s > MAX_S;
+  const missing = [...c.mentions, ...c.hashtags.slice(0, 2)].filter((m) => !caption.includes(m));
+  const ready = !!video && !tooLong && caption.trim().length > 0;
+  const pick = () => setSheet(allowed || ui.denied === false ? "gallery" : "ask");
   return (
     <>
-      <Scroll bottom={130}>
-        <TopBar title="Submit draft" />
-        <div className="flex justify-center pt-4">
-          <button onClick={() => setPicked(true)} className="relative h-[250px] w-[160px] overflow-hidden rounded-[var(--r-card)]">
-            {picked ? (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.cover} alt="" className="size-full object-cover" />
-                <span className="absolute top-1/2 left-1/2 grid size-11 -translate-1/2 place-items-center rounded-full border-2 border-white text-white">
-                  <Play size={16} fill="currentColor" />
-                </span>
-              </>
-            ) : (
-              <Card className="flex size-full flex-col items-center justify-center gap-3">
-                <IconTile icon={Plus} size={56} />
-                <span className="text-[13px] font-semibold">Pick your video</span>
-                <span className="text-[12px] text-muted">9:16 · up to 90 sec</span>
-              </Card>
-            )}
-          </button>
-        </div>
-        <div className="px-5 pt-6">
-          <Card className="p-1">
-            <textarea
-              value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              placeholder="Type the post caption you plan to use here..."
-              className="h-[110px] w-full resize-none bg-transparent p-3 text-[15px] outline-none placeholder:text-muted"
-            />
-          </Card>
-        </div>
-        <div className="my-7 h-px bg-line" />
-        <div className="flex flex-col gap-5 px-5 text-[14px]">
-          <Hint icon={<Hourglass size={16} />}>Once the draft is submitted, the Solo team will approve it within 36 hours.</Hint>
-          <Hint icon={<CloudUpload size={16} />}>Once approved, post it on your verified Instagram account and share the post link on the app.</Hint>
-        </div>
-      </Scroll>
-      <div className="absolute inset-x-5 bottom-12 z-20">
-        <Button block disabled={!picked} onClick={() => setStep("drafted")} className="disabled:opacity-40">
-          Submit content <ArrowRight size={18} />
+      <Page title={c.stage === "changes" ? "Send a new version" : "Submit draft"} foot={
+        <Button block aria-disabled={!ready} onClick={() => (ready ? setSheet("check") : !video ? pick() : tooLong ? toast("Pick a video under 90 seconds") : setCaption(`${c.caption} ${c.hashtags.join(" ")}`))}>
+          Continue <ArrowRight size={18} />
         </Button>
-      </div>
+      }>
+        <div className="px-5 pt-3">
+          {c.stage === "changes" && <Notice tone="bad" title="What the brand asked for" className="mb-5">“The can shows up at 5 seconds, we need it in the first 3. Please also turn the label to camera.”</Notice>}
+          {restored && (
+            <Notice tone="next" title="We kept your draft" className="mb-5" action={<>
+              <button onClick={() => setRestored(false)} className="btn v-jelly btn-sm">Keep editing</button>
+              <button onClick={() => { setVideo(null); setCaption(""); kept.delete(id); setRestored(false); }} className="btn-soft v-soft btn-sm">Start over</button>
+            </>} />
+          )}
+          {denied ? (
+            <Notice tone="bad" title="Solo can't see your videos" action={<><button onClick={() => { allowed = true; setDenied(false); setSheet("gallery"); }} className="btn v-jelly btn-sm">Open Settings</button><FilePick onFile={(v) => { setDenied(false); setVideo(v); }} small /></>}>
+              Turn on Photos for Solo in your phone&apos;s Settings, or choose a single file instead.
+            </Notice>
+          ) : video ? (
+            <div className="flex gap-4">
+              <Preview v={video} />
+              <div className="flex min-w-0 flex-1 flex-col justify-center gap-3">
+                <div>
+                  <div className="truncate text-[17px] font-semibold">{video.name ?? "Your reel"}</div>
+                  <div className={cx("mt-1 text-[14px] tnum", tooLong ? "font-semibold text-bad" : "text-muted")}>{clock(video.s)} · 9:16</div>
+                </div>
+                {tooLong && <p className="text-[14px] leading-snug text-muted">Reels for this challenge can be up to 90 seconds. Trim it or pick another.</p>}
+                <SoftButton size="sm" className="self-start" onClick={pick}>Change video</SoftButton>
+              </div>
+            </div>
+          ) : (
+            <button onClick={pick} className="card v-card flex w-full flex-col items-center gap-3 py-12">
+              <span className="grid size-14 place-items-center rounded-full bg-ink text-bg"><Plus size={24} /></span>
+              <span className="text-[17px] font-semibold">Pick your video</span>
+              <span className="text-[14px] text-muted">Vertical, up to 90 seconds</span>
+            </button>
+          )}
+
+          <label className="mt-7 block">
+            <span className="mb-2 flex justify-between text-[13px] font-semibold text-muted"><span>Caption</span><span className="tnum">{caption.length}/2,200</span></span>
+            <textarea value={caption} maxLength={2200} onChange={(e) => setCaption(e.target.value)} placeholder="Write the caption you'll post with" className="field block h-[120px] w-full resize-none p-4 text-[16px] leading-[1.4] outline-none placeholder:text-muted" />
+          </label>
+          {missing.length > 0 && (
+            <div className="mt-3">
+              <div className="text-[13px] text-muted">Still needed. Tap to add:</div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {missing.map((m) => <button key={m} onClick={() => setCaption((t) => `${t.trimEnd()} ${m}`.trim())} className="chip v-chip !h-9"><Plus size={13} /> {m}</button>)}
+              </div>
+            </div>
+          )}
+        </div>
+      </Page>
+
+      <AnimatePresence>
+        {sheet === "ask" && (
+          <InfoSheet key="ask" title="Let Solo see your videos?" onClose={() => setSheet(null)}>
+            <p className="text-[15px] leading-[1.45] text-muted">So you can pick a draft. We only upload the one you choose.</p>
+            <Button block className="mt-6" onClick={() => { allowed = true; setSheet("gallery"); }}><Images size={18} /> Allow</Button>
+            <SoftButton block className="mt-3" onClick={() => { setSheet(null); setDenied(true); }}>Don&apos;t allow</SoftButton>
+          </InfoSheet>
+        )}
+        {sheet === "gallery" && (
+          <InfoSheet key="gallery" title="Your videos" onClose={() => setSheet(null)}>
+            <div className="grid grid-cols-3 gap-2">
+              {videos.map((v, i) => (
+                <button key={i} onClick={() => { setVideo(v); setSheet(null); }} aria-label={`Video, ${clock(v.s)}`} className="v-press relative aspect-[3/4] overflow-hidden rounded-[14px]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={v.src} alt="" className="size-full object-cover" />
+                  <span className="absolute right-1.5 bottom-1.5 rounded-full bg-black/65 px-2 py-0.5 text-[12px] font-semibold text-white tnum">{clock(v.s)}</span>
+                </button>
+              ))}
+            </div>
+            <div className="mt-4"><FilePick onFile={(v) => { setVideo(v); setSheet(null); }} /></div>
+          </InfoSheet>
+        )}
+        {sheet === "check" && video && (
+          <InfoSheet key="check" title="Ready to send?" onClose={() => setSheet(null)}>
+            <div className="flex gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={video.src} alt="" className="h-[112px] w-[76px] shrink-0 rounded-[14px] object-cover" />
+              <p className="line-clamp-5 text-[14px] leading-[1.45]">{caption}</p>
+            </div>
+            <ul className="mt-5 flex flex-col gap-2.5 text-[14px]">
+              {[[`Under 90 seconds (${clock(video.s)})`, true], ["Required mentions", c.mentions.every((m) => caption.includes(m))], ["Product in the first 3 seconds", true]].map(([l, ok]) => (
+                <li key={String(l)} className="flex items-center gap-2.5">
+                  <span className={cx("grid size-5 place-items-center rounded-full", ok ? "bg-ink text-bg" : "bg-[var(--bad)] text-white")}>{ok ? <Check size={12} strokeWidth={3} /> : <X size={12} strokeWidth={3} />}</span>
+                  {l}{!ok && <span className="text-muted">missing</span>}
+                </li>
+              ))}
+            </ul>
+            <Button block className="mt-6" onClick={() => { setSheet(null); setPct(0); setStep("uploading"); }}>Send to the brand <ArrowRight size={18} /></Button>
+            <SoftButton block className="mt-3" onClick={() => setSheet(null)}>Keep editing</SoftButton>
+          </InfoSheet>
+        )}
+      </AnimatePresence>
     </>
   );
 }
 
-function Hint({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+function PostLink({ c, ui, handle, onSent }: { c: Challenge; ui: Partial<Ui>; handle: string; onSent: () => void }) {
+  const [url, setUrl] = useState(ui.url ?? "");
+  const [tried, setTried] = useState(!!ui.tried);
+  const error = tried && linkProblem(url);
+  // prototype: Paste always gives a reel link that works, whatever is on this device's clipboard. Typing still checks for real
+  const paste = () => { setUrl("https://www.instagram.com/reel/C9xk2LpRt4Q/"); setTried(false); };
   return (
-    <p className="flex gap-3">
-      <span className="mt-0.5 shrink-0">{icon}</span>
-      <span>{children}</span>
-    </p>
+    <Page title="Add post link" foot={<Button block aria-disabled={!url || !!error} onClick={() => { if (!url) return paste(); setTried(true); if (!linkProblem(url)) onSent(); }}>Send link <ArrowRight size={18} /></Button>}>
+      <div className="px-5 pt-4">
+        <h1 className="text-[30px] leading-[1.1] font-semibold tracking-[-0.03em]">Post it, then paste the link</h1>
+        <p className="mt-3 text-[15px] leading-[1.45] text-muted">On Instagram, open your reel, tap Share, then Copy link.</p>
+        <Field className="mt-7" type="url" inputMode="url" aria-label="Instagram post link" placeholder="instagram.com/reel/…" value={url} error={error}
+          onChange={(e) => { setUrl(e.target.value.trim()); setTried(false); }}
+          before={<Link2 size={18} className="shrink-0 text-muted" />}
+          after={url ? <button type="button" aria-label="Clear" onClick={() => { setUrl(""); setTried(false); }} className="-mr-2 grid size-10 place-items-center text-muted"><X size={18} /></button> : <button type="button" onClick={paste} className="btn-soft v-soft btn-sm -mr-1.5">Paste</button>} />
+        <h2 className="pt-9 pb-4 text-[18px] font-semibold tracking-[-0.01em]">Before you send</h2>
+        <ul className="flex flex-col gap-4 text-[15px]">
+          {[`Posted from @${handle}`, `Mentions ${c.mentions.join(" and ")}`, "Your account is public", "Stays up for at least 30 days"].map((t) => (
+            <li key={t} className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-muted" /> {t}</li>
+          ))}
+        </ul>
+      </div>
+    </Page>
+  );
+}
+
+/** the picked video; tapping plays it (a slow push-in until there's real footage) */
+function Preview({ v }: { v: Video }) {
+  const [on, setOn] = useState(false);
+  return (
+    <button onClick={() => setOn(!on)} aria-label={on ? "Pause" : "Play"} className="relative h-[220px] w-[132px] shrink-0 overflow-hidden rounded-[20px]">
+      {v.name ? <video src={v.src} muted loop playsInline ref={(el) => { if (el) void (on ? el.play().catch(() => {}) : el.pause()); }} className="size-full object-cover" /> : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={v.src} alt="" className="size-full object-cover transition-transform ease-linear" style={{ transform: on ? "scale(1.18)" : undefined, transitionDuration: on ? "9s" : "300ms" }} />
+      )}
+      <span className={cx("absolute top-1/2 left-1/2 grid size-11 -translate-1/2 place-items-center rounded-full bg-black/45 text-white transition-opacity", on && "opacity-0")}>{on ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}</span>
+    </button>
+  );
+}
+
+/** a real file from this device */
+function FilePick({ onFile, small }: { onFile: (v: Video) => void; small?: boolean }) {
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <SoftButton size={small ? "sm" : "md"} block={!small} onClick={() => ref.current?.click()}>{!small && <FolderOpen size={18} />} Choose a file</SoftButton>
+      <input ref={ref} type="file" accept="video/*" className="hidden" onChange={(e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const src = URL.createObjectURL(f);
+        const el = document.createElement("video");
+        el.preload = "metadata";
+        el.onloadedmetadata = () => onFile({ src, name: f.name, s: Math.round(el.duration) || 0 });
+        el.onerror = () => toast("We can't read that video. Try an MP4 or MOV");
+        el.src = src;
+      }} />
+    </>
+  );
+}
+
+function Ring({ pct, bad }: { pct: number; bad?: boolean }) {
+  const len = 2 * Math.PI * 34;
+  return (
+    <span className="relative grid place-items-center text-white">
+      <svg width="80" height="80" viewBox="0 0 80 80" className="fl-ring -rotate-90" aria-hidden>
+        <circle cx="40" cy="40" r="34" fill="none" stroke="rgb(255 255 255 / .22)" strokeWidth="4" />
+        <circle cx="40" cy="40" r="34" fill="none" stroke={bad ? "var(--v-red)" : "#fff"} strokeWidth="4" strokeLinecap="round" strokeDasharray={len} strokeDashoffset={len * (1 - pct / 100)} />
+      </svg>
+      <span className="absolute text-[16px] font-semibold tnum" role="status">{pct}%</span>
+    </span>
   );
 }

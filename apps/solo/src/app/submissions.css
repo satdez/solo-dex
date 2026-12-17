@@ -24,6 +24,7 @@
 .fchip-barter { --c: var(--v-pink, #ff2e88); }
 .fchip-paid { --c: var(--v-sun, #ffcc2e); }
 .fchip-open { --c: var(--v-cyan, #26e0d0); }
+.fchip-in { --c: var(--v-lime, #a8ff3e); }
 [data-mode="light"] .fchip { background: linear-gradient(rgb(0 0 0 / .035), rgb(0 0 0 / .015));
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08), inset 0 1px 0 rgb(255 255 255 / .8); }
 [data-mode="light"] .fchip[aria-pressed="true"] {
@@ -33,4 +34,5 @@
 [data-mode="light"] .fchip-barter { --c: var(--v-pink-lo, #b0004f); }
 [data-mode="light"] .fchip-paid { --c: var(--v-sun-lo, #8a5d00); }
 [data-mode="light"] .fchip-open { --c: var(--v-cyan-lo, #06615c); }
+[data-mode="light"] .fchip-in { --c: var(--v-lime-lo, #2f6b00); }
 @media (prefers-reduced-motion: reduce) { .fchip, .fchip svg { transition: none; } }

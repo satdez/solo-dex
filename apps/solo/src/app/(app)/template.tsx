@@ -5,18 +5,17 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { TAB_ROUTES } from "@/components/chrome";
 import { EASE_OUT } from "@/components/motion";
+import { leaveLanding } from "@/lib/demo";
+import { swiped, visit } from "@/lib/nav";
 
 /**
  * Every screen arrives from the side it lives on ("fly, don't teleport"):
  * a tab to the right of the last one slides in from the right; going deeper slides in from the right;
  * coming back up slides in from the left. 240ms, then the wrapper drops its transform and filter
- * so sheets and the tab bar stack normally.
+ * so sheets and the tab bar stack normally. A swipe back or the browser's button just appears: the browser may already animate it.
+ * Next keeps this template when you move inside a section (/payout to /payout/kyc), so the screen is keyed by path here.
  */
 let last: string | null = null;
-// Back/forward (a swipe-back on iOS, the Android back button): the browser already animates the change,
-// so the screen just appears; sliding it in again on top reads as a glitch.
-let popped = false;
-if (typeof window !== "undefined") window.addEventListener("popstate", () => (popped = true));
 // Phones: no blur in the slide. A full-screen filter costs a frame or two on mid-range Android.
 const coarse = () => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 const depth = (p: string) => p.split("/").filter(Boolean).length;
@@ -30,14 +29,20 @@ function direction(prev: string | null, next: string) {
 
 export default function Template({ children }: { children: ReactNode }) {
   const path = usePathname();
+  return <Screen key={path} path={path}>{children}</Screen>;
+}
+
+function Screen({ path, children }: { path: string; children: ReactNode }) {
   const [dir] = useState(() => {
-    const d = popped ? 0 : direction(last, path);
-    popped = false;
-    return d;
+    leaveLanding(path);
+    visit(path);
+    return swiped() ? 0 : direction(last, path);
   });
   const [blur] = useState(() => (coarse() ? "blur(0px)" : "blur(3px)"));
   useEffect(() => {
     last = path;
+    // the board around a framed phone shows which screen it's on
+    if (window.parent !== window) window.parent.postMessage({ soloAt: path }, location.origin);
   }, [path]);
   return (
     <motion.div

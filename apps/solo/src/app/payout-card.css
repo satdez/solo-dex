@@ -1,0 +1,45 @@
+/* The payout card (components/payout-card.tsx). --tx / --ty run -1..1 from lib/use-tilt.ts. Only transforms move. */
+.pc { --tx: 0; --ty: 0; --r: 20px; position: relative; aspect-ratio: 1.64; perspective: 900px; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  --m1: #55565c; --m2: #3b3c41; --m3: #606168; --m4: #2e2f33; --cut: #f1f1ee; --lip: rgb(0 0 0 / .55); --shine: .3; --grain: .5; }
+/* live: anodised aluminium with a hint of Pantone 14-4812 Aqua Splash (#85ced1) in the metal, as a tint not a paint */
+.pc[data-live] { --aqua: #85ced1; --m1: color-mix(in srgb, var(--aqua) 26%, #d9d9de); --m2: color-mix(in srgb, var(--aqua) 34%, #b4b4bb); --m3: color-mix(in srgb, var(--aqua) 16%, #eeeef1); --m4: color-mix(in srgb, var(--aqua) 40%, #a3a3ab); --cut: #222226; --lip: rgb(255 255 255 / .55); --shine: .95; --grain: .62; }
+.pc-body { position: absolute; inset: 0; border-radius: var(--r); overflow: hidden; isolation: isolate; will-change: transform; transform: rotateX(calc(var(--ty) * -7deg)) rotateY(calc(var(--tx) * 9deg)); }
+.pc-body > span { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+/* falls away from the lean, so the card lifts off the stage */
+.pc-shadow { position: absolute; inset: 6% -2% -12%; will-change: transform; background: radial-gradient(50% 50% at 50% 50%, rgb(0 0 0 / .55), rgb(0 0 0 / .3) 55%, transparent 100%); /* a gradient, not a blur filter: nothing to re-blur as it moves */ transform: translate(calc(var(--tx) * -9px), calc(var(--ty) * -5px)); }
+
+/* 1 base: cold-rolled metal, lighter and darker where the room reflects. A trace of the stage's green at the foot */
+.pc-base { background: radial-gradient(70% 60% at 88% 112%, color-mix(in srgb, var(--aqua, var(--v-lime)) 22%, transparent), transparent), linear-gradient(112deg, var(--m1) 0%, var(--m2) 24%, var(--m3) 47%, var(--m1) 60%, var(--m4) 84%, var(--m2) 100%); }
+/* 2 brushed texture */
+.pc-brush { background: url(/brushed.webp) center / cover; mix-blend-mode: overlay; opacity: var(--grain); }
+/* 3 sheen: one soft band of light, the thing that moves most */
+.pc-sheen { overflow: hidden; }
+.pc-sheen i { position: absolute; inset: -30% -60%; will-change: transform; transform: translateX(calc(var(--tx) * 17%)); opacity: var(--shine);
+  background: linear-gradient(108deg, transparent 38%, rgb(255 255 255 / .18) 43%, rgb(255 255 255 / .72) 49%, rgb(255 255 255 / .6) 51%, rgb(255 255 255 / .14) 57%, transparent 63%); }
+/* 4 inner highlight: light pooling just inside the top edge */
+.pc-glow { box-shadow: inset 0 1px 14px rgb(255 255 255 / .28), inset 0 -10px 22px -12px rgb(0 0 0 / .35); }
+/* 5 border: a milled rim, bright on top, dark underneath */
+.pc-edge { padding: 1.25px; background: linear-gradient(165deg, rgb(255 255 255 / .95), rgb(255 255 255 / .25) 35%, rgb(0 0 0 / .22) 70%, rgb(255 255 255 / .4)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.pc:not([data-live]) .pc-edge { opacity: .45; }
+/* 6 engraving: cut into the metal, so the lower lip of every letter catches light */
+.pc-ink { will-change: transform; position: absolute; inset: 0; display: flex; flex-direction: column; padding: 18px 20px; color: var(--cut); text-shadow: 0 1px 0 var(--lip); transform: translate(calc(var(--tx) * 1.2px), calc(var(--ty) * 1px)); }
+.pc-cut, .pc-ink svg { filter: drop-shadow(0 1px 0 var(--lip)); }
+.pc-amount { margin-top: 16px; font-size: 54px; line-height: 1; letter-spacing: -.035em; }
+.pc a:focus-visible { outline: 2px solid var(--cut); outline-offset: -2px; border-radius: 10px; }
+
+/* Payout stage: black, with the grid tunnel (components/card-tunnel.tsx) running in toward the card */
+[data-theme="vivid"] .v-hero.stage-tunnel { background: #050506; --aura-scrim: 0; }
+[data-theme="vivid"] .v-hero.stage-tunnel::before { display: none; }
+.pc-wrap { position: relative; }
+.pc-tunnel { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; overflow: visible; opacity: .14; pointer-events: none; }
+/* the drift: every ring recedes one step in 2.6s, then the loop restarts with each ring where its neighbour began */
+.pc-ring { transform-box: view-box; transform-origin: 82px 50px; transform: scale(var(--s0)); animation: pc-recede 2.6s linear infinite; }
+@keyframes pc-recede {
+  0% { transform: scale(var(--s0)); } 25% { transform: scale(var(--s1)); } 50% { transform: scale(var(--s2)); }
+  75% { transform: scale(var(--s3)); } 100% { transform: scale(var(--s4)); }
+}
+.pc-tunnel[data-off] .pc-ring { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .pc-ring { animation: none; } }
+/* the far end of the tunnel goes to true black around the card: over the grain and the grid, under the card */
+.pc-wrap::before { content: ""; position: absolute; inset: -16% -8%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, #000 0%, rgb(0 0 0 / .85) 55%, rgb(0 0 0 / .35) 80%, transparent 100%); }

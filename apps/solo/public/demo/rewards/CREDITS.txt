@@ -1,0 +1,4 @@
+ring-stand.jpg: Pexels photo 7593801. phone-tripod.jpg: Pexels photo 6953825. Pexels License. Cropped.
+cinema.jpg, coffee.jpg, pizza.jpg, shoe.jpg: Unsplash (photo-1489599849927-2ee91cede3ba, photo-1495474472287-4d71bcdd2085, photo-1513104890138-7c749659a591, photo-1525966222134-fcfa99b8ae77). Unsplash License. Cropped.
+edit.jpg, music.jpg, design.jpg, storage.jpg, recharge.jpg, mic.jpg: Unsplash (photo-1574717024653-61fd2cf4d44d, photo-1598488035139-bdbb2231ce04, photo-1561070791-2526d30994b5, photo-1512941937669-90a1b58e7e9c, photo-1601784551446-20c9e07cdbdb, photo-1590602847861-f357a9332bbc). Unsplash License.
+App icons in ../brands (inshot, canva, epidemic, googleone): from their App Store pages, for the prototype only. They belong to their owners.

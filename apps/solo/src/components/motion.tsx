@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 /**
  * Solo's motion kit. The numbers match packages/vivid/vivid.css §9:
@@ -130,31 +130,6 @@ export function SwapIcon({ on, a, b }: { on: boolean; a: ReactNode; b: ReactNode
         {on ? b : a}
       </motion.span>
     </AnimatePresence>
-  );
-}
-
-/** Two-or-more option switch whose selected pill slides between options. */
-export function Segmented<T extends string>({ value, onChange, options, height = 44 }: { value: T; onChange: (v: T) => void; options: [T, string][]; height?: number }) {
-  const id = useId();
-  return (
-    <div className="seg v-card flex rounded-full p-1.5" role="tablist">
-      {options.map(([v, label]) => {
-        const on = v === value;
-        return (
-          <button
-            key={v}
-            role="tab"
-            aria-selected={on}
-            onClick={() => onChange(v)}
-            className="v-press relative flex-1 rounded-full text-[14px] font-semibold"
-            style={{ height }}
-          >
-            {on && <motion.span layoutId={`seg-${id}`} className="seg-on absolute inset-0 rounded-full" transition={SPRING} />}
-            <span className={on ? "seg-ink-on label-in relative" : "relative text-muted"}>{label}</span>
-          </button>
-        );
-      })}
-    </div>
   );
 }
 

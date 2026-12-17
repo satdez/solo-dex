@@ -43,15 +43,16 @@ export function StageCoin() {
         <div className="stage-coin-body">
           {Array.from({ length: RIM }, (_, k) => (
             <svg key={k} className="stage-coin-layer" style={{ transform: `translateZ(${-(k + 1)}px)` }} viewBox="42 13 36 36">
-              <path d={D} fill={k === RIM - 1 ? "#2c5a0c" : "#4f9a1c"} fillRule="evenodd" />
+              <path d={D} fill={k === RIM - 1 ? "#5e3a0a" : "#a06a17"} fillRule="evenodd" />
             </svg>
           ))}
           <svg className="stage-coin-layer" viewBox="42 13 36 36">
             <defs>
               <linearGradient id={`cf-${u}`} gradientUnits="userSpaceOnUse" x1="42" y1="13" x2="78" y2="49">
-                <stop stopColor="#c4ff85" />
-                <stop offset=".5" stopColor="#96ff43" />
-                <stop offset="1" stopColor="#74d82a" />
+                {/* gold: pale top-left, warm middle, deep amber edge */}
+                <stop stopColor="#fff1c2" />
+                <stop offset=".45" stopColor="#f3c74f" />
+                <stop offset="1" stopColor="#c48a1e" />
               </linearGradient>
               {/* the light: a soft diagonal band that slides across the face as the coin turns */}
               <linearGradient id={`cs-${u}`} gradientUnits="userSpaceOnUse" x1="42" y1="31" x2="78" y2="31" gradientTransform="rotate(28 60 31)">

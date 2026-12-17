@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { MilestoneIcon } from "./milestone-icons";
-import { earnedAt, num, reachedMilestones, short, type Challenge } from "@/lib/data";
+import { CLOSED, POSTED, earnedAt, num, reachedMilestones, short, type Challenge } from "@/lib/data";
 import { cx } from "./ui";
 
 /** Milestones as one vertical ladder of payouts: goal on the left, your running total on the right.
@@ -11,7 +11,7 @@ import { cx } from "./ui";
 export function PayoutLadder({ c }: { c: Challenge }) {
   const reached = reachedMilestones(c);
   const next = c.milestones[reached];
-  const live = c.stage === "live" || c.stage === "ended";
+  const live = POSTED.includes(c.stage);
   const goal = (m: Challenge["milestones"][number]) => (m.views === 0 ? "Post approved" : `${m.label} views`);
   const toGo = next && next.views > 0 ? next.views - c.currentViews : 0;
 
@@ -50,17 +50,17 @@ export function PayoutLadder({ c }: { c: Challenge }) {
     <div className="px-5">
       {/* the one question: what do I get next, and for what. The only serif number here. */}
       <div className="pl-ladder-next">
-        <div className="text-[12px] font-semibold tracking-[.02em] text-muted uppercase">{next ? "Next payout" : "All milestones reached"}</div>
+        <div className="text-[12px] font-semibold tracking-[.02em] text-muted uppercase">{CLOSED.includes(c.stage) ? (live ? "Final payout" : "Top payout") : next ? "Next payout" : "All milestones reached"}</div>
         <div className="mt-1.5 flex items-baseline gap-2">
-          <span className="v-display text-[30px] leading-none tnum">₹{num(next ? next.reward : c.maxPayout)}</span>
-          {next && (
+          <span className="v-display text-[30px] leading-none tnum">₹{num(CLOSED.includes(c.stage) ? (live ? earnedAt(c) : c.maxPayout) : next ? next.reward : c.maxPayout)}</span>
+          {next && !CLOSED.includes(c.stage) && (
             <span className="text-[14px] text-muted">
               {next.views === 0 ? "when your post is approved" : `at ${next.label} views${live && toGo > 0 ? ` · ${short(toGo)} to go` : ""}`}
             </span>
           )}
         </div>
         {/* what's already yours, and when it lands (was a separate card; the ladder now carries it) */}
-        {live && earnedAt(c) > 0 && (
+        {live && !CLOSED.includes(c.stage) && earnedAt(c) > 0 && (
           <div className="mt-2.5 text-[13px] text-muted">
             Earned so far <span className="font-semibold text-ink tnum">₹{num(earnedAt(c))}</span> · paid within 7 days of the challenge ending
           </div>

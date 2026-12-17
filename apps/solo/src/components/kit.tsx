@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { Bell, ChevronRight, HelpCircle, LogOut, Moon, Settings, Sun, X } from "lucide-react";
+import { Settings, X } from "lucide-react";
 import { MotionSheet } from "./motion";
-import { useTheme } from "@/lib/theme";
-import { cx } from "./ui";
 
 /* ── toast: a short confirmation pill above the tab bar. Call toast("…") from anywhere. ── */
 
@@ -101,46 +99,11 @@ export function StepList({ steps }: { steps: { title: string; body: string }[] }
 
 /* ── settings: the gear on Payout and Profile ── */
 
-export function SettingsButton({ onOpen }: { onOpen: () => void }) {
+export function SettingsButton() {
   return (
-    <button onClick={onOpen} aria-label="Settings" className="grid size-10 place-items-center rounded-full">
+    <Link href="/settings" aria-label="Settings" className="grid size-10 place-items-center rounded-full">
       <Settings size={24} />
-    </button>
-  );
-}
-
-export function SettingsSheet({ onClose }: { onClose: () => void }) {
-  const { state, set } = useTheme();
-  const router = useRouter();
-  const [notify, setNotify] = useState(true);
-  const dark = state.mode === "dark";
-  const row = "flex w-full items-center gap-3 py-3.5 text-left text-[15px] font-semibold";
-  return (
-    <InfoSheet title="Settings" onClose={onClose}>
-      <div className="divide-y divide-line">
-        <button className={row} onClick={() => set({ mode: dark ? "light" : "dark" })}>
-          {dark ? <Moon size={19} /> : <Sun size={19} />}
-          <span className="flex-1">Appearance</span>
-          <span className="text-[13px] text-muted">{dark ? "Dark" : "Light"}</span>
-        </button>
-        <button className={row} onClick={() => { setNotify(!notify); toast(notify ? "Notifications off" : "Notifications on"); }}>
-          <Bell size={19} />
-          <span className="flex-1">Notifications</span>
-          <span className={cx("relative h-6 w-10 rounded-full transition-colors", notify ? "bg-[var(--v-lime,#a8ff3e)]" : "bg-[color-mix(in_srgb,var(--ink)_18%,transparent)]")} aria-hidden>
-            <span className={cx("absolute top-0.5 size-5 rounded-full bg-white shadow transition-[left]", notify ? "left-[18px]" : "left-0.5")} />
-          </span>
-        </button>
-        <a className={row} href="mailto:support@solo.app?subject=Help%20with%20Solo">
-          <HelpCircle size={19} />
-          <span className="flex-1">Help & support</span>
-          <ChevronRight size={18} className="text-muted" />
-        </a>
-        <button className={cx(row, "text-bad")} onClick={() => { onClose(); router.push("/onboarding"); }}>
-          <LogOut size={19} />
-          <span className="flex-1">Log out</span>
-        </button>
-      </div>
-    </InfoSheet>
+    </Link>
   );
 }
 

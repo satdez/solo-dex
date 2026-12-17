@@ -1,0 +1,31 @@
+/* Home's "Pitch to brands": deep berry (pink = collabs) at the top of the page's last sheet, megaphone in the heading, four brands as rows,
+   then See more. The berry sinks into the page's own grey under the cards, so the footer follows with no second cut.
+   Painted once, nothing moves. */
+.rr-lid-b.pb-band { background: radial-gradient(240px 200px at 68% 84px, rgb(255 46 136 / .34), transparent),
+  linear-gradient(in oklab, #4a0c2b, #320820 200px, color-mix(in oklab, #320820 45%, var(--v-bg)) 460px, var(--v-bg) 640px); }
+.pb-brands { --v-surface: #1a0c12; --muted: #e6c3d1; }
+[data-mode="light"] .rr-lid-b.pb-band { background: radial-gradient(240px 200px at 68% 84px, rgb(255 46 136 / .2), transparent),
+  linear-gradient(in oklab, #ffc9dd, #ffd6e5 200px, color-mix(in oklab, #ffd6e5 50%, var(--v-bg)) 460px, var(--v-bg) 640px); }
+[data-mode="light"] .pb-brands { --v-surface: #fff; --muted: #743a51; }
+.pb-head { position: relative; display: flex; justify-content: space-between; align-items: flex-start; height: 154px; padding: 28px 20px 0; }
+/* turned round, so it calls out towards the heading */
+.pb-horn { position: absolute; top: 14px; right: 62px; width: 126px; height: 126px; object-fit: contain; transform: scaleX(-1); pointer-events: none; }
+[data-mode="light"] .pb-horn { top: 25px; right: 72px; width: 102px; height: 102px; }
+/* a brand as a row: the photo fills the left end and melts into the card */
+.pb-row { display: flex; align-items: center; gap: 12px; height: 88px; padding: 0 16px 0 128px; }
+.pb-photo { position: absolute; inset: 0 auto 0 0; width: 124px; }
+.pb-photo img { width: 100%; height: 100%; object-fit: cover; }
+.pb-photo::after { content: ""; position: absolute; inset: 0 -1px 0 0; background: linear-gradient(to right, transparent 34%, color-mix(in srgb, var(--v-surface) 55%, transparent) 66%, var(--v-surface) 98%); }
+/* a thin glossy border over the photo too, lit from above: the top and bottom edges catch it, the sides stay almost dark */
+.pb-row { box-shadow: none !important; }
+.pb-row::after { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; corner-shape: inherit; pointer-events: none;
+  background: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / .035) 24%, rgb(255 255 255 / .035) 78%, rgb(255 255 255 / .12));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+[data-mode="light"] .pb-row { box-shadow: 0 8px 22px -14px rgb(120 20 70 / .35) !important; }
+[data-mode="light"] .pb-row::after { background: linear-gradient(rgb(120 20 70 / .11), rgb(120 20 70 / .04) 24%, rgb(120 20 70 / .04) 78%, rgb(120 20 70 / .13)); }
+
+/* the Pitch page opens on the same berry light, from behind the status bar down past the filters, then the page's own grey */
+.pb-page-glow { position: absolute; inset: 0 0 auto; height: 440px; pointer-events: none;
+  background: radial-gradient(120% 70% at 72% 0, rgb(255 46 136 / .13), transparent), linear-gradient(in oklab, #300a1d, color-mix(in oklab, #300a1d 42%, var(--v-bg)) 46%, var(--v-bg)); }
+[data-mode="light"] .pb-page-glow { background: linear-gradient(in oklab, #ffdde9, color-mix(in oklab, #ffdde9 45%, var(--v-bg)) 46%, var(--v-bg)); }
+.pb-page-glow + div > p { color: color-mix(in srgb, var(--v-ink) 72%, transparent); }
