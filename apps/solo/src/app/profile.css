@@ -1,0 +1,52 @@
+/* Profile (app/(app)/profile/page.tsx). Pictures and metal carry it; words are one or two per thing.
+   Painted once: nothing here loops. */
+
+/* the top takes its colour from your own photo: the avatar, blown up and blurred, melting into the page */
+.pf-glow { position: absolute; inset: 0 0 auto; height: 460px; overflow: hidden; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 30%, rgb(0 0 0 / .45) 62%, transparent); mask: linear-gradient(#000 30%, rgb(0 0 0 / .45) 62%, transparent); }
+.pf-glow img { position: absolute; inset: -30% -20% auto; width: 140%; height: 130%; object-fit: cover; filter: blur(56px) saturate(1.35); opacity: .62; transform: translateZ(0); }
+.pf-glow::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / .35), transparent 40%); }
+[data-mode="light"] .pf-glow img { opacity: .42; filter: blur(56px) saturate(1.2) brightness(1.15); }
+[data-mode="light"] .pf-glow::after { background: linear-gradient(rgb(255 255 255 / .35), transparent 40%); }
+
+/* the photo: a thin bright rim, lifted off the glow */
+.pf-avatar { border-radius: 999px; box-shadow: 0 0 0 3px rgb(255 255 255 / .9), 0 18px 40px -12px rgb(0 0 0 / .7); }
+[data-mode="light"] .pf-avatar { box-shadow: 0 0 0 3px #fff, 0 18px 40px -14px rgb(0 0 0 / .35); }
+
+/* a thin glossy rim, lit from above: top and bottom edges catch it, the sides stay almost dark (as on Pitch's rows) */
+.pf-rim { position: relative; }
+.pf-rim::after { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; corner-shape: inherit; pointer-events: none;
+  background: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / .035) 24%, rgb(255 255 255 / .035) 78%, rgb(255 255 255 / .12));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+[data-mode="light"] .pf-rim::after { background: linear-gradient(rgb(0 0 0 / .1), rgb(0 0 0 / .035) 24%, rgb(0 0 0 / .035) 78%, rgb(0 0 0 / .12)); }
+
+/* boosts and refer: a big neon object on a pool of its own colour */
+.pf-tile { overflow: hidden; border-radius: 26px; background: radial-gradient(120% 90% at 22% 0%, color-mix(in srgb, var(--c) 30%, transparent), transparent 62%), var(--v-surface); }
+[data-mode="light"] .pf-tile { background: radial-gradient(120% 90% at 22% 0%, color-mix(in srgb, var(--c) 18%, transparent), transparent 62%), var(--v-surface); box-shadow: 0 10px 26px -18px rgb(0 0 0 / .4); }
+.pf-tile:active { transform: scale(.98); }
+
+/* milestones as struck medals: brushed gold once earned, dull steel with a lock until then */
+.pf-medal { --m1: #6f5420; --m2: #e9c870; --m3: #b8913f; --m4: #f6e2a4; --cut: #4a3712; --lip: rgb(255 240 200 / .55);
+  position: relative; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 999px; isolation: isolate; color: var(--cut);
+  background: conic-gradient(from 210deg, var(--m2), var(--m3), var(--m4), var(--m3), var(--m1), var(--m3), var(--m2));
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .6), inset 0 -2px 4px rgb(0 0 0 / .35), 0 10px 22px -10px color-mix(in srgb, var(--m3) 80%, transparent); }
+/* the struck face: a slightly smaller disc, brushed, with a milled ring around it */
+.pf-medal::before { content: ""; position: absolute; inset: 6px; z-index: -1; border-radius: inherit;
+  background: url(/brushed.webp) center / 220% auto, radial-gradient(80% 80% at 35% 25%, var(--m4), var(--m2) 45%, var(--m3) 80%, var(--m1));
+  background-blend-mode: overlay, normal; box-shadow: inset 0 2px 3px rgb(0 0 0 / .3), inset 0 -1px 1px rgb(255 255 255 / .5); }
+.pf-medal svg { filter: drop-shadow(0 1px 0 var(--lip)); }
+.pf-medal[data-locked] { --m1: #3a3b40; --m2: #8d8f97; --m3: #5d5f66; --m4: #b4b6bd; --cut: #2a2b30; --lip: rgb(255 255 255 / .3); box-shadow: inset 0 1px 1px rgb(255 255 255 / .35), inset 0 -2px 4px rgb(0 0 0 / .4); }
+.pf-medal[data-locked] svg { opacity: .55; }
+.pf-lock { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px;
+  background: var(--v-bg); color: var(--v-muted); box-shadow: inset 0 0 0 1px var(--v-line-hi, rgb(255 255 255 / .16)); }
+.pf-medal-big { width: 132px; height: 132px; }
+.pf-medal-big::before { inset: 11px; }
+
+/* past challenges: tall reel-shaped cards, the picture does the talking */
+.pf-reel { position: relative; flex: none; width: 152px; aspect-ratio: 3 / 4.2; overflow: hidden; border-radius: 22px; background: var(--v-surface); }
+.pf-reel > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pf-reel::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgb(0 0 0 / .32), transparent 30%, transparent 46%, rgb(0 0 0 / .86)); }
+.pf-reel > :not(img) { position: relative; z-index: 2; }
+.pf-reel:active { transform: scale(.98); }
+.pf-rank { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: rgb(0 0 0 / .45); color: #fff; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }

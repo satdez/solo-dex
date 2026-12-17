@@ -1,11 +1,37 @@
-/* Home stage: a ring of gold coins (components/coin-ring.tsx). Transforms only; every disc is painted once. */
+/* Home stage: a stream of gold coins (components/coin-ring.tsx). Transforms only; every disc is painted once. */
 .cr { position: absolute; inset: 0; perspective: 520px; }
-/* the ring's plane, tipped back and turned a little, so it reads as a circle in space, not a flat clock face */
-.cr-plane { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; transform: rotateX(26deg) rotateY(-28deg) rotateZ(-12deg); }
-.cr-orbit { transform-style: preserve-3d; animation: cr-orbit 18s linear infinite; }
-@keyframes cr-orbit { to { transform: rotateZ(360deg); } }
-.cr-slot { position: absolute; transform-style: preserve-3d; transform: rotateZ(var(--a)) translateX(60px) rotateZ(calc(-1 * var(--a))) scale3d(.5, .5, .5); }
-/* coins are built at 2x (60px) and scaled to 30px above, so the GPU keeps them sharp as they turn */
+/* the path: an S. Out flat from behind the sheet's tab, steeply up the column, then level past the right edge. Sampled at
+   even distances into plain transforms (not offset-path), so the GPU runs it. Coins grow a little as they come. */
+.cr-slot { position: absolute; left: 0; top: 0; transform-style: preserve-3d; animation: cr-stream 16s linear var(--p) infinite; }
+@keyframes cr-stream {
+  0% { transform: translate(-70.0px, 186.0px) scale3d(0.440, 0.440, 0.440); }
+  4% { transform: translate(-55.8px, 185.7px) scale3d(0.444, 0.444, 0.444); }
+  8% { transform: translate(-41.6px, 185.4px) scale3d(0.448, 0.448, 0.448); }
+  12% { transform: translate(-27.0px, 185.0px) scale3d(0.452, 0.452, 0.452); }
+  16% { transform: translate(-12.8px, 184.7px) scale3d(0.456, 0.456, 0.456); }
+  20% { transform: translate(1.2px, 181.7px) scale3d(0.460, 0.460, 0.460); }
+  24% { transform: translate(12.4px, 173.0px) scale3d(0.464, 0.464, 0.464); }
+  28% { transform: translate(19.8px, 160.7px) scale3d(0.468, 0.468, 0.468); }
+  32% { transform: translate(24.8px, 147.5px) scale3d(0.472, 0.472, 0.472); }
+  36% { transform: translate(28.6px, 133.7px) scale3d(0.476, 0.476, 0.476); }
+  40% { transform: translate(31.9px, 119.3px) scale3d(0.480, 0.480, 0.480); }
+  44% { transform: translate(35.4px, 105.7px) scale3d(0.484, 0.484, 0.484); }
+  48% { transform: translate(39.0px, 92.1px) scale3d(0.488, 0.488, 0.488); }
+  52% { transform: translate(43.8px, 78.3px) scale3d(0.492, 0.492, 0.492); }
+  56% { transform: translate(49.4px, 65.4px) scale3d(0.496, 0.496, 0.496); }
+  60% { transform: translate(57.7px, 53.5px) scale3d(0.500, 0.500, 0.500); }
+  64% { transform: translate(68.6px, 44.2px) scale3d(0.504, 0.504, 0.504); }
+  68% { transform: translate(81.1px, 37.4px) scale3d(0.508, 0.508, 0.508); }
+  72% { transform: translate(94.7px, 32.4px) scale3d(0.512, 0.512, 0.512); }
+  76% { transform: translate(108.2px, 28.5px) scale3d(0.516, 0.516, 0.516); }
+  80% { transform: translate(122.5px, 25.9px) scale3d(0.520, 0.520, 0.520); }
+  84% { transform: translate(136.9px, 24.8px) scale3d(0.524, 0.524, 0.524); }
+  88% { transform: translate(151.3px, 24.3px) scale3d(0.528, 0.528, 0.528); }
+  92% { transform: translate(165.1px, 23.7px) scale3d(0.532, 0.532, 0.532); }
+  96% { transform: translate(179.6px, 23.3px) scale3d(0.536, 0.536, 0.536); }
+  100% { transform: translate(194.0px, 23.0px) scale3d(0.540, 0.540, 0.540); }
+}
+/* coins are built at 2x (60px) and scaled to about 30px above, so the GPU keeps them sharp as they turn */
 /* each coin tumbles on a slanted axis, out of step with its neighbours */
 .cr-coin { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; transform-style: preserve-3d; animation: cr-spin 4.2s linear var(--d) infinite; }
 @keyframes cr-spin { from { transform: rotate3d(.35, 1, 0, 0deg); } to { transform: rotate3d(.35, 1, 0, 360deg); } }
@@ -26,5 +52,6 @@
 @keyframes cr-fb { 0% { opacity: .7; } 10% { opacity: .5; } 25%, 75% { opacity: 0; } 90% { opacity: .1; } 100% { opacity: .7; } }
 @keyframes cr-ba { 0%, 25% { opacity: .2; } 38% { opacity: 1; } 50% { opacity: .35; } 60%, 100% { opacity: 0; } }
 @keyframes cr-bb { 0%, 25% { opacity: 0; } 40% { opacity: .1; } 50% { opacity: .7; } 60% { opacity: .5; } 75%, 100% { opacity: 0; } }
-.cr[data-off] :is(.cr-orbit, .cr-coin, .cr-lit) { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .cr-orbit, .cr-coin, .cr-lit { animation: none; } }
+.cr[data-off] :is(.cr-slot, .cr-coin, .cr-lit) { animation-play-state: paused; }
+/* still: the coins hold their places along the path */
+@media (prefers-reduced-motion: reduce) { .cr-slot, .cr-coin, .cr-lit { animation-play-state: paused; } }

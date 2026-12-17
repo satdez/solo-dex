@@ -60,18 +60,8 @@
 /* ── Profile slide asset: avatar + progress ring (profile-ring.tsx) ── */
 .profile-ring-arc { stroke-dashoffset: var(--off); animation: profile-ring-draw 1100ms cubic-bezier(.2, .8, .2, 1) 120ms backwards; }
 @keyframes profile-ring-draw { from { stroke-dashoffset: var(--len); } }
-.profile-ring-bead { animation: profile-ring-bead 500ms ease-out 1000ms backwards; }
-@keyframes profile-ring-bead { from { opacity: 0; } }
-.profile-ring-chip {
-  translate: -50% -50%;
-  background: rgb(255 255 255 / .16);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .32), 0 6px 16px -6px rgb(20 0 80 / .5);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  animation: profile-ring-float 4.8s ease-in-out infinite alternate;
-}
-@keyframes profile-ring-float { from { transform: translateY(-2px); } to { transform: translateY(3px); } }
 @media (prefers-reduced-motion: reduce) {
-  .profile-ring-arc, .profile-ring-bead, .profile-ring-chip { animation: none; }
+  .profile-ring-arc { animation: none; }
 }
 
 /* the balance in polished metal: bright top, a soft horizon band across the middle (kept light so the number reads),
@@ -83,18 +73,14 @@
   filter: drop-shadow(0 1px 0 rgb(0 0 0 / .45)) drop-shadow(0 6px 14px rgb(0 0 0 / .35));
 }
 
-/* Hyperlocal badge (Home stage): the poster ring drifts slowly, like Hyperlocal's feed sign-off */
-.hl-badge-ring { animation: hl-badge-spin 60s linear infinite; user-select: none; }
-@keyframes hl-badge-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .hl-badge-ring { animation: none; } }
 
-/* paper: a near-white banner (the Hyperlocal promo), so its multicolour poster art reads cleanly. A faint lilac
+/* paper: the Hyperlocal promo, a cartoon top-down town seen through a gap in the clouds. A faint lilac
    wash keeps it from looking like a blank card. The hero's type, pill and wordmark flip to ink while it shows. */
 .stage-bg-paper {
   background:
-    radial-gradient(60% 70% at 80% 30%, #ffffff 0%, transparent 70%),
-    radial-gradient(90% 100% at 0% 100%, #e9e3ff 0%, transparent 70%),
-    linear-gradient(165deg, #fbfaff 0%, #f3f0fb 100%);
+    /* a soft white wash on the left keeps the copy readable over the clouds */
+    linear-gradient(90deg, rgb(250 249 255 / .78), rgb(250 249 255 / .45) 38%, rgb(250 249 255 / 0) 62%),
+    url("/banner-hyperlocal.webp") 30% 40% / cover no-repeat #f3f2f8;
 }
 [data-theme="vivid"] .v-hero.stage-paper {
   --ink: #0c0c0d; --muted: rgb(12 12 13 / .62); --faint: rgb(12 12 13 / .4); --line: rgb(12 12 13 / .1);
@@ -117,8 +103,33 @@
 .stage-bar[data-state="done"] > i { background: rgb(255 255 255 / .9); }
 .stage-bar > i > b { position: absolute; inset: 0; border-radius: inherit; background: #fff; transform-origin: 0 50%;
   animation: stage-fill var(--slide-ms, 5s) linear both; }
-.stage-bars-ink .stage-bar > i { background: rgb(0 0 0 / .14); }
-.stage-bars-ink .stage-bar[data-state="done"] > i { background: rgb(0 0 0 / .75); }
-.stage-bars-ink .stage-bar > i > b { background: #0c0c0d; }
+/* dark bars on any light banner: the Hyperlocal paper slide, and a light banner (Arches) behind the other slides */
+:is(.stage-bars-ink, html[data-banner-tone="light"]:has(.stage-banner:not(.stage-hole)) .stage-bars) .stage-bar > i { background: rgb(0 0 0 / .14); }
+:is(.stage-bars-ink, html[data-banner-tone="light"]:has(.stage-banner:not(.stage-hole)) .stage-bars) .stage-bar[data-state="done"] > i { background: rgb(0 0 0 / .75); }
+:is(.stage-bars-ink, html[data-banner-tone="light"]:has(.stage-banner:not(.stage-hole)) .stage-bars) .stage-bar > i > b { background: #0c0c0d; }
 .stage-bar:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
 @keyframes stage-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* the profile slide: a starfield with a grid funnelling into the hole your photo sits in (components/wormhole.tsx).
+   Always black with white type, whichever banner the other slides use */
+.stage-bg-hole { background: radial-gradient(70% 90% at 80% 40%, #17122e, #07060c 60%, #030305); overflow: hidden; }
+.wh, .wh svg { position: absolute; inset: 0; display: block; }
+[data-theme="vivid"] .v-hero.stage-hole {
+  --ink: #fff; --muted: rgb(255 255 255 / .66); --faint: rgb(255 255 255 / .4); --line: rgb(255 255 255 / .12);
+  --v-ink: #fff; --v-muted: rgb(255 255 255 / .66); --v-faint: rgb(255 255 255 / .4); --v-line: rgb(255 255 255 / .12);
+  color: #fff; color-scheme: dark;
+}
+[data-theme="vivid"] .v-hero.stage-hole::before { opacity: 0; }
+[data-theme="vivid"] .v-hero.stage-banner.stage-hole .v-jelly { background: #fff; color: #0c0c0d; }
+.stage-hole .solo-wm-white { --ui-brand: #fff; }
+/* the words sit on the left: the grid dims there, so it never runs through the type */
+.wh::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(4 4 7 / .82) 0%, rgb(4 4 7 / .62) 34%, rgb(4 4 7 / .12) 56%, transparent 66%); }
+
+/* Hyperlocal wordmark (Home stage): one layer per letter, stacked into the wordmark; the letters bob in a gentle
+   stagger wave, left to right. Only transform moves, so it runs on the GPU without repainting the letter art. */
+.hl-word { position: absolute; inset: 0; }
+.hl-word > span { position: absolute; inset: 0; will-change: transform; }
+.hl-word svg { display: block; width: 100%; height: auto; }
+.hl-word[data-on] > span { animation: hl-wave 2.4s ease-in-out calc((var(--i, 0) - 10) * 130ms) infinite; }
+@keyframes hl-wave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .hl-word[data-on] > span { animation: none; } }

@@ -29,23 +29,28 @@ export function Obj({ obj, icon: Icon, size = 64, className }: { obj?: string; i
  * A whole screen that says what just happened. Top: the dark stage, lit in the outcome's colour, object then words.
  * Bottom: the content sheet with what comes next, and the one action. Without `sheet` the stage fills the screen.
  */
-export function Outcome({ tone, obj, icon, title, body, sheetTitle, sheet, actions, bar = true, barTitle, onBack }: {
+export function Outcome({ tone, obj, icon, title, body, sheetTitle, sheet, actions, bar = true, barTitle, onBack, art }: {
   tone: Tone | "social"; obj?: string; icon?: LucideIcon; title: ReactNode; body: ReactNode;
+  /** a light picture behind the top instead of the coloured glow; the type turns ink */
+  art?: string;
   sheetTitle?: string; sheet?: ReactNode; actions?: ReactNode; bar?: boolean; barTitle?: string; onBack?: () => void;
 }) {
   const words = (
-    <div className="px-5">
-      <Obj obj={obj} icon={icon} size={104} className="fl-obj -ml-1" />
-      <h1 className="mt-5 max-w-[320px] text-[30px] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">{title}</h1>
+    <div className={cx("px-5", art && "fl-art-words")}>
+      {!art && <Obj obj={obj} icon={icon} size={104} className="fl-obj -ml-1 mb-5" />}
+      <h1 className=" max-w-[320px] text-[30px] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">{title}</h1>
       <p className="mt-3 max-w-[330px] text-[15px] leading-[1.45] text-muted">{body}</p>
     </div>
   );
   return (
-    <div className="onb absolute inset-0 flex flex-col">
-      <Hero className={cx("v-aura-bleed flex flex-col", `fl-${tone}`, !sheet && "flex-1")} style={{ paddingBottom: sheet ? SHEET_TAB_OVERLAP + 28 : 0, "--aura-k": 0, "--bleed-fade": "0px" } as CSSProperties}>
-        <div className="fl-glow" aria-hidden />
+    <div className={cx("onb absolute inset-0 flex flex-col", art && "fl-art-page")}>
+      <Hero className={cx("v-aura-bleed flex flex-col", `fl-${tone}`, !sheet && "flex-1", art && "fl-art")} style={{ paddingBottom: sheet ? SHEET_TAB_OVERLAP + (art ? 18 : 28) : 0, "--aura-k": 0, "--bleed-fade": "0px" } as CSSProperties}>
+        {art ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={art} alt="" aria-hidden className="fl-art-img" />
+        ) : <div className="fl-glow" aria-hidden />}
         {bar ? <TopBar title={barTitle} onBack={onBack} /> : <div style={{ height: "calc(var(--safe-top) + 24px)" }} />}
-        {sheet ? <div className="pt-5">{words}</div> : (
+        {sheet ? <div className="pt-5">{art && <div className="fl-art-room" aria-hidden />}{words}</div> : (
           <>
             <div className="flex-1" />
             {words}

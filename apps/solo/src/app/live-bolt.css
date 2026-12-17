@@ -1,0 +1,9 @@
+/* Live challenges' live mark (live-bolt.tsx): just the Solo bolt in lime, no glow, no disc. Every few seconds it
+   flickers twice like a spark, then holds. Deeper green in light mode so it reads on white. */
+.live-bolt { --lb: var(--v-lime, #a8ff3e); display: inline-grid; place-items: center; width: 16px; height: 20px; flex: none; }
+html[data-mode="light"] .live-bolt { --lb: var(--v-lime-lo, #2f7a00); }
+.live-bolt svg { width: 14px; height: 18px; fill: var(--lb); }
+.live-bolt[data-on] svg { animation: live-spark 3.6s steps(1, end) infinite; }
+/* a quick double flicker, then steady */
+@keyframes live-spark { 0%, 6%, 12%, 100% { opacity: 1; } 3%, 9% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .live-bolt[data-on] svg { animation: none; } }

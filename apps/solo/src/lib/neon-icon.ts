@@ -26,10 +26,10 @@ export function useDarkMode() {
   return dark;
 }
 
-/** The icon for a studio object: neon in dark mode when it exists, else the studio art (small webp or full png). */
+/** The icon for a studio object: neon in dark mode when it exists, else the studio art (small or full webp). */
 export function iconSrc(name: string, dark: boolean, studio: "sm" | "full" = "sm") {
-  if (dark && NEON.has(name)) return `/icons/neon/${name}.png`;
-  return studio === "sm" ? `/icons/studio/sm/${name}.webp` : `/icons/studio/${name}.png`;
+  if (dark && NEON.has(name)) return `/icons/neon/${name}.webp`;
+  return studio === "sm" ? `/icons/studio/sm/${name}.webp` : `/icons/studio/${name}.webp`;
 }
 
 export function useIconSrc() {

@@ -7,11 +7,11 @@
 [data-mode="light"] .rr-lid-b.pb-band { background: radial-gradient(240px 200px at 68% 84px, rgb(255 46 136 / .2), transparent),
   linear-gradient(in oklab, #ffc9dd, #ffd6e5 200px, color-mix(in oklab, #ffd6e5 50%, var(--v-bg)) 460px, var(--v-bg) 640px); }
 [data-mode="light"] .pb-brands { --v-surface: #fff; --muted: #743a51; }
-.pb-head { position: relative; display: block; height: 172px; padding: 28px 20px 0; -webkit-tap-highlight-color: transparent; }
-/* the painting fills the banner, clear on the handshake, and melts into the berry under the heading and above the first row */
-.pb-art { position: absolute; top: 0; right: 0; width: 90%; aspect-ratio: 1206 / 573; overflow: hidden; border-radius: 0 28px 0 0; pointer-events: none;
-  -webkit-mask: linear-gradient(to right, transparent 20%, rgb(0 0 0 / .12) 31%, rgb(0 0 0 / .62) 41%, #000 52%), linear-gradient(#000 72%, rgb(0 0 0 / .6) 84%, rgb(0 0 0 / .15) 94%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
-.pb-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+.pb-head { position: relative; display: block; padding: 24px 20px 20px; -webkit-tap-highlight-color: transparent; }
+/* the painting is only as tall as the heading: clear on the handshake, melting into the berry on its left and under it */
+.pb-art { position: absolute; top: 0; right: 0; bottom: 0; aspect-ratio: 1206 / 573; max-width: 74%; overflow: hidden; border-radius: 0 28px 0 0; pointer-events: none;
+  -webkit-mask: linear-gradient(to right, transparent, rgb(0 0 0 / .5) 16%, #000 34%), linear-gradient(#000 74%, rgb(0 0 0 / .5) 90%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.pb-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 .pb-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgb(255 255 255 / .22); background: linear-gradient(rgb(74 12 43 / .34), rgb(74 12 43 / .12) 45%, rgb(50 8 32 / .3)); }
 [data-mode="light"] .pb-art::after { background: linear-gradient(transparent 50%, rgb(255 160 196 / .5) 88%), rgb(255 120 170 / .1); }
 /* a brand as a row: the photo fills the left end and melts into the card */

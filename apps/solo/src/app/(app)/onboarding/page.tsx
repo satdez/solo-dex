@@ -40,6 +40,16 @@ const COUNTRIES = [["India", "+91", "IN"], ["United Arab Emirates", "+971", "AE"
 
 /** Indian mobile numbers start 6 to 9 */
 const okPhone = (p: string, cc: string) => (cc === "IN" ? /^[6-9]\d{9}$/.test(p) : p.length >= 7);
+/** Digits only. A pasted or autofilled "+91 98765 43210" or "098765 43210" loses its country code or trunk 0 */
+const cleanPhone = (raw: string, cc: string) => {
+  let d = raw.replace(/\D/g, "");
+  const code = COUNTRIES.find((c) => c[2] === cc)![1].slice(1);
+  if (d.length > 10 && d.startsWith(code)) d = d.slice(code.length);
+  while (d.length > 10 && d.startsWith("0")) d = d.slice(1);
+  return d.slice(0, 10);
+};
+/** 98765 43210: easier to check at a glance */
+const showPhone = (d: string, cc: string) => (cc === "IN" && d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d);
 const IG_PROBLEM: Record<Exclude<IgState, "idle" | "searching">, (h: string) => string> = {
   missing: (h) => `We couldn't find @${h}. Check the spelling.`,
   private: () => "This account is private. Make it public on Instagram, then try again.",
@@ -63,6 +73,21 @@ export default function Onboarding() {
   const [ig, setIg] = useState(ui.ig ?? "");
   const [sheet, setSheet] = useState<Ui["sheet"]>(ui.sheet ?? null);
   const [slide, setSlide] = useState(0);
+  // the painting ends just under the headline, wherever it sits: it moves with the step, the language and the keyboard
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const fit = () => {
+      const end = el.querySelector<HTMLElement>("[data-art-end]");
+      if (end) el.style.setProperty("--art-end", `${Math.round(end.getBoundingClientRect().top - el.getBoundingClientRect().top + 14)}px`);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    const t = setTimeout(fit, 400); // after the step slides in
+    return () => { ro.disconnect(); clearTimeout(t); };
+  }, [step, mode, language]);
 
   const go = (s: Step) => { setDir(ORDER.indexOf(s) >= ORDER.indexOf(step) ? 1 : -1); setStep(s); };
   const back = () => go(ORDER[Math.max(1, ORDER.indexOf(step) - 1)]);
@@ -84,7 +109,7 @@ export default function Onboarding() {
     );
   if (step === "welcome")
     return (
-      <Outcome tone="good" obj="verify-ig" bar={false} title={`You're in, @${ig || ME.handle}`} body="Your account is verified. You can join any live challenge now."
+      <Outcome tone="good" obj="verify-ig" bar={false} art="/outcome-napoleon.webp" title={`You're in, @${ig || ME.handle}`} body="Your account is verified. You can join any live challenge now."
         sheetTitle="How you get paid"
         sheet={<Timeline at={0} steps={[
           { title: "Pick a challenge", body: "Each one shows the most you can earn." },
@@ -118,9 +143,10 @@ export default function Onboarding() {
 
   const lit = step === "intro" || step === "phone";
   const phoneBad = phoneTried && !okPhone(phone, cc);
+  const sendPhone = () => (okPhone(phone, cc) ? go("otp") : setPhoneTried(true));
   return (
-    <div className={cx("onb absolute inset-0 flex flex-col overflow-hidden", lit && "v-aura j-brand !rounded-none", step === "phone" && "v-aura-live")} style={{ paddingTop: "var(--safe-top)", ...(lit ? AURA_FULL : {}) }}>
-      {lit && <Painting on={step === "intro"} slide={slide} />}
+    <div ref={root} className={cx("onb absolute inset-0 flex flex-col overflow-hidden", lit && "v-aura j-brand !rounded-none")} style={{ paddingTop: "var(--safe-top)", ...(lit ? AURA_FULL : {}) }}>
+      {lit && <Painting slide={slide} />}
       <div className="relative z-10 flex h-[52px] shrink-0 items-center justify-between px-5">
         {step === "intro" ? (
           <span className="solo-wm-white inline-flex"><SoloCoinWordmark height={24} tapOnly /></span>
@@ -149,12 +175,13 @@ export default function Onboarding() {
           {step === "phone" && (
             <>
               <div className="flex-1" />
-              <div className="text-[22px] font-semibold">{mode === "in" ? t.back : t.slay}</div>
+              <div data-art-end className="text-[22px] font-semibold">{mode === "in" ? t.back : t.slay}</div>
               <h1 className="text-[44px] leading-[1.05] font-semibold tracking-[-0.03em]">{mode === "in" ? t.in : t.pay}</h1>
               <Field
-                className="mt-8" inputMode="numeric" autoComplete="tel-national" placeholder={t.number} value={phone}
+                className="mt-8" type="tel" inputMode="numeric" autoComplete="tel-national" enterKeyHint="go" autoFocus placeholder={t.number} value={showPhone(phone, cc)}
+                onKeyDown={(e) => e.key === "Enter" && (phone.length < 10 ? setPhoneTried(true) : sendPhone())}
                 error={phoneBad && (phone.length < 10 ? "Enter all 10 digits" : "That isn't a mobile number. Indian numbers start with 6, 7, 8 or 9.")}
-                onChange={(e) => { setPhone(e.target.value.replace(/\D/g, "").slice(0, 10)); setPhoneTried(false); }}
+                onChange={(e) => { setPhone(cleanPhone(e.target.value, cc)); setPhoneTried(false); }}
                 before={<button type="button" onClick={() => setSheet("country")} className="flex h-full shrink-0 items-center gap-1 border-r border-line pr-3 text-[15px] font-semibold">{cc} {COUNTRIES.find((c) => c[2] === cc)![1]} <ChevronDown size={14} /></button>}
               />
               {mode === "up" && (
@@ -163,7 +190,7 @@ export default function Onboarding() {
                   {t.wa}
                 </button>
               )}
-              <Cta off={phone.length < 10} fill={() => setPhone("9876543210")} onClick={() => (okPhone(phone, cc) ? go("otp") : setPhoneTried(true))}>{t.cont}</Cta>
+              <Cta off={phone.length < 10} fill={() => setPhone("9876543210")} onClick={sendPhone}>{t.cont}</Cta>
             </>
           )}
 
@@ -234,16 +261,16 @@ export default function Onboarding() {
   );
 }
 
-/* ── the intro's paintings, one per line, cross-fading as you swipe. Old masters with today's gear painted in:
+/* ── the intro's paintings (they stay behind the phone number screen too), one per line, cross-fading as you swipe. Old masters with today's gear painted in:
    The Night Watch (Rembrandt, 1642) with an iPhone, a mic and a phone on a tripod; Girl with a Pearl Earring (Vermeer, c. 1665)
    with headphones and bubble gum; The Money Changer and His Wife (Matsys, 1514) with an iPhone and a laptop wearing a Solo sticker.
    They run behind the status bar and the logo, and melt into their own dark above the headline ── */
 // where each one is held when a short phone crops it: the iPhones, the bubble and the Solo sticker stay in view
 const PAINTINGS = ["/onboarding-night-watch.webp", "/onboarding-pearl.webp", "/onboarding-money-changer.webp"];
 const FOCUS = ["50% 0", "50% 30%", "50% 72%"];
-function Painting({ on, slide }: { on: boolean; slide: number }) {
+function Painting({ slide }: { slide: number }) {
   return (
-    <div className={cx("onb-art", !on && "opacity-0")} aria-hidden>
+    <div className="onb-art" aria-hidden>
       {PAINTINGS.map((src, n) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img key={src} src={src} alt="" fetchPriority={n ? "low" : "high"} className={cx(n !== slide && "opacity-0")} style={{ objectPosition: FOCUS[n] }} />
@@ -275,7 +302,7 @@ function Slides({ slides, onSlide }: { slides: string[][]; onSlide: (i: number) 
       <div ref={row} onScroll={(e) => { const n = Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth); setI(n); onSlide(n); }} onPointerDown={() => (held.current = true)} onPointerUp={() => (held.current = false)} onPointerCancel={() => (held.current = false)} className="no-scrollbar flex min-h-8 flex-1 snap-x snap-mandatory overflow-x-auto">
         {slides.map(([a, b]) => (
           <div key={a} className="flex w-full shrink-0 snap-center flex-col justify-end px-5">
-            <h1 className="text-[42px] leading-[1.06] font-semibold tracking-[-0.03em]">{a}<br />{b}</h1>
+            <h1 data-art-end className="text-[42px] leading-[1.06] font-semibold tracking-[-0.03em]">{a}<br />{b}</h1>
           </div>
         ))}
       </div>
@@ -296,13 +323,24 @@ function Otp({ ui, phone, onEdit, onDone }: { ui: Partial<Ui>; phone: string; on
   const [tries, setTries] = useState(0);
   const [left, setLeft] = useCountdown(ui.otpError === "expired" ? 0 : 30, !!ui.step);
   const input = useRef<HTMLInputElement>(null);
-  const check = () => {
-    if (otp !== "1111") return onDone(); // the prototype takes any code except 1111
+  const [focused, setFocused] = useState(false);
+  const check = (code = otp) => {
+    if (code !== "1111") return onDone(); // the prototype takes any code except 1111
     const n = tries + 1;
     setTries(n);
     setError(n >= 3 ? "locked" : "wrong");
     setOtp("");
   };
+  // Android Chrome reads the code straight from the SMS (WebOTP); iPhone offers it above the keyboard (one-time-code)
+  useEffect(() => {
+    if (!("OTPCredential" in window)) return;
+    const ac = new AbortController();
+    (navigator.credentials.get({ otp: { transport: ["sms"] }, signal: ac.signal } as CredentialRequestOptions) as Promise<{ code?: string } | null>)
+      .then((c) => { const code = c?.code?.replace(/\D/g, "").slice(0, 4); if (code?.length === 4) { setOtp(code); check(code); } })
+      .catch(() => {});
+    return () => ac.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const resend = () => { setOtp(""); setError(null); setLeft(30); toast("New code sent"); input.current?.focus(); };
   const locked = error === "locked";
   return (
@@ -320,10 +358,12 @@ function Otp({ ui, phone, onEdit, onDone }: { ui: Partial<Ui>; phone: string; on
         <>
           <label className={cx("relative mt-8 grid grid-cols-4 gap-3", error === "wrong" && "fl-shake")}>
             {[0, 1, 2, 3].map((i) => (
-              <span key={i} className={cx("otp grid h-16 place-items-center text-[26px] font-semibold tnum", error ? "is-bad" : otp.length === i && "focus")}>{otp[i] ?? ""}</span>
+              <span key={i} className={cx("otp grid h-16 place-items-center text-[26px] font-semibold tnum", error ? "is-bad" : focused && otp.length === i && "focus")}>{otp[i] ?? ""}</span>
             ))}
-            <input ref={input} autoFocus inputMode="numeric" autoComplete="one-time-code" value={otp} aria-label="4-digit code" className="absolute inset-0 text-[16px] opacity-0"
-              onChange={(e) => { setOtp(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(null); }} />
+            <input ref={input} autoFocus inputMode="numeric" autoComplete="one-time-code" enterKeyHint="done" value={otp} aria-label="4-digit code" className="absolute inset-0 text-[16px] opacity-0"
+              onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+              // the 4th digit checks the code: no reaching under the keyboard for Verify
+              onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 4); setOtp(v); setError(null); if (v.length === 4) setTimeout(() => check(v), 160); }} />
           </label>
           <div className="mt-4 min-h-5 text-[14px]">
             {error === "wrong" ? <span className="font-semibold text-bad">That code isn&apos;t right. {Math.max(1, 3 - Math.max(1, tries))} tries left.</span>
@@ -337,7 +377,7 @@ function Otp({ ui, phone, onEdit, onDone }: { ui: Partial<Ui>; phone: string; on
         </>
       )}
       <div className="flex-1" />
-      {!locked && <Cta off={otp.length < 4} fill={() => setOtp("2222")} onClick={check}>Verify</Cta>}
+      {!locked && <Cta off={otp.length < 4} fill={() => setOtp("2222")} onClick={() => check()}>Verify</Cta>}
     </>
   );
 }
@@ -354,7 +394,8 @@ function Ig({ ui, ig, setIg, onFound, onSignIn }: { ui: Partial<Ui>; ig: string;
     <>
       <h1 className="pt-6 text-[32px] leading-[1.1] font-semibold tracking-[-0.03em]">What&apos;s your Instagram?</h1>
       <p className="mt-3 text-[15px] leading-[1.45] text-muted">The account you&apos;ll post challenges from. It needs to be public.</p>
-      <Field className="mt-8" placeholder="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={ig}
+      <Field className="mt-8" placeholder="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus enterKeyHint="search" value={ig}
+        onKeyDown={(e) => e.key === "Enter" && ig && !bad && state !== "searching" && setState("searching")}
         before={<AtSign size={18} className="text-muted" />}
         after={state === "searching" ? <Spinner /> : undefined}
         error={bad && IG_PROBLEM[state](ig)}

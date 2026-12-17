@@ -4,14 +4,15 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import "@/app/coin-ring.css";
 
 /**
- * Home stage asset: a ring of gold Solo coins. The ring revolves slowly on a tilted plane while each coin spins on its
- * own axis, out of step with its neighbours, so some show their face and some turn edge-on, like coins in the air.
+ * Home stage asset: a stream of gold Solo coins. They rise from behind the sheet's tab, climb along the column and
+ * leave past the right edge (the path is in coin-ring.css), evenly spaced, each spinning on its own axis out of step
+ * with its neighbours, so some show their face and some turn edge-on, like coins in the air.
  *
  * Cheap on purpose: each coin is a few flat discs (face, back, rim) drawn once from tiny inline SVGs; from then on the
  * GPU only turns and moves them. No canvas, no video, nothing repainted per frame. Pauses when off screen; holds still
  * for reduced motion.
  */
-const N = 8; // 8 coins of 30px on a 60px ring: each has 47px of the ring, room to tumble without touching
+const N = 8; // evenly spaced along the path, with room to tumble without touching
 const RIM = [-3, -1.5, 0, 1.5, 3]; // drawn at 2x and scaled down (see .cr-slot), so these are half that on screen // discs between the faces: the coin's thickness when it turns edge-on
 // the bolt coin from the Solo mark (same path as stage-coin.tsx), in a 36-unit box at 42,13
 const D = "M60.0011 13C69.942 13.0004 77.9999 21.0599 78 31.0007C77.9996 40.9413 69.9418 48.9995 60.0011 49C50.0599 49 42.0004 40.9415 42 31.0007C42.0001 21.0595 50.0597 13 60.0011 13ZM66.2782 20.6373C66.6134 20.0646 65.9242 19.5089 65.4442 19.8921L52.4058 30.3053C51.9865 30.6185 52.1476 31.2051 52.5843 31.3221L58.339 32.864L53.7238 41.3556C53.3868 41.9288 54.0776 42.4849 54.5579 42.1002L67.6259 31.6638C67.983 31.3774 67.8683 30.7967 67.4178 30.6744L61.6699 29.122L66.2782 20.6373Z";
@@ -47,10 +48,8 @@ export function CoinRing() {
   }, []);
   return (
     <div ref={ref} className="cr" style={VARS} aria-hidden>
-      <div className="cr-plane">
-        <div className="cr-orbit">
           {Array.from({ length: N }, (_, i) => (
-            <div key={i} className="cr-slot" style={{ "--a": `${(i * 360) / N}deg`, "--d": `${(-i * 4.2) / N}s` } as CSSProperties}>
+            <div key={i} className="cr-slot" style={{ "--p": `${(-i * 16) / N}s`, "--d": `${(-i * 4.2) / N}s` } as CSSProperties}>
               <div className="cr-coin">
                 <i className="cr-back"><b className="cr-lit cr-a" /><b className="cr-lit cr-b" /></i>
                 {RIM.map((z) => <i key={z} className="cr-rim" style={{ "--z": `${z}px` } as CSSProperties} />)}
@@ -58,8 +57,6 @@ export function CoinRing() {
               </div>
             </div>
           ))}
-        </div>
-      </div>
     </div>
   );
 }

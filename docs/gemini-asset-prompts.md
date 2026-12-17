@@ -394,3 +394,23 @@ Row 3: 9 a price tag with a hole at its corner and a bold percent sign on it, vi
 The only symbols allowed are the percent signs on 9 and 10, the plus on 11 and the exclamation mark on 12. No other text, letters or numbers, no labels, no grid lines, no logos, no watermark.
 ```
 Where each goes: 1 any other free offer (fallback); 2 Free cold brew; 3 Free macaron; 4 Free bubble tea; 5 Free brownie; 6 Free hair spa add-on; 7 Free 3-day pass; 8 free meal or dish (spare); 9 15% off desserts; 10 coupon or flat discount (spare); 11 30 min extra play; 12 Strikes, when there is at least one.
+
+## 16. Solo milestone medals (`icon-assets/solo-medals/sheet-raw.png`, 4 × 2 grid, 2:1)
+
+References: Apple Watch awards (bevelled polished rim, enamel inlay, engraved line art, raised numerals). Top row earned, bottom row the same four locked. Cut with the white-background cutter, export each at 256 px as `public/medals/<name>.webp` and `<name>-locked.webp`.
+
+```
+A product render sheet of 8 premium metal award medals, like Apple Watch activity awards, arranged in a perfectly even 4 × 2 grid on a flat pure white background (#FFFFFF), each medal centred in its cell with generous empty space around it, all the same visual size, seen straight on with a very slight top-down tilt. No shadows on the background, no reflections of the floor, no text outside the medals, no labels, no grid lines.
+
+MATERIAL AND LIGHT (identical for all 8): solid struck metal with a thick raised rim that has a rounded bevel, polished to a mirror finish. One large soft studio light from the upper left: the top-left of every rim has a crisp bright specular highlight, the bottom-right of the rim falls into a deep warm shadow, and a thin bright line of light runs along the inner edge of the bevel. Inside the rim, a recessed face filled with smooth glossy enamel, slightly domed, with a soft highlight. All line art on the face is engraved and filled with polished metal, raised a hair above the enamel, catching the same light. Very fine brushed texture on flat metal areas. Crisp, sharp, photoreal, 4K detail.
+
+TOP ROW, EARNED, polished yellow gold rims and line art:
+1. "1st collab": a hexagon medal, coral pink enamel, two hands in a handshake engraved in gold line art, a small raised "1" below them.
+2. "10 posts": a rounded square medal, deep violet enamel, a film clapperboard engraved in gold line art, raised gold numerals "10" across its lower half.
+3. "50k views": a round coin medal, teal blue enamel, an eye engraved in gold line art with a glossy gold pupil, raised gold "50K" under it.
+4. "100 posts": a shield medal, black enamel, a crown engraved in gold line art, raised gold numerals "100" under it.
+
+BOTTOM ROW, LOCKED, the same four medals in the same order and the same shapes and engravings, but in cool unpolished brushed steel (satin, not mirror), with matte dark graphite enamel instead of colour, slightly dimmer highlights, so they read as not earned yet. No locks, no extra symbols.
+
+Spell the numerals exactly: 1, 10, 50K, 100. No other text, no logos, no watermark.
+```

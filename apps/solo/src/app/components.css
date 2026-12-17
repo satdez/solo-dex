@@ -96,7 +96,7 @@
 .statusbar::before { content: ""; position: absolute; inset: 0 0 -14px; z-index: -1; background: linear-gradient(to bottom, var(--bg) 70%, transparent); transition: opacity 180ms; }
 .statusbar.on-stage { color: #fff !important; }
 /* a light banner takes ink. Kept here: an !important in this layer beats any outside it */
-html:has(.stage-paper) .statusbar.on-stage, html[data-banner-tone="light"]:has(.stage-banner) .statusbar.on-stage { color: #0c0c0d !important; }
+html:has(.stage-paper) .statusbar.on-stage, html[data-banner-tone="light"]:has(.stage-banner:not(.stage-hole)) .statusbar.on-stage { color: #0c0c0d !important; }
 .statusbar.on-glow::before { opacity: 0; }
 .statusbar.on-stage::before, .app-screen:has([aria-modal="true"]) .statusbar::before { display: none; }
 /* errors on a dark stage keep the bright red in light mode */
@@ -109,11 +109,29 @@ html:has(.stage-paper) .statusbar.on-stage, html[data-banner-tone="light"]:has(.
 [data-theme="vivid"] .read-ticks { color: var(--v-muted); }
 [data-theme="vivid"] .earn-tag { background: var(--v-raised); color: var(--v-ink); }
 [data-theme="vivid"] .onb.v-aura .lang-toggle { border: 0; border-radius: 999px; padding: 4px 10px; background: rgb(0 0 0 / .45); color: #fff; }
-/* onboarding intro: the painting fills the top and melts into its own warm near-black just above the headline (which starts 337px from the bottom).
-   The sheet is solid, so none of the green stage shows here; it fades away when the phone step opens */
+/* onboarding intro: the painting fills the top and melts into its own warm near-black just above the headline (--art-end, measured in the page).
+   The sheet is solid, so none of the green stage shows. It stays behind the phone number screen and shrinks with the keyboard */
 .onb-art { position: absolute; inset: 0; z-index: 1; background: #0a0805; pointer-events: none; transition: opacity 300ms ease-out; }
-.onb-art img { position: absolute; inset: 0 0 auto; transition: opacity 450ms ease-out; display: block; width: 100%; aspect-ratio: 1290 / 1610; max-height: calc(100% - 326px); object-fit: cover; object-position: top; -webkit-mask: linear-gradient(#000 70%, rgb(0 0 0 / .74) 82%, rgb(0 0 0 / .24) 93%, transparent); mask: linear-gradient(#000 70%, rgb(0 0 0 / .74) 82%, rgb(0 0 0 / .24) 93%, transparent); }
+.onb-art img { position: absolute; inset: 0 0 auto; display: block; width: 100%; aspect-ratio: 1290 / 1610; max-height: var(--art-end, calc(100% - 326px)); transition: opacity 450ms ease-out, max-height 250ms ease-out; object-fit: cover; object-position: top; -webkit-mask: linear-gradient(#000 70%, rgb(0 0 0 / .74) 82%, rgb(0 0 0 / .24) 93%, transparent); mask: linear-gradient(#000 70%, rgb(0 0 0 / .74) 82%, rgb(0 0 0 / .24) 93%, transparent); }
 .onb-art::after { content: ""; position: absolute; inset: 0 0 auto; height: 150px; background: linear-gradient(rgb(0 0 0 / .5), rgb(0 0 0 / .28) 50%, transparent); }
+/* an outcome screen over a light picture (Outcome art): the engraving fills the top, washed toward the words, type in ink */
+[data-theme="vivid"] .v-hero.fl-art { background: #efe6d8; --aura-scrim: 0;
+  --ink: #0c0c0d; --muted: rgb(12 12 13 / .64); --v-ink: #0c0c0d; --v-muted: rgb(12 12 13 / .64); color: #0c0c0d; color-scheme: light; }
+[data-theme="vivid"] .v-hero.fl-art::before, [data-theme="vivid"] .v-hero.fl-art::after { display: none; }
+/* sized from the screen itself (cq units), so it's the same in the desktop phone frame and on a real one */
+.fl-art-page { container-type: size; }
+/* full width from the top. The picture starts with spare sky for the status bar; without one it slides up past it */
+.fl-art-img { position: absolute; left: 0; top: min(0px, calc(var(--safe-top, 0px) - 54px)); width: 100%; height: auto; max-width: none; pointer-events: none; }
+/* room for the picture: down to just above the rider's knee (58cqw), or whatever the text, the four steps and the
+   button (589px) leave on a shorter screen, so the steps never need scrolling */
+.fl-art-room { height: clamp(104px, calc(100cqh - 589px - var(--safe-top, 0px)), 58cqw); }
+@container (max-height: 720px) { .fl-art-page .fl-step:not(:last-child) { padding-bottom: 10px !important; } }
+/* the cream rises behind the type and is solid by the headline, so nothing shows through the words */
+.fl-art-words::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -84px; bottom: -120px;
+  background: linear-gradient(rgb(239 230 216 / 0), rgb(239 230 216 / .5) 44px, rgb(239 230 216 / .9) 84px, #efe6d8 108px); }
+.fl-art-words { position: relative; z-index: 0; }
+.fl-art > :not(.fl-art-img) { position: relative; }
+.app-screen:has(.fl-art) .statusbar.on-stage { color: #0c0c0d !important; }
 
 /* sliding pills (tab bar, segmented): label ink follows the pill. The label being left turns muted at once;
    the label being reached takes its ink as the pill lands, so no label is ever dark-on-dark mid-slide. */

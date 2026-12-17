@@ -6,6 +6,8 @@
  */
 export const BANNERS = [
   { id: "", label: "Dark stage" },
+  // an engraved arcade over a garden, as a picture (public/banner-arches.webp): light, so the type turns ink
+  { id: "arches", label: "Arches" },
   { id: "lavender", label: "Lavender" },
   { id: "halftone", label: "Halftone" },
   { id: "peach", label: "Peach" },
@@ -21,9 +23,9 @@ export const BANNERS = [
   { id: "dusk", label: "Dusk", dark: true },
   { id: "graphite", label: "Graphite", dark: true },
 ] as { id: string; label: string; dark?: boolean }[];
-const KEY = "solo-banner";
+const KEY = "solo-banner-2"; // -2: earlier picks (mostly Abyss) start over on the new default
 /** what Home and Payout show until someone picks another (also set on <html> in app/layout.tsx, so there's no flash) */
-export const DEFAULT_BANNER = "abyss";
+export const DEFAULT_BANNER = "arches";
 
 export function getBanner(): string {
   try { const v = localStorage.getItem(KEY) ?? DEFAULT_BANNER; return BANNERS.some((b) => b.id === v) ? v : DEFAULT_BANNER; } catch { return DEFAULT_BANNER; }

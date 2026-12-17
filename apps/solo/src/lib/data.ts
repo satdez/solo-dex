@@ -259,13 +259,13 @@ export const myRank = (c: Challenge) => ({
   earnings: earnedAt(c),
 });
 
-export interface Past { id: string; title: string; cover: string; views: number; rank: number; of: number; earnings: number }
+export interface Past { id: string; title: string; logo: string; cover: string; views: number; rank: number; of: number; earnings: number }
 /** Finished challenges on the profile. Their earnings plus the live Spotify Wrapped one add up to ME.cashEarned,
  *  and their views plus Spotify Wrapped's add up to ME.views. */
 export const PAST_CHALLENGES: Past[] = [
-  { id: "spigen-drop", title: "Spigen · Drop test", cover: "/demo/work/phone.jpg", views: 98000, rank: 4, of: 100, earnings: 12000 },
-  { id: "hue-desk", title: "Hue Lights · Desk glow-up", cover: "/demo/work/banner.jpg", views: 54800, rank: 9, of: 100, earnings: 9000 },
-  { id: "wildcraft-monsoon", title: "Wildcraft · Monsoon ready", cover: "/demo/work/backpack.jpg", views: 23100, rank: 31, of: 100, earnings: 4700 },
+  { id: "spigen-drop", title: "Spigen · Drop test", logo: "/demo/brands/spigen.png", cover: "/demo/work/phone.jpg", views: 98000, rank: 4, of: 100, earnings: 12000 },
+  { id: "hue-desk", title: "Hue Lights · Desk glow-up", logo: "/demo/brands/hue.png", cover: "/demo/work/banner.jpg", views: 54800, rank: 9, of: 100, earnings: 9000 },
+  { id: "wildcraft-monsoon", title: "Wildcraft · Monsoon ready", logo: "/demo/brands/wildcraft.png", cover: "/demo/work/backpack.jpg", views: 23100, rank: 31, of: 100, earnings: 4700 },
 ];
 
 export type TxState = "credited" | "gst" | "pending-invoice" | "sent" | "failed" | "reupload" | "processing" | "delayed" | "cancelled" | "rejected" | "spent" | "refund" | "cashback";

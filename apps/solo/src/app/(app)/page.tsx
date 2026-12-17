@@ -12,6 +12,7 @@ import { toast } from "@/components/kit";
 import { Enter, useFirstVisit } from "@/components/motion";
 import { PitchRow } from "@/components/pitch-card";
 import { ProfileRing } from "@/components/profile-ring";
+import { Wormhole } from "@/components/wormhole";
 import { Avatar, Card, Hero, SectionTitle, SeeAll, SoftButton } from "@/components/ui";
 import { CLOSED, HOME_CHALLENGES, PITCH_BRANDS, STAGE, num } from "@/lib/data";
 import { useChallenges, useDemo, type Demo } from "@/lib/demo";
@@ -20,6 +21,7 @@ import { SHEET_TAB_OVERLAP, SheetTab } from "@/components/sheet-tab";
 import { CoinRing } from "@/components/coin-ring";
 import { labAppUrl } from "@/vivid/app-switcher.js";
 import { HyperlocalBadge } from "@/components/hyperlocal-badge";
+import { LiveBolt } from "@/components/live-bolt";
 import "@/app/pitch-band.css";
 import { SoloSignoff } from "@/components/solo-signoff";
 import { useScratch } from "@/components/scratch";
@@ -48,19 +50,22 @@ export default function Home() {
         {/* The top stage. Kept to about a third of the first screen so live challenges start above the fold's
             halfway line: header, the withdrawable balance, and Withdraw. Nothing else. */}
         <div>
-          <Hero onPointerDown={() => setHeld(true)} onPointerUp={() => setHeld(false)} onPointerCancel={() => setHeld(false)} onPointerLeave={() => setHeld(false)} className={`v-aura-bleed stage-banner ${slide.theme === "paper" ? "stage-paper" : ""}`} style={{ paddingBottom: SHEET_TAB_OVERLAP + 16, "--aura-k": 0, "--bleed-fade": "0px" } as CSSProperties}>
+          <Hero onPointerDown={() => setHeld(true)} onPointerUp={() => setHeld(false)} onPointerCancel={() => setHeld(false)} onPointerLeave={() => setHeld(false)} className={`v-aura-bleed stage-banner ${slide.theme === "paper" ? "stage-paper" : slide.theme === "hole" ? "stage-hole" : ""}`} style={{ paddingBottom: SHEET_TAB_OVERLAP + 16, "--aura-k": 0, "--bleed-fade": "0px" } as CSSProperties}>
             {/* the banner's colour: one layer per theme, cross-faded when the slide changes (under the grain) */}
             {STAGES.filter((x) => x.theme !== "dark").map((x) => (
-              <div key={x.id} className={`stage-bg stage-bg-${x.theme}`} style={{ opacity: x.id === slide.id ? 1 : 0 }} aria-hidden />
+              <div key={x.id} className={`stage-bg stage-bg-${x.theme}`} style={{ opacity: x.id === slide.id ? 1 : 0 }} aria-hidden>
+                {x.theme === "hole" && <Wormhole on={x.id === slide.id} />}
+              </div>
             ))}
             <div style={{ paddingTop: "var(--safe-top)" }} />
-            <HomeHeader avatar={demo.avatar} unread={demo.notifs.some((n) => n.unread)} />
+            {/* above the artwork: the coins pass behind the avatar */}
+            <div className="relative z-[1]"><HomeHeader avatar={demo.avatar} unread={demo.notifs.some((n) => n.unread)} /></div>
             <div className="relative mt-5 px-5">
               {/* the slide's artwork, right of the copy */}
-              <div className="pointer-events-none absolute -top-3 right-3 size-[148px]" aria-hidden>
+              <div className="pointer-events-none absolute -top-3 right-3 size-[148px]" data-hole aria-hidden>
                 <div key={slide.id} className="stage-swap size-full">
                   {slide.asset === "coin" ? <CoinRing /> : slide.asset === "hyperlocal" ? <HyperlocalBadge /> : slide.asset === "ring" ? (
-                    <ProfileRing avatar={demo.avatar} pct={demo.profileDone} missing={["UPI", "KYC"]} />
+                    <ProfileRing avatar={demo.avatar} pct={demo.profileDone} />
                   ) : <span className="grid size-full place-items-center"><Obj obj={slide.obj} icon={slide.icon} size={112} /></span>}
                 </div>
               </div>
@@ -84,14 +89,14 @@ export default function Home() {
         
         {/* the content sheet starts here, its edge rising into a tab over the first section title */}
         <SheetTab aside={STAGES.length > 1 ? <StageBars stages={STAGES} value={stage} onChange={setStage} paused={held} light={slide.theme === "paper"} /> : undefined}>
-          <h2 className="text-[18px] font-semibold tracking-[-0.01em]">{todo.length ? "Needs you" : "Live challenges"}</h2>
+          <h2 className="flex items-center gap-2.5 text-[18px] font-semibold tracking-[-0.01em]">{!todo.length && live.length > 0 && <LiveBolt />}{todo.length ? "Needs you" : "Live challenges"}</h2>
         </SheetTab>
         {todo.length > 0 && (
           <>
             <div className="flex flex-col gap-3 px-5">
               {todo.map((t) => <ActionCard key={t.title} {...t} />)}
             </div>
-            <SectionTitle>Live challenges</SectionTitle>
+            <SectionTitle><span className="flex items-center gap-2.5"><LiveBolt />Live challenges</span></SectionTitle>
           </>
         )}
         {live.length === 0 ? (
@@ -176,7 +181,7 @@ function ActionCard({ obj, title, body, href }: Todo) {
 /* ── The stage's slides: the top section shows one thing at a time, picked from the micro menu on the sheet edge ── */
 // each slide owns the whole banner: its colour (theme), its artwork and its copy. Switching slides swaps all of it.
 // line: a one-line headline in place of the big figure. app: href is another lab app's id, opened on its own port.
-type Slide = { id: string; icon: LucideIcon; menu: string; theme: "dark" | "glow" | "violet" | "paper"; asset: "coin" | "hyperlocal" | "ring" | "obj"; obj?: string; label: string; big?: string; line?: string; sub: string; cta: string; href: string; app?: boolean };
+type Slide = { id: string; icon: LucideIcon; menu: string; theme: "dark" | "glow" | "violet" | "paper" | "hole"; asset: "coin" | "hyperlocal" | "ring" | "obj"; obj?: string; label: string; big?: string; line?: string; sub: string; cta: string; href: string; app?: boolean };
 // promotes Hyperlocal: one line, one action, with Hyperlocal's own poster as the artwork
 const HYPERLOCAL: Slide = { id: "hyperlocal", icon: MapPin, menu: "Hyperlocal", theme: "paper", asset: "hyperlocal", label: "Hyperlocal", line: "Post nearby. Get treats & cash.", sub: "", cta: "Participate", href: "hyperlocal", app: true };
 
@@ -185,7 +190,7 @@ function stagesFor(d: Demo): Slide[] {
   const first: Slide =
     d.account === "review" ? { id: "review", icon: UserRound, menu: "Account", theme: "dark", asset: "obj", obj: "in-review", label: "Account in review", line: "We're checking your profile", sub: "Usually a few hours", cta: "See status", href: "/onboarding" }
     : d.account === "blocked" ? { id: "blocked", icon: ShieldAlert, menu: "Account", theme: "dark", asset: "obj", label: "Account blocked", line: "You can't join challenges", sub: "You can still withdraw", cta: "Get help", href: "/help" }
-    : d.earned === 0 ? { id: "profile", icon: UserRound, menu: "Profile", theme: "violet", asset: "ring", label: `Profile ${d.profileDone}% done`, line: "Finish it so you can get paid", sub: "Add KYC and a UPI ID", cta: "Continue", href: "/payout/kyc" }
+    : d.earned === 0 ? { id: "profile", icon: UserRound, menu: "Profile", theme: "hole", asset: "ring", label: `Profile ${d.profileDone}% done`, line: "Finish it so you can get paid", sub: "Add KYC and a UPI ID", cta: "Continue", href: "/payout/kyc" }
     // momentum only; lifetime earnings live on Payout and Profile
     : { id: "cash", icon: Wallet, menu: "Balance", theme: "glow", asset: "coin", label: "Ready to withdraw", big: `₹${num(d.balance)}`, sub: d.week ? `+₹${num(d.week)} this week` : "", cta: "Withdraw", href: "/payout?withdraw=1" };
   return [first, HYPERLOCAL];

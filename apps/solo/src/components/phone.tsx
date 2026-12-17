@@ -34,6 +34,21 @@ export function Phone({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("resize", decide);
   }, []);
 
+  // iPhone ignores resizes-content: it lays the keyboard over the page and pans everything up. Measure the keyboard
+  // and shrink the screen by it instead, so the layout behaves as it does on Android
+  const [kb, setKb] = useState(0);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!device || !vv) return;
+    const fit = () => {
+      const k = Math.round(window.innerHeight - vv.height);
+      setKb(k > 80 ? k : 0);
+      if (k > 80 && window.scrollY) window.scrollTo(0, 0);
+    };
+    vv.addEventListener("resize", fit);
+    return () => vv.removeEventListener("resize", fit);
+  }, [device]);
+
   useLayoutEffect(() => {
     const el = host.current;
     if (!el || bare) return;
@@ -55,6 +70,7 @@ export function Phone({ children }: { children: ReactNode }) {
         className="app-screen relative h-dvh overflow-hidden bg-bg"
         style={{
           width: frameW ? `${frameW}px` : "100%",
+          ...(kb ? { height: `calc(100dvh - ${kb}px)` } : {}),
           ...(device
             ? { ["--safe-top" as string]: "max(12px, env(safe-area-inset-top))", ["--tab-bottom" as string]: "max(16px, env(safe-area-inset-bottom))" }
             : { ["--safe-top" as string]: "54px" }),
@@ -104,7 +120,7 @@ function StatusBar() {
       const pinned = !!screen.querySelector(".pinbar[data-on]");
       setStage(!pinned && [...screen.querySelectorAll(".v-aura-bleed, .onb.v-aura, .cmp-cover")].some((e) => { const r = e.getBoundingClientRect(); return r.top <= top && r.bottom > top; }));
       // only at rest: once the page scrolls, the fade comes back so its title doesn't run under the time
-      setGlow([...screen.querySelectorAll(".ch-page-glow, .pb-page-glow, .rr[data-top]")].some((e) => e.getBoundingClientRect().top > top - 38));
+      setGlow([...screen.querySelectorAll(".ch-page-glow, .pb-page-glow, .pf-glow, .rr[data-top]")].some((e) => e.getBoundingClientRect().top > top - 38));
     };
     const ask = () => { queued ||= requestAnimationFrame(look); };
     ask();
