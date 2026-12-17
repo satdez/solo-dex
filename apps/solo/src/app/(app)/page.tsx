@@ -119,14 +119,12 @@ export default function Home() {
         {/* the sheet below the room's window: brands to pitch to, on their own ground */}
         <div className="rr-lid-b pb-band">
         <section className="pb-brands">
-          <div className="pb-head">
+          {/* two captains shake on the Peace of Münster: a detail of Van der Helst's painting, 1648 (Rijksmuseum SK-C-2, public domain) */}
+          <Link href="/pitch" className="pb-head" aria-label="Pitch to brands: see all brands">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={icon("open-collab", "full")} alt="" className="pb-horn" draggable={false} />
-            <div className="relative">
-              <h2 className="v-display text-[34px] leading-[1.02]">Pitch to<br />brands</h2>
-            </div>
-            <SeeAll href="/pitch" label="See all brands" />
-          </div>
+            <span className="pb-art" aria-hidden><img src="/pitch-handshake.webp" alt="" draggable={false} /></span>
+            <h2 className="v-display relative text-[34px] leading-[1.02]">Pitch to<br />brands</h2>
+          </Link>
           <div className="flex flex-col gap-2.5 px-5">
             {PITCH_BRANDS.slice(0, 4).map((b) => <PitchRow key={b.id} b={b} />)}
             <Link href="/pitch" className="btn-soft v-soft mt-1.5 w-full">See more <ArrowUpRight size={18} /></Link>
