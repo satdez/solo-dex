@@ -104,7 +104,7 @@ let demo: Demo = BASE;
 /** Where a scene lands, and what's already open there (a step, a sheet). Used once, by the first screen. */
 let landing: { path: string; ui: Record<string, unknown> } | null = null;
 const subs = new Set<() => void>();
-const framed = () => new URLSearchParams(location.search).get("bare") === "1";
+const framed = () => window.parent !== window || new URLSearchParams(location.search).get("bare") === "1";
 const save = () => { if (!framed()) try { sessionStorage.setItem(KEY, JSON.stringify(demo)); } catch {} };
 
 if (typeof window !== "undefined") {

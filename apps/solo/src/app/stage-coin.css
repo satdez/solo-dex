@@ -109,7 +109,6 @@
   --coin-face-0: #2a2a2d; --coin-face-1: #18181a; --coin-face-2: #0c0c0d;
   --coin-rim-0: #3a3a3e; --coin-rim-1: #55555a; --coin-rim-2: #1f1f22; --coin-rim-3: #0c0c0d; --coin-rim-4: #2c2c30;
 }
-html[data-theme="vivid"]:has(.stage-paper) .statusbar.on-stage { color: #0c0c0d !important; }
 
 /* home stage progress (page.tsx StageBars): slim story bars on the sheet edge */
 .stage-bars { display: flex; justify-content: flex-end; gap: 5px; margin-left: auto; max-width: 100%; }

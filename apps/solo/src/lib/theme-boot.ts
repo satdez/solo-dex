@@ -25,6 +25,8 @@ export const KEY = "solo-theme";
 
 /**
  * Runs in <head> before paint, so the first frame is already in the right mode.
+ * "bare" also when framed at all: moving around inside the board's phone drops ?bare=1, and a reload there would
+ * otherwise pass for a real phone and lose the drawn status bar.
  * Query params win (the board frames screens with ?mode=…), then the saved choice.
  */
 export const themeBootScript = `(function(){try{
@@ -34,6 +36,6 @@ var q=new URLSearchParams(location.search),h=document.documentElement;
 ["mode","brand"].forEach(function(k){h.dataset[k]=q.get(k)||s[k]||d[k]});
 var ic=q.get("icons")||s.icons||"studio";h.dataset.icons=ic==="line"?"line":"studio";
 h.dataset.display=q.get("display")||localStorage.getItem("solo-display")||"${DEFAULT_DISPLAY}";h.dataset.tabbar=q.get("tabbar")||localStorage.getItem("solo-tabbar")||"wide";
-if(q.get("bare"))h.dataset.bare="1";
+if(q.get("bare")||window.parent!==window)h.dataset.bare="1";
 if(q.get("w"))h.style.setProperty("--frame-w",q.get("w")+"px");
 }catch(e){}})();`;

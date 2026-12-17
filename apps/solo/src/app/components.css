@@ -95,6 +95,8 @@
 /* the drawn status bar (components/phone.tsx): white over a dark stage or cover, else ink on a fade of the page */
 .statusbar::before { content: ""; position: absolute; inset: 0 0 -14px; z-index: -1; background: linear-gradient(to bottom, var(--bg) 70%, transparent); }
 .statusbar.on-stage { color: #fff !important; }
+/* a light banner takes ink. Kept here: an !important in this layer beats any outside it */
+html:has(.stage-paper) .statusbar.on-stage, html[data-banner-tone="light"]:has(.stage-banner) .statusbar.on-stage { color: #0c0c0d !important; }
 .statusbar.on-stage::before, .app-screen:has([aria-modal="true"]) .statusbar::before { display: none; }
 /* errors on a dark stage keep the bright red in light mode */
 [data-theme="vivid"] .v-aura { --bad: var(--v-red); }

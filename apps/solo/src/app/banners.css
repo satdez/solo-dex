@@ -34,7 +34,6 @@ html[data-banner-tone="light"] .stage-banner .solo-wm-white {
   --coin-face-0: #2a2a2d; --coin-face-1: #18181a; --coin-face-2: #0c0c0d;
   --coin-rim-0: #3a3a3e; --coin-rim-1: #55555a; --coin-rim-2: #1f1f22; --coin-rim-3: #0c0c0d; --coin-rim-4: #2c2c30;
 }
-html[data-banner-tone="light"][data-theme="vivid"]:has(.stage-banner) .statusbar.on-stage { color: #0c0c0d !important; }
 
 /* the right-click menu (laptop) */
 .bn-menu { position: fixed; z-index: 9999; min-width: 196px; padding: 6px; border-radius: 16px; background: rgb(24 24 27 / .96); color: #fff;
