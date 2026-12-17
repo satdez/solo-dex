@@ -109,6 +109,11 @@ html:has(.stage-paper) .statusbar.on-stage, html[data-banner-tone="light"]:has(.
 [data-theme="vivid"] .read-ticks { color: var(--v-muted); }
 [data-theme="vivid"] .earn-tag { background: var(--v-raised); color: var(--v-ink); }
 [data-theme="vivid"] .onb.v-aura .lang-toggle { border: 0; border-radius: 999px; padding: 4px 10px; background: rgb(0 0 0 / .45); color: #fff; }
+/* onboarding intro: the painting fills the top and melts into its own warm near-black just above the headline (which starts 337px from the bottom).
+   The sheet is solid, so none of the green stage shows here; it fades away when the phone step opens */
+.onb-art { position: absolute; inset: 0; z-index: 1; background: #0a0805; pointer-events: none; transition: opacity 300ms ease-out; }
+.onb-art img { position: absolute; inset: 0 0 auto; transition: opacity 450ms ease-out; display: block; width: 100%; aspect-ratio: 1290 / 1610; max-height: calc(100% - 326px); object-fit: cover; object-position: top; -webkit-mask: linear-gradient(#000 70%, rgb(0 0 0 / .74) 82%, rgb(0 0 0 / .24) 93%, transparent); mask: linear-gradient(#000 70%, rgb(0 0 0 / .74) 82%, rgb(0 0 0 / .24) 93%, transparent); }
+.onb-art::after { content: ""; position: absolute; inset: 0 0 auto; height: 150px; background: linear-gradient(rgb(0 0 0 / .5), rgb(0 0 0 / .28) 50%, transparent); }
 
 /* sliding pills (tab bar, segmented): label ink follows the pill. The label being left turns muted at once;
    the label being reached takes its ink as the pill lands, so no label is ever dark-on-dark mid-slide. */

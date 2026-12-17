@@ -10,7 +10,6 @@ import { CopyButton, Steps } from "@/components/motion";
 import { InfoSheet, toast } from "@/components/kit";
 import { Choices, Field, Notice, Obj, Outcome, Spinner, Timeline, useCountdown } from "@/components/flow";
 import { SoloCoinWordmark } from "@/components/solo-logo";
-import { StageCoin } from "@/components/stage-coin";
 import { Button, Hero, Instagram, SoftButton, cx } from "@/components/ui";
 import { ME } from "@/lib/data";
 import { FRESH, setDemo, skipWait, useDemo, useSceneUi, type Demo } from "@/lib/demo";
@@ -63,6 +62,7 @@ export default function Onboarding() {
   const [whatsapp, setWhatsapp] = useState(true);
   const [ig, setIg] = useState(ui.ig ?? "");
   const [sheet, setSheet] = useState<Ui["sheet"]>(ui.sheet ?? null);
+  const [slide, setSlide] = useState(0);
 
   const go = (s: Step) => { setDir(ORDER.indexOf(s) >= ORDER.indexOf(step) ? 1 : -1); setStep(s); };
   const back = () => go(ORDER[Math.max(1, ORDER.indexOf(step) - 1)]);
@@ -78,6 +78,7 @@ export default function Onboarding() {
     return (
       <Hero className="v-aura-bleed onb absolute inset-0 grid place-items-center" style={{ "--aura-k": 0, "--bleed-fade": "0px" } as CSSProperties}>
         <div className="stage-bg stage-bg-glow" aria-hidden />
+        <link rel="preload" as="image" href={PAINTINGS[0]} />
         <span className="solo-wm-white fl-splash inline-flex"><SoloCoinWordmark height={46} tapOnly /></span>
       </Hero>
     );
@@ -118,7 +119,8 @@ export default function Onboarding() {
   const lit = step === "intro" || step === "phone";
   const phoneBad = phoneTried && !okPhone(phone, cc);
   return (
-    <div className={cx("onb absolute inset-0 flex flex-col overflow-hidden", lit && "v-aura v-aura-live j-brand !rounded-none")} style={{ paddingTop: "var(--safe-top)", ...(lit ? AURA_FULL : {}) }}>
+    <div className={cx("onb absolute inset-0 flex flex-col overflow-hidden", lit && "v-aura j-brand !rounded-none", step === "phone" && "v-aura-live")} style={{ paddingTop: "var(--safe-top)", ...(lit ? AURA_FULL : {}) }}>
+      {lit && <Painting on={step === "intro"} slide={slide} />}
       <div className="relative z-10 flex h-[52px] shrink-0 items-center justify-between px-5">
         {step === "intro" ? (
           <span className="solo-wm-white inline-flex"><SoloCoinWordmark height={24} tapOnly /></span>
@@ -136,7 +138,7 @@ export default function Onboarding() {
         <Steps step={step} dir={dir} className="flex min-h-0 flex-1 flex-col px-5">
           {step === "intro" && (
             <>
-              <Slides slides={t.slides} />
+              <Slides slides={t.slides} onSlide={setSlide} />
               <div className="flex flex-col gap-3 pb-12">
                 <Button block onClick={() => { setMode("up"); go("phone"); }}>{t.create}</Button>
                 <SoftButton block onClick={() => { setMode("in"); go("phone"); }}>{t.have}</SoftButton>
@@ -232,17 +234,49 @@ export default function Onboarding() {
   );
 }
 
-/* ── intro: one lit coin, three lines you can swipe ── */
-function Slides({ slides }: { slides: string[][] }) {
+/* ── the intro's paintings, one per line, cross-fading as you swipe. Old masters with today's gear painted in:
+   The Night Watch (Rembrandt, 1642) with an iPhone, a mic and a phone on a tripod; Girl with a Pearl Earring (Vermeer, c. 1665)
+   with headphones and bubble gum; The Money Changer and His Wife (Matsys, 1514) with an iPhone and a laptop wearing a Solo sticker.
+   They run behind the status bar and the logo, and melt into their own dark above the headline ── */
+// where each one is held when a short phone crops it: the iPhones, the bubble and the Solo sticker stay in view
+const PAINTINGS = ["/onboarding-night-watch.webp", "/onboarding-pearl.webp", "/onboarding-money-changer.webp"];
+const FOCUS = ["50% 0", "50% 30%", "50% 72%"];
+function Painting({ on, slide }: { on: boolean; slide: number }) {
+  return (
+    <div className={cx("onb-art", !on && "opacity-0")} aria-hidden>
+      {PAINTINGS.map((src, n) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={src} src={src} alt="" fetchPriority={n ? "low" : "high"} className={cx(n !== slide && "opacity-0")} style={{ objectPosition: FOCUS[n] }} />
+      ))}
+    </div>
+  );
+}
+
+/* ── intro: three lines you can swipe, under the painting ── */
+function Slides({ slides, onSlide }: { slides: string[][]; onSlide: (i: number) => void }) {
   const [i, setI] = useState(0);
   const row = useRef<HTMLDivElement>(null);
+  const held = useRef(false);
+  const [wait, setWait] = useState(0);
+  // plays on its own: the next line every 4.5 s, round again after the last. A swipe or tap restarts the wait,
+  // a finger on the line holds it, and it stays still with reduced motion or while the tab is hidden
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setTimeout(() => {
+      const el = row.current;
+      if (!el || held.current || document.hidden) return setWait((w) => w + 1); // held or hidden: wait another round
+      el.scrollTo({ left: ((i + 1) % slides.length) * el.clientWidth, behavior: "smooth" });
+    }, 4500);
+    return () => clearTimeout(t);
+  }, [i, wait, slides.length]);
   return (
     <div className="-mx-5 flex min-h-0 flex-1 flex-col justify-end pb-8">
-      <div className="pointer-events-none mx-auto size-[220px] flex-none scale-[1.35]" aria-hidden><StageCoin /></div>
-      <div className="min-h-8 flex-1" />
-      <div ref={row} onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
+      {/* the swipe row runs from under the logo down to the headline, so a swipe on the painting turns it too */}
+      <div ref={row} onScroll={(e) => { const n = Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth); setI(n); onSlide(n); }} onPointerDown={() => (held.current = true)} onPointerUp={() => (held.current = false)} onPointerCancel={() => (held.current = false)} className="no-scrollbar flex min-h-8 flex-1 snap-x snap-mandatory overflow-x-auto">
         {slides.map(([a, b]) => (
-          <h1 key={a} className="w-full shrink-0 snap-center px-5 text-[42px] leading-[1.06] font-semibold tracking-[-0.03em]">{a}<br />{b}</h1>
+          <div key={a} className="flex w-full shrink-0 snap-center flex-col justify-end px-5">
+            <h1 className="text-[42px] leading-[1.06] font-semibold tracking-[-0.03em]">{a}<br />{b}</h1>
+          </div>
         ))}
       </div>
       <div className="mt-5 flex px-3" role="tablist" aria-label="Intro">
