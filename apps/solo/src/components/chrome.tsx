@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject, type PointerEvent as ReactPointerEvent } from "react";
 import { HomeIcon, PayoutIcon, SubmissionsIcon } from "./tab-icons";
 import { ArrowLeft } from "@/components/icons";
 import { motion } from "motion/react";
@@ -155,6 +155,28 @@ function WideTabBar() {
   const active = tap && tap.from === path ? tap.i : TAB_ROUTES.indexOf(path);
   const barRef = useRef<HTMLDivElement>(null);
   useScrollCompact(barRef, path);
+  // Press and slide, as on iOS: the pill follows the finger across the tabs and the tab under it opens on lift-off;
+  // a cancelled touch puts the pill back. The bar owns the gesture (pointer capture), so a slide off the tab it
+  // started on can no longer leave the pill on one tab while the screen stays on another.
+  const router = useRouter();
+  const row = useRef<HTMLDivElement>(null);
+  const scrub = useRef<{ id: number; i: number } | null>(null);
+  const skipClick = useRef(false);
+  const slotAt = (x: number) => {
+    const tabs = Array.from(row.current?.querySelectorAll<HTMLElement>(".wide-tab") ?? []);
+    const i = tabs.findIndex((el) => x < el.getBoundingClientRect().right);
+    return i < 0 ? tabs.length - 1 : i;
+  };
+  const endScrub = (e: ReactPointerEvent, commit: boolean) => {
+    const s = scrub.current;
+    if (!s || s.id !== e.pointerId) return;
+    scrub.current = null;
+    // the click that follows a lift-off is already handled here
+    skipClick.current = true;
+    setTimeout(() => { skipClick.current = false; }, 0);
+    if (commit && TABS[s.i].href !== path) router.push(TABS[s.i].href);
+    else setTap(null);
+  };
   if (active < 0) return null;
   return (
     <nav className="pointer-events-none absolute inset-x-0 bottom-[var(--tab-bottom,24px)] z-30 px-4">
@@ -168,15 +190,34 @@ function WideTabBar() {
           <div aria-hidden className="wide-track" style={{ "--i": active } as CSSProperties}>
             <span className="wide-on" />
           </div>
-          <div className="relative flex h-full p-[5px]">
+          <div ref={row} className="relative flex h-full touch-none p-[5px]"
+            onPointerDown={(e) => {
+              if (e.button !== 0) return;
+              try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* a synthetic pointer can't be captured */ }
+              const i = slotAt(e.clientX);
+              scrub.current = { id: e.pointerId, i };
+              setTap({ i, from: path });
+            }}
+            onPointerMove={(e) => {
+              const s = scrub.current;
+              if (!s || s.id !== e.pointerId) return;
+              const i = slotAt(e.clientX);
+              if (i !== s.i) { s.i = i; setTap({ i, from: path }); }
+            }}
+            onPointerUp={(e) => endScrub(e, true)}
+            onPointerCancel={(e) => endScrub(e, false)}
+            onLostPointerCapture={(e) => endScrub(e, false)}>
             {TABS.map((t, i) => {
               const on = i === active;
               return (
                 <Link
                   key={t.href}
                   href={t.href}
-                  onPointerDown={() => setTap({ i, from: path })}
-                  onClick={() => setTap({ i, from: path })}
+                  onClick={(e) => {
+                    if (skipClick.current) { e.preventDefault(); return; }
+                    setTap({ i, from: path }); // keyboard and assistive taps
+                  }}
+                  draggable={false}
                   aria-current={on ? "page" : undefined}
                   aria-label={t.label}
                   style={{ "--i": i } as CSSProperties}
