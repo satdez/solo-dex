@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, X } from "@/components/icons";
 import { motion } from "motion/react";
 import { num } from "@/lib/data";
 import { openCard, useDemo } from "@/lib/demo";
@@ -125,7 +125,8 @@ function Inside({ p }: { p: Prize }) {
 
 /* ───────────── scratching ───────────── */
 
-const SIZE = 300, BRUSH = 23, CELLS = 20, ENOUGH = 0.52, RADIUS = 30;
+// BRUSH 26 (was 23) and ENOUGH 0.45 (was 0.52): a card gives up a little sooner, so it feels responsive on a first try
+const SIZE = 300, BRUSH = 26, CELLS = 20, ENOUGH = 0.45, RADIUS = 20; // 20 on 300: the same squarer corner as the 12px room cards
 /** Tears the foil along one stroke, and ticks off the cells it uncovers in `hit`. */
 function tear(c: CanvasRenderingContext2D, [px, py]: [number, number], [x, y]: [number, number], size: number, brush: number, hit: Set<number>) {
   const steps = Math.max(1, Math.ceil(Math.hypot(x - px, y - py) / 5)), cell = size / CELLS, n = Math.ceil(brush / cell);
@@ -173,10 +174,11 @@ export function StageFoil({ size, r = 22, tone, armed, gone, onEnough }: { size:
   const end = () => { cancelAnimationFrame(s.current.raf); flush(); s.current.last = null; };
   return (
     <canvas ref={ref} className="rr-foil" data-armed={armed || undefined} data-gone={gone || undefined} style={{ width: size, height: size }} aria-hidden
-      onPointerDown={armed ? (e) => { e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); const st = s.current; st.last = null; st.box = null; add(e, e.currentTarget); st.raf ||= requestAnimationFrame(flush); } : undefined}
+      onPointerDown={armed ? (e) => { e.stopPropagation(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* no live pointer to hold */ } const st = s.current; st.last = null; st.box = null; add(e, e.currentTarget); st.raf ||= requestAnimationFrame(flush); } : undefined}
       onPointerMove={armed ? (e) => {
         e.stopPropagation();
         if (!e.buttons) return;
+        s.current.box = null; // the card may still be growing as the finger starts: measure it fresh
         const all = e.nativeEvent.getCoalescedEvents?.();
         for (const p of all?.length ? all : [e.nativeEvent]) add(p, e.currentTarget);
         s.current.raf ||= requestAnimationFrame(flush);
@@ -289,7 +291,8 @@ function ScratchScreen({ card, start = "sealed", next, nextLabel, onNext, onClos
                 for (const p of all?.length ? all : [e.nativeEvent]) queue.current.push(at(p, e.currentTarget));
                 frame.current ||= requestAnimationFrame(flush);
               }}
-              onPointerUp={() => { cancelAnimationFrame(frame.current); flush(); s.current.last = null; }} />
+              onPointerUp={() => { cancelAnimationFrame(frame.current); flush(); s.current.last = null; }}
+              onPointerCancel={() => { cancelAnimationFrame(frame.current); flush(); s.current.last = null; }} />
             <canvas ref={dust} width={SIZE + 100} height={SIZE + 260} className="pointer-events-none absolute -top-[50px] -left-[50px]" aria-hidden />
           </motion.div>
         </div>

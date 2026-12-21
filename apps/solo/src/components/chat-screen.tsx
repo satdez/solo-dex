@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BellOff, CheckCheck, ChevronRight, CircleAlert, FileText, Flag, Gift, Megaphone, MoreHorizontal, Paperclip, Send, Zap } from "lucide-react";
+import { BellOff, CheckCheck, ChevronRight, CircleAlert, FileText, Flag, Gift, Megaphone, MoreHorizontal, Paperclip, Send, Zap } from "@/components/icons";
 import { AnimatePresence, InfoSheet, toast } from "./kit";
 import { AddressSheet } from "./address-sheet";
 import { TopBar } from "./chrome";
@@ -10,6 +10,7 @@ import { Notice, Row, Rows, Timeline, type Tone } from "./flow";
 import { Button, Card, cx } from "./ui";
 import { PITCH_BRANDS, THREAD, num, type Collab, type CollabStatus } from "@/lib/data";
 import { setCollab, useSceneUi } from "@/lib/demo";
+import "@/app/submissions.css";
 
 type Msg = { from: "me" | "brand"; text: string; time: string; failed?: boolean };
 type Sheet = "menu" | "brief" | "steps" | "address" | null;
@@ -87,12 +88,17 @@ export function ChatScreen({ c, name }: { c: Collab; name: string }) {
   return (
     <div className="absolute inset-0 flex flex-col">
       <TopBar right={<button onClick={() => setSheet("menu")} aria-label="More" className="grid size-10 place-items-center rounded-full"><MoreHorizontal size={22} /></button>} />
-      <div className="absolute left-16 z-20 flex h-[52px] items-center gap-2.5" style={{ top: "var(--safe-top)" }}>
+      {/* the brand opens Collab details: everything about the deal, kept off the pitch card */}
+      <button type="button" onClick={() => setSheet("brief")} aria-label={`Collab details for ${c.brand}`}
+        className="absolute left-16 z-20 flex h-[52px] max-w-[calc(100%-8rem)] items-center gap-2.5 text-left" style={{ top: "var(--safe-top)" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={c.logo} alt="" className="size-8 rounded-full bg-white object-contain p-1" />
-        <span className="text-[16px] font-semibold">{c.brand}</span>
-        {muted && <BellOff size={14} className="text-muted" />}
-      </div>
+        <img src={c.logo} alt="" className="size-8 shrink-0 rounded-full bg-white object-contain p-1" />
+        <span className="min-w-0">
+          <span className="block truncate text-[16px] leading-tight font-semibold">{c.brand}</span>
+          <span className="flex items-center gap-0.5 text-[12px] leading-tight text-muted">Collab details <ChevronRight size={12} /></span>
+        </span>
+        {muted && <BellOff size={14} className="shrink-0 text-muted" />}
+      </button>
 
       {/* where the deal is; tap for all the steps */}
       {c.status !== "declined" && (
@@ -152,16 +158,35 @@ export function ChatScreen({ c, name }: { c: Collab; name: string }) {
         {sheet === "menu" && (
           <InfoSheet key="menu" title={c.brand} onClose={() => setSheet(null)}>
             <Rows>
-              <Row icon={FileText} title="Read the brief" onClick={() => setSheet("brief")} />
+              <Row icon={FileText} title="Collab details" onClick={() => setSheet("brief")} />
               <Row icon={BellOff} title={muted ? "Unmute this chat" : "Mute this chat"} chevron={false} onClick={() => { setMuted(!muted); setSheet(null); toast(muted ? `${c.brand} unmuted` : `${c.brand} muted`); }} />
               <Row icon={Flag} title="Report a problem" href="/help" />
             </Rows>
           </InfoSheet>
         )}
         {sheet === "brief" && (
-          <InfoSheet key="brief" title="Brief" onClose={() => setSheet(null)}>
-            <p className="text-[15px] leading-[1.5]">{c.id === "boat" ? THREAD.about : `${cap(c.type)} with ${c.brand}: one reel on your grid, collab-tagged. Draft first, then post after approval.`}</p>
-            <ul className="mt-4 flex flex-col gap-2.5 text-[14px] text-muted">
+          <InfoSheet key="brief" title="Collab details" onClose={() => setSheet(null)}>
+            {/* everything about this deal in one place: the pitch card only says who, what they're after and what you get */}
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={c.logo} alt="" className="size-11 shrink-0 rounded-full bg-white object-contain p-1.5" />
+              <div className="min-w-0">
+                <div className="truncate text-[17px] font-semibold">{c.brand}</div>
+                <div className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted"><TypeIcon size={13} /> {cap(c.type)}</div>
+              </div>
+            </div>
+            <dl className="cd-list mt-5">
+              <div><dt>You get</dt><dd className="tnum">{rate ? `₹${num(rate)}` : pitch?.rate === "Apply" ? "Your rate" : pitch?.rate ?? "To agree"}</dd></div>
+              {pitch && <div><dt>What they want</dt><dd>{pitch.wants}</dd></div>}
+              <div><dt>What to make</dt><dd>{pitch ? pitch.makes.join(" + ") : "1 reel"}</dd></div>
+              {pitch && <div><dt>Who can join</dt><dd>{pitch.followers === "Any size" ? "Any size of account" : `${pitch.followers} followers`}</dd></div>}
+              {c.status !== "declined" && (
+                <div><dt>Where it stands</dt><dd><button type="button" onClick={() => setSheet("steps")} className="inline-flex items-center gap-1 font-semibold">{deal.list[deal.at]?.title ?? "Finished"} <ChevronRight size={14} className="text-muted" /></button></dd></div>
+              )}
+            </dl>
+            <h3 className="mt-6 text-[13px] font-semibold text-muted">The brief</h3>
+            <p className="mt-1.5 text-[15px] leading-[1.5]">{c.id === "boat" ? THREAD.about : `${cap(c.type)} with ${c.brand}: one reel on your grid, collab-tagged. Draft first, then post after approval.`}</p>
+            <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-[14px] text-muted">
               {["30 to 40 seconds, vertical", "Product in the first 3 seconds", "Keep the post up for 30 days", `${c.brand} can reuse it for 3 months`].map((t) => <li key={t}>{t}</li>)}
             </ul>
             <Button block className="mt-6" onClick={() => setSheet(null)}>Got it</Button>

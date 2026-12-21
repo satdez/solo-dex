@@ -3,7 +3,7 @@
 import { startAt } from "@/lib/nav";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { CloudOff, Download, TriangleAlert, Wrench } from "lucide-react";
+import { CloudOff, Download, TriangleAlert, Wrench } from "@/components/icons";
 import { setDemo, useDemo } from "@/lib/demo";
 import { TabBar } from "./chrome";
 import { Outcome, ScreenSkeleton } from "./flow";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Gift, LayoutGrid, Megaphone, Zap } from "lucide-react";
+import { Gift, LayoutGrid, Megaphone, Zap } from "@/components/icons";
 import "@/app/pitch-band.css";
 import "@/app/submissions.css";
 import { Page } from "@/components/flow";

@@ -1,6 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { MilestoneIcon } from "./milestone-icons";
 const cx = (...a) => a.filter(Boolean).join(" ");
 const num = (n) => Math.round(n).toLocaleString("en-IN");

@@ -2,7 +2,7 @@
    Painted once: nothing here loops. */
 
 /* the top takes its colour from your own photo: the avatar, blown up and blurred, melting into the page */
-.pf-glow { position: absolute; inset: 0 0 auto; height: 460px; overflow: hidden; pointer-events: none;
+.pf-glow { display: none; position: absolute; inset: 0 0 auto; height: 460px; overflow: hidden; pointer-events: none;
   -webkit-mask: linear-gradient(#000 30%, rgb(0 0 0 / .45) 62%, transparent); mask: linear-gradient(#000 30%, rgb(0 0 0 / .45) 62%, transparent); }
 .pf-glow img { position: absolute; inset: -30% -20% auto; width: 140%; height: 130%; object-fit: cover; filter: blur(56px) saturate(1.35); opacity: .62; transform: translateZ(0); }
 .pf-glow::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / .35), transparent 40%); }

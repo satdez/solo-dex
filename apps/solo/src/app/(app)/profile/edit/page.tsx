@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Camera } from "lucide-react";
+import { Camera } from "@/components/icons";
 import { AnimatePresence, InfoSheet, toast } from "@/components/kit";
 import { goBack } from "@/lib/nav";
 import { Field, Page, Row, Rows } from "@/components/flow";

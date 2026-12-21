@@ -34,6 +34,8 @@ const BOARD_AT_ROOT = {
 };
 
 const nextConfig: NextConfig = {
+  // Phosphor ships one barrel of 1,500 icons; only load the ones Solo imports
+  experimental: { optimizePackageImports: ["@phosphor-icons/react"] },
   async rewrites() {
     const own = ZONES.flatMap(({ prefix, origin }) => [
       { source: prefix, destination: `${origin}${prefix}` },

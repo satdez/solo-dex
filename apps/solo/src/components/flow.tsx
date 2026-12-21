@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type InputHTMLAttributes, type ReactNode } from "react";
-import { Check, ChevronRight, type LucideIcon } from "lucide-react";
+import { Check, ChevronRight, type LucideIcon } from "@/components/icons";
 import { useIconSrc } from "@/lib/neon-icon";
 import { Scroll, TopBar } from "./chrome";
 import { Hero, cx } from "./ui";
 import { SHEET_TAB_OVERLAP, SheetTab } from "./sheet-tab";
+import { useV } from "@/lib/variant";
 import "@/app/campaign.css";
 import "@/app/flow.css";
 
@@ -35,6 +36,8 @@ export function Outcome({ tone, obj, icon, title, body, sheetTitle, sheet, actio
   art?: string;
   sheetTitle?: string; sheet?: ReactNode; actions?: ReactNode; bar?: boolean; barTitle?: string; onBack?: () => void;
 }) {
+  const isB = useV() === "b";
+  if (isB && !art) return <OutcomeB {...{ obj, icon, title, body, sheetTitle, sheet, actions, bar, barTitle, onBack }} />;
   const words = (
     <div className={cx("px-5", art && "fl-art-words")}>
       {!art && <Obj obj={obj} icon={icon} size={104} className="fl-obj -ml-1 mb-5" />}
@@ -64,6 +67,44 @@ export function Outcome({ tone, obj, icon, title, body, sheetTitle, sheet, actio
           <SheetTab><h2 className="text-[18px] font-semibold tracking-[-0.01em]">{sheetTitle}</h2></SheetTab>
           <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-5 pt-2 pb-4">{sheet}</div>
           {actions && <div className="flex flex-col gap-3 px-5 pt-3 pb-12">{actions}</div>}
+        </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Variation B's outcome: no lit stage and no folder-tab cut. The page stays one colour; the object and the words sit
+ * at the top, then a plain section with a hairline above its title holds what comes next, and the action sits at the
+ * bottom. The object carries the tone, so the screen doesn't need a coloured glow to say it.
+ */
+function OutcomeB({ obj, icon, title, body, sheetTitle, sheet, actions, bar, barTitle, onBack }: {
+  obj?: string; icon?: LucideIcon; title: ReactNode; body: ReactNode; sheetTitle?: string; sheet?: ReactNode; actions?: ReactNode;
+  bar?: boolean; barTitle?: string; onBack?: () => void;
+}) {
+  const words = (
+    <div className="px-5">
+      <Obj obj={obj} icon={icon} size={88} className="fl-obj -ml-1 mb-5" />
+      <h1 className="max-w-[320px] text-[28px] leading-[1.1] font-semibold tracking-[-0.03em] text-balance">{title}</h1>
+      <p className="mt-2.5 max-w-[330px] text-[15px] leading-[1.45] text-muted">{body}</p>
+    </div>
+  );
+  return (
+    <div className="b-outcome absolute inset-0 flex flex-col">
+      {bar ? <TopBar title={barTitle} onBack={onBack} /> : <div style={{ height: "calc(var(--safe-top) + 24px)" }} />}
+      {sheet ? (
+        <>
+          <div className="shrink-0 pt-4 pb-7">{words}</div>
+          <div className="b-sec-head mx-5"><h2 className="text-[17px] font-semibold tracking-[-0.01em]">{sheetTitle}</h2></div>
+          <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-5 pt-1 pb-4">{sheet}</div>
+          {actions && <div className="flex flex-col gap-3 px-5 pt-3 pb-12">{actions}</div>}
+        </>
+      ) : (
+        <>
+          <div className="flex-1" />
+          {words}
+          <div className="flex-[1.4]" />
+          {actions && <div className="flex flex-col gap-3 px-5 pb-12">{actions}</div>}
         </>
       )}
     </div>

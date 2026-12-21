@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons";
 import { ME, leaderboardFor, myRank, type BoardRow, type Challenge } from "@/lib/data";
 import { cx } from "./ui";
 

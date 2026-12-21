@@ -1,0 +1,245 @@
+/* ───────── Variation B: the redesign proposal (lib/variant.ts) ─────────
+   Everything here is scoped to html[data-v="b"], so Variation A is untouched. Reasons for each choice:
+   docs/variation-b-rationale.md */
+
+/* B screens swap in on mount: hide the first (A) paint until then */
+html[data-v="b"]:not([data-vready]) body { visibility: hidden; }
+
+/* Type: Geist (or Inter Tight, from the shake sheet) for the UI, Instrument Serif for big numbers */
+html[data-v="b"] { --font-gilroy: var(--font-geist); --font-display: var(--font-instrument); }
+html[data-v="b"][data-bfont="inter"] { --font-gilroy: var(--font-inter-tight); }
+html[data-v="b"] body { font-feature-settings: "ss01", "cv11"; letter-spacing: -0.006em; }
+/* the serif is lighter than Gloock: let it run bigger and never fake-bold it */
+html[data-v="b"] .v-display { font-weight: 400 !important; letter-spacing: -0.02em; }
+
+/* ── motion: press response on everything tappable, scroll reveals, content swaps. Quick, no bounce. ── */
+html[data-v="b"] { --b-ease: cubic-bezier(.23, 1, .32, 1); --b-line: color-mix(in srgb, var(--v-ink) 10%, transparent); --b-fill: color-mix(in srgb, var(--v-ink) 7%, transparent); }
+.b-press { transition: transform .18s var(--b-ease), background-color .2s, opacity .2s; -webkit-tap-highlight-color: transparent; }
+.b-press:active { transform: scale(.96); }
+.b-reveal { opacity: 0; transform: translateY(14px); transition: opacity .55s var(--b-ease) var(--d, 0ms), transform .55s var(--b-ease) var(--d, 0ms); }
+.b-reveal-on { opacity: 1; transform: none; }
+.b-swap { animation: b-swap .35s var(--b-ease); }
+@keyframes b-swap { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .b-reveal { opacity: 1; transform: none; transition: none; }
+  .b-swap { animation: none; }
+  .b-press:active { transform: none; }
+}
+
+/* ── ground and type ── */
+.b-ground { background: var(--v-bg); }
+.b-h2 { font-size: 22px; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; display: flex; align-items: center; gap: 8px; }
+.b-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; font-size: 12px; font-weight: 600; letter-spacing: 0; background: var(--b-fill); box-shadow: inset 0 0 0 1px var(--b-line); color: var(--v-ink); }
+.b-foot { text-align: center; padding: 36px 20px 28px; font-size: 13px; color: var(--v-muted, color-mix(in srgb, var(--v-ink) 55%, transparent)); }
+
+/* ── icon chips: own fill + hairline, so the glyph holds contrast on any picture ── */
+.b-chip { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 99px; color: var(--v-ink);
+  background: color-mix(in srgb, var(--v-surface) 72%, transparent); box-shadow: inset 0 0 0 1px var(--b-line); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+.b-chip-dot { position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 99px; background: var(--v-pink); box-shadow: 0 0 0 2px var(--v-surface); }
+.b-avatar { display: block; border-radius: 99px; box-shadow: 0 0 0 1px var(--b-line), 0 0 0 3px color-mix(in srgb, var(--v-surface) 70%, transparent); }
+.b-avatar img { display: block; }
+
+/* ── segmented switch (replaces the folder tab cut) ── */
+.b-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 99px; background: var(--b-fill); box-shadow: inset 0 0 0 1px var(--b-line); }
+.b-seg-opt { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 99px; font-size: 13.5px; font-weight: 600; color: color-mix(in srgb, var(--v-ink) 60%, transparent); transition: color .28s cubic-bezier(.23, 1, .32, 1); }
+.b-seg-opt:active { transform: scale(.97); transition: transform .1s; }
+.b-seg-icon { display: inline-grid; place-items: center; }
+.b-seg-on { color: var(--v-bg); }
+/* one pill, moved by transform on the compositor: a quick ease-out, no spring frames to wade through */
+.b-seg-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 99px; background: var(--v-ink); will-change: transform; pointer-events: none; }
+.b-seg-thumb[data-ready] { transition: transform .26s cubic-bezier(.32, .72, 0, 1), width .26s cubic-bezier(.32, .72, 0, 1); }
+.b-seg-opt { z-index: 1; }
+.b-seg-count { font-size: 12px; opacity: .6; }
+
+/* ── banner: swipeable cards with the next one peeking in ── */
+.b-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 20px; scroll-padding: 0 20px; overscroll-behavior-x: contain; }
+.b-slide { position: relative; flex: 0 0 calc(100% - 52px); height: 196px; scroll-snap-align: start; border-radius: 24px; padding: 18px 18px 16px; overflow: hidden; isolation: isolate;
+  background: var(--v-surface); box-shadow: inset 0 0 0 1px var(--b-line); color: #fff; transition: transform .45s var(--b-ease), opacity .45s; }
+.b-slide:not([data-on]) { transform: scale(.97); opacity: .7; }
+.b-slide-cash { background: #131315; }
+.b-slide-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.b-slide:not(.b-slide-cash):not(.b-slide-ink)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(8 8 10 / .86), rgb(8 8 10 / .35) 70%, transparent); }
+.b-slide-ink { color: #111; }
+.b-slide-ink::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(255 255 255 / .82), rgb(255 255 255 / .3) 70%, transparent); }
+.b-pill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 15px; border-radius: 99px; background: #fff; color: #0a0a0b; font-size: 14px; font-weight: 600; }
+.b-slide-ink .b-pill { background: #0a0a0b; color: #fff; }
+.b-dot { width: 6px; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--v-ink) 25%, transparent); transition: width .3s var(--b-ease), background-color .3s; }
+.b-dot[data-on] { width: 18px; background: var(--v-ink); }
+
+/* ── needs-you rows: the action is a button, not a chevron ── */
+.b-todo { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 20px; background: var(--v-surface); box-shadow: inset 0 0 0 1px var(--b-line); }
+.b-todo-cta { flex-shrink: 0; height: 34px; padding: 0 14px; display: inline-grid; place-items: center; border-radius: 99px; background: var(--v-ink); color: var(--v-bg); font-size: 13.5px; font-weight: 600; }
+
+/* ── upcoming challenge cards ── */
+.b-badge { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; color: #fff; background: rgb(0 0 0 / .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+/* ── payout ── */
+.b-stage { position: relative; }
+.b-link { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 6px; font-weight: 600; color: var(--v-ink); opacity: .78; }
+.b-cta { display: flex; width: 100%; align-items: center; justify-content: center; gap: 9px; height: 56px; border-radius: 99px; background: var(--v-ink); color: var(--v-bg); font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; }
+.b-cta:disabled { opacity: .4; }
+/* Payout's three sections: the money sheet, the earnings band, then Needs you. The sheets are flat; the band draws the cut
+   between them itself (EarnedBand in payout-b.tsx): slim at the sides, swelling round the total, rounding into the screen
+   edges. Each cut is one plain 1px line */
+.b-sheet-top { background: var(--v-bg); padding-bottom: 4px; }
+.b-sheet-bottom { position: relative; background: var(--v-bg); }
+.b-sheet-bottom > div:first-child, .b-sheet-bottom > section:first-child > div:first-child { padding-top: 12px !important; } /* over the title's own pt-9 */
+/* lifetime earnings, on one line with the total centred. Nothing in it is tappable */
+.b-earned { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+  padding: 0 20px; background: var(--v-surface); }
+/* the light comes only from below: a soft blurred gradient of the card's colour rising from the lower cut */
+.b-earned::before { content: ""; position: absolute; inset: 0 -30px; z-index: 0; pointer-events: none; filter: blur(14px);
+  background: radial-gradient(60% 80% at 50% calc(100% - 14px), color-mix(in srgb, var(--tint) 50%, transparent), color-mix(in srgb, var(--tint) 20%, transparent) 45%, transparent 80%); }
+.b-earned > * { position: relative; z-index: 2; }
+.b-earned > .b-earned-cut { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: visible; }
+.b-cut-fill { fill: var(--v-bg); }
+.b-cut-line { fill: none; stroke: var(--b-line); stroke-width: 1; }
+/* the lifetime figure in a tight grotesque, not the card's serif: it reads as a stat, so it never looks like a second balance */
+.b-earned-amt { font-family: var(--font-inter-tight), sans-serif; font-size: 23px; font-weight: 600; line-height: 1; letter-spacing: -.04em; }
+/* the second action beside the main one: same size, quieter (Withdraw next to Spend) */
+.b-cta-soft { display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 99px; background: var(--b-fill); box-shadow: inset 0 0 0 1px var(--b-line); color: var(--v-ink); font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.b-cta-soft:disabled { opacity: .4; }
+.b-row { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 20px; background: var(--v-surface); box-shadow: inset 0 0 0 1px var(--b-line); }
+.b-job { padding: 16px; border-radius: 22px; background: var(--v-surface); box-shadow: inset 0 0 0 1px var(--b-line); position: relative; overflow: hidden; }
+.b-job-cta { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 44px; border-radius: 99px; background: var(--v-ink); color: var(--v-bg); font-size: 14.5px; font-weight: 600; }
+.b-job-soft { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 16px; border-radius: 99px; background: var(--b-fill); box-shadow: inset 0 0 0 1px var(--b-line); font-size: 14px; font-weight: 600; }
+.b-day { padding: 4px 4px 8px; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; color: color-mix(in srgb, var(--v-ink) 50%, transparent); }
+.b-list { border-radius: 20px; background: var(--v-surface); box-shadow: inset 0 0 0 1px var(--b-line); overflow: hidden; }
+.b-tx { display: flex; width: 100%; align-items: center; gap: 12px; padding: 13px 14px; }
+.b-tx + .b-tx { border-top: 1px solid var(--b-line); }
+.b-tx:active { transform: none; background: var(--b-fill); }
+
+.b-toggle { position: relative; flex-shrink: 0; width: 50px; height: 30px; border-radius: 99px; background: color-mix(in srgb, var(--v-ink) 18%, transparent); transition: background-color .22s; }
+.b-toggle i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 99px; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .3); transition: transform .28s var(--b-ease); }
+.b-toggle[data-on] { background: var(--v-brand, #9dff3a); }
+.b-toggle[data-on] i { transform: translateX(20px); }
+
+/* ── folder tabs in B: a full-width switch, and the panel loses its tint ── */
+.b-seg-full { display: flex; width: 100%; }
+.b-seg-full .b-seg-opt { flex: 1; justify-content: center; height: 40px; font-size: 14.5px; }
+html[data-v="b"] .ft-panel { background: none !important; border-radius: 0; }
+
+/* ── profile ── */
+.b-pf-hero { position: relative; height: 430px; overflow: hidden; isolation: isolate; }
+.b-pf-photo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.b-pf-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / .45), transparent 22%, transparent 45%, var(--v-bg) 100%); }
+.b-pf-name { position: absolute; left: 20px; right: 20px; bottom: 8px; color: #fff; }
+[data-mode="light"] .b-pf-name { color: var(--v-ink); }
+.b-chip-wrap > * { width: 40px; height: 40px; border-radius: 99px; background: color-mix(in srgb, var(--v-surface) 72%, transparent); box-shadow: inset 0 0 0 1px var(--b-line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.b-ghost { display: inline-flex; align-items: center; height: 36px; padding: 0 15px; border-radius: 99px; font-size: 14px; font-weight: 600; background: rgb(255 255 255 / .14); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.b-stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 18px 0 4px; border-top: 1px solid var(--b-line); margin-top: 18px; }
+.b-stats > div + div { padding-left: 16px; border-left: 1px solid var(--b-line); }
+.b-next { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 22px; background: var(--v-surface); box-shadow: inset 0 0 0 1px var(--b-line); width: calc(100% - 40px); }
+.b-bar { display: block; height: 6px; border-radius: 99px; background: var(--b-fill); overflow: hidden; }
+.b-bar i { display: block; height: 100%; border-radius: inherit; background: var(--v-ink); transition: width .8s var(--b-ease); }
+
+/* milestone pins: enamel discs with a coloured rim; a locked one shows how far you are as its ring */
+.b-pin { --pin: 64px; position: relative; display: grid; place-items: center; width: var(--pin); height: var(--pin); flex-shrink: 0; }
+.b-pin[data-big] { --pin: 120px; }
+.b-pin-ring { position: absolute; inset: 0; border-radius: 99px; background: conic-gradient(var(--hue) calc(var(--pct) * 360deg), var(--b-fill) 0); }
+.b-pin:not([data-locked]) .b-pin-ring { background: conic-gradient(from 200deg, color-mix(in srgb, var(--hue) 55%, #fff), var(--hue), color-mix(in srgb, var(--hue) 60%, #000), var(--hue), color-mix(in srgb, var(--hue) 55%, #fff)); }
+.b-pin-face { position: absolute; inset: 4px; display: grid; place-items: center; border-radius: 99px; color: #fff;
+  background: radial-gradient(80% 80% at 30% 25%, color-mix(in srgb, var(--hue) 80%, #fff), var(--hue) 45%, color-mix(in srgb, var(--hue) 55%, #000));
+  box-shadow: inset 0 2px 3px rgb(255 255 255 / .45), inset 0 -4px 8px rgb(0 0 0 / .3); }
+.b-pin[data-big] .b-pin-face { inset: 6px; }
+.b-pin[data-locked] .b-pin-face { background: var(--v-surface); color: color-mix(in srgb, var(--v-ink) 45%, transparent); box-shadow: inset 0 0 0 1px var(--b-line); }
+.b-pin-lock { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 99px; background: var(--v-ink); color: var(--v-bg); }
+
+/* past work posters */
+.b-poster { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; color: #fff; text-align: left; box-shadow: inset 0 0 0 1px var(--b-line); }
+.b-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.b-poster::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgb(0 0 0 / .78)); }
+.b-poster-rank { position: absolute; z-index: 1; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: rgb(0 0 0 / .5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.b-poster-foot { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 11px; }
+
+/* Campaign card payout as a sticker that wraps round the card's right edge, as if it comes from the back of the card.
+   It sits straight, clear of the card's bottom; its bottom-left corner peels up. Physical light only: a soft shadow on
+   the free edges, and shading where it bends over the right edge. */
+.b-sticker { flex-shrink: 0; align-self: flex-end; margin-bottom: 9px; filter: drop-shadow(-1px 2px 2px rgb(0 0 0 / .35)) drop-shadow(-3px 3px 6px rgb(0 0 0 / .2)); }
+.b-sticker-in { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 1px;
+  padding: 5px 14px 6px 20px; border-radius: 9px 0 0 0; color: #0e0e10;
+  /* glossy vinyl: a cool white face, one hard specular streak across it, a bright lip along the top,
+     and the bend darkening where it turns over the card's right edge */
+  background:
+    linear-gradient(to left, rgb(0 0 0 / .2), rgb(0 0 0 / .05) 4px, transparent 9px),
+    linear-gradient(108deg, transparent 38%, #fff 41%, #fff 47%, rgb(255 255 255 / .35) 50%, transparent 58%),
+    linear-gradient(180deg, #f6f7f9 0%, #e4e7eb 52%, #d3d7dd 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / .08);
+  /* the peeled corner: cut away the bottom-left, then fold it back over the label */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+.b-sticker-in::after { content: ""; position: absolute; left: 0; bottom: 0; width: 12px; height: 12px;
+  border-top-right-radius: 4px;
+  background: linear-gradient(45deg, transparent 50%, #a4a7ad 50%, #cfd2d7 68%, #eceef1 100%);
+  box-shadow: 1px -1px 2px rgb(0 0 0 / .22); }
+.b-sticker-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; letter-spacing: .01em; color: rgb(18 18 18 / .6); }
+/* boosted: the brand raised the payout. Green with an up arrow, the money-went-up colour (red and pink read as a loss);
+   a deep green so it holds 5.5:1 on the sticker face */
+.b-sticker-label[data-boost] { gap: 2px; color: #08733b; font-weight: 700; }
+.b-sticker-amt { font-family: var(--font-inter-tight), sans-serif; font-size: 19px; font-weight: 700; line-height: 1; letter-spacing: -.035em; }
+
+/* Campaign card text in B: one family (Gilroy) in three steps, money in Inter Tight on the sticker. Weight does the
+   ranking: title 600, everything else 500 and quieter. Sizes: 19 money, 15 title, 13 meta, 12 the small labels. */
+.b-cc-title { font-size: 15px; line-height: 1.25; font-weight: 600; letter-spacing: -.01em; }
+.b-cc-meta { font-size: 13px; line-height: 1.2; font-weight: 500; color: color-mix(in srgb, var(--v-ink) 62%, transparent); }
+.b-cc-stage { color: var(--v-ink); }
+
+/* the reminder bell on an upcoming card: same glass as the chip beside it; set = solid white with a check */
+.b-bell { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 99px; color: #fff;
+  background: rgb(0 0 0 / .55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: background .2s, color .2s; }
+.b-bell[data-on] { background: #fff; color: #0b0b0c; }
+.b-bell::after { content: ""; position: absolute; inset: -8px; } /* 44px tap area */
+.b-bell { position: relative; }
+
+/* No folder-tab cuts and no lit gradient blocks in B: a section begins with a hairline over its title, and a hero
+   card is a plain dark panel. The 3D object or the content carries the moment instead of a coloured glow. */
+html[data-v="b"] .b-sec-head { padding: 18px 0 10px; border-top: 1px solid var(--b-line); }
+html[data-v="b"] .v-hero::before, html[data-v="b"] .v-aura::before, html[data-v="b"] .fl-glow { display: none; }
+html[data-v="b"] :is(.v-hero, .v-aura):not(.v-aura-bleed):not(.fl-art) { background: #161618; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07); }
+
+/* Home banner, full bleed (B · banner = Full): the top ~40% of the screen is one painting, edge to edge and under
+   the status bar. A light scrim at the top keeps the header readable; the bottom dissolves into the page colour,
+   so the banner has no edge. Swipe for the next; dots sit at the bottom right. */
+.b-hero { position: relative; height: calc(var(--safe-top) + 330px); color: #fff; }
+.b-hero-head { position: absolute; inset: 0 0 auto; z-index: 2; pointer-events: none; }
+.b-hero-head > * { pointer-events: auto; }
+/* the wordmark and avatar hold on bright paintings too */
+.b-hero-head .solo-wm-white { filter: drop-shadow(0 1px 6px rgb(0 0 0 / .45)); }
+.b-hero-head .b-avatar { box-shadow: 0 0 0 2px rgb(0 0 0 / .35), 0 2px 10px rgb(0 0 0 / .35); border-radius: 99px; }
+.b-hero-head .b-chip { color: #fff; background: rgb(0 0 0 / .42); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.b-hero-rail { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+.b-hero-slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: start; overflow: hidden; isolation: isolate; }
+.b-hero-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 6s var(--b-ease); }
+.b-hero-slide[data-on] .b-hero-img { transform: scale(1); }
+.b-hero-slide::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(0 0 0 / .72) 0, rgb(0 0 0 / .5) 16%, rgb(0 0 0 / .12) 30%, rgb(0 0 0 / 0) 40%,
+    color-mix(in srgb, var(--v-bg) 55%, transparent) 62%, color-mix(in srgb, var(--v-bg) 92%, transparent) 86%, var(--v-bg) 100%); }
+/* a light painting (the Hyperlocal map) dissolves sooner, so white words still hold on it */
+.b-hero-slide[data-light]::after { background: linear-gradient(180deg, rgb(0 0 0 / .72) 0, rgb(0 0 0 / .5) 16%, rgb(0 0 0 / .14) 30%, rgb(0 0 0 / .08) 36%,
+  color-mix(in srgb, var(--v-bg) 72%, transparent) 56%, color-mix(in srgb, var(--v-bg) 95%, transparent) 80%, var(--v-bg) 100%); }
+.b-hero-copy { position: absolute; inset: auto 20px 18px; display: flex; flex-direction: column; color: var(--v-ink); }
+.b-hero-copy .b-pill { background: var(--v-ink); color: var(--v-bg); }
+.b-hero-dots { position: absolute; right: 20px; bottom: 30px; z-index: 2; display: flex; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .b-hero-img { transition: none; transform: none; } }
+/* glow icons in a switch: full strength when picked, dimmed when not, the glow kept inside the pill */
+.b-seg-obj { display: grid; place-items: center; width: 26px; height: 26px; margin: -4px 0; }
+.b-seg-obj img { width: 26px; height: 26px; object-fit: contain; }
+.b-seg-obj img { transition: opacity .2s, transform .26s cubic-bezier(.32, .72, 0, 1); }
+.b-seg-obj:not([data-on]) img { opacity: .6; filter: saturate(.8); transform: scale(.9); }
+/* Dark mode: the pill takes the colour of the picked option's glow icon (ember for the fire, green for the handshake, gold
+   for the rank medal), a deep gradient lit from the top, so the neon reads on a dark ground instead of washing out on
+   white. */
+html[data-mode="dark"] .b-seg-thumb[data-obj] {
+  background: radial-gradient(130% 150% at 50% -10%, color-mix(in srgb, var(--t) 52%, #1d1d20) 0%, color-mix(in srgb, var(--t) 20%, #111113) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px color-mix(in srgb, var(--t) 38%, transparent), 0 2px 10px rgb(0 0 0 / .35); }
+html[data-mode="dark"] .b-seg-thumb[data-obj="challenge"] { --t: #ff6a1f; }
+html[data-mode="dark"] .b-seg-thumb[data-obj="paid-collab"] { --t: #3fcf7e; }
+html[data-mode="dark"] .b-seg-thumb[data-obj="rank"] { --t: #f2b33a; }
+html[data-mode="dark"] .b-seg-on[data-tinted] { color: var(--v-ink); }
+/* a glow icon on a white button: deepened like the switch pill, so the neon reads on a light ground */
+.b-cta-obj { width: 26px; height: 26px; margin: -4px 0; object-fit: contain; }
+html[data-mode="dark"] .b-cta .b-cta-obj { filter: brightness(.9) saturate(1.3) contrast(1.1); }
+/* the list swap under a switch: a short slide from the side the pill moved to */
+.b-tab-in { animation: b-tab-in .24s cubic-bezier(.32, .72, 0, 1) both; }
+@keyframes b-tab-in { from { opacity: 0; transform: translate3d(var(--dx, 0), 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .b-seg-thumb[data-ready] { transition: none; } .b-tab-in { animation-name: b-fade-in; } }
+@keyframes b-fade-in { from { opacity: 0; } }

@@ -2,13 +2,18 @@
 
 import { useState, type ReactNode } from "react";
 import "@/app/submissions.css";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "@/components/icons";
 import { AnimatePresence, InfoSheet } from "@/components/kit";
 import { ChallengeCard } from "@/components/challenge-card";
 import { Empty, Page } from "@/components/flow";
 import { Button, Chip, SoftButton } from "@/components/ui";
 import { CLOSED } from "@/lib/data";
 import { useChallenges, useDemo, useSceneUi } from "@/lib/demo";
+import { useV } from "@/lib/variant";
+import { Reveal, Segmented } from "@/components/b/b-ui";
+import { UpcomingCard } from "@/components/b/home-b";
+import { UPCOMING } from "@/lib/b-data";
+import { useEffect } from "react";
 
 const SORTS = ["Newest", "Pays most", "Ending soon"] as const;
 const FORMATS = ["Any", "face", "no face"] as const;
@@ -29,6 +34,54 @@ export default function AllChallenges() {
     .filter((c) => `${c.brand} ${c.title}`.toLowerCase().includes(q.trim().toLowerCase()) && (format === "Any" || c.formats.includes(format)) && c.maxPayout >= pay)
     .sort((a, b) => (sort === "Pays most" ? b.maxPayout - a.maxPayout : sort === "Ending soon" ? a.daysLeft - b.daysLeft : 0));
   const reset = () => { setQ(""); setFormat("Any"); setPay(0); setSort("Newest"); };
+  // Variation B: open and upcoming in one switch, and the common filters as chips you can see without opening a sheet
+  const v = useV();
+  const [view, setView] = useState<"open" | "upcoming">("open");
+  useEffect(() => { if (new URLSearchParams(location.search).get("show") === "upcoming") setView("upcoming"); }, []);
+  const soon = UPCOMING.filter((u) => `${u.brand} ${u.title}`.toLowerCase().includes(q.trim().toLowerCase()));
+  if (v === "b") return (
+    <>
+      <Page title="All challenges">
+        <div className="px-5 pt-2">
+          <label className="field flex h-12 items-center gap-2.5 px-4">
+            <Search size={18} className="text-muted" />
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search brands" aria-label="Search challenges" className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden" />
+            {q && <button onClick={() => setQ("")} aria-label="Clear search" className="-mr-2 grid size-9 place-items-center text-muted"><X size={17} /></button>}
+          </label>
+          <div className="pt-4"><Segmented value={view} onChange={setView} className="b-seg-full" options={[{ id: "open", label: "Open now", count: list.length }, { id: "upcoming", label: "Upcoming", count: soon.length }]} /></div>
+        </div>
+        {view === "open" && (
+          <div className="no-scrollbar flex gap-2 overflow-x-auto px-5 pt-4">
+            <Chip on={sort === "Pays most"} onClick={() => setSort(sort === "Pays most" ? "Newest" : "Pays most")} className="shrink-0">Pays most</Chip>
+            <Chip on={sort === "Ending soon"} onClick={() => setSort(sort === "Ending soon" ? "Newest" : "Ending soon")} className="shrink-0">Ending soon</Chip>
+            <Chip on={format === "no face"} onClick={() => setFormat(format === "no face" ? "Any" : "no face")} className="shrink-0">No face</Chip>
+            <Chip on={pay === 8000} onClick={() => setPay(pay === 8000 ? 0 : 8000)} className="shrink-0">₹8,000+</Chip>
+            <Chip on={false} onClick={() => setOpen(true)} className="shrink-0"><SlidersHorizontal size={14} /> More</Chip>
+          </div>
+        )}
+        <div key={view} className="b-swap flex flex-col gap-3 px-5 pt-4">
+          {view === "open" ? (
+            list.length === 0 ? <Empty obj="challenge" title={q ? `Nothing for “${q}”` : "No challenges right now"} body={all.length ? "Try another brand, or clear your filters." : "New ones open every Monday."} action={all.length > 0 && <SoftButton onClick={reset}>Show all challenges</SoftButton>} />
+              : list.map((c, i) => <Reveal key={c.id} delay={Math.min(i, 4) * 50}><ChallengeCard c={c} /></Reveal>)
+          ) : (
+            soon.length === 0 ? <Empty obj="challenge" title={`Nothing upcoming for “${q}”`} body="Try another brand." />
+              : soon.map((u, i) => <Reveal key={u.id} delay={i * 50}><UpcomingCard u={u} /></Reveal>)
+          )}
+        </div>
+      </Page>
+      <AnimatePresence>
+        {open && (
+          <InfoSheet key="f" title="Filters" onClose={() => setOpen(false)}>
+            <Group label="Sort by">{SORTS.map((s) => <Chip key={s} on={sort === s} onClick={() => setSort(s)}>{s}</Chip>)}</Group>
+            <Group label="Show your face">{FORMATS.map((s) => <Chip key={s} on={format === s} onClick={() => setFormat(s)}>{s === "face" ? "Yes" : s === "no face" ? "No" : s}</Chip>)}</Group>
+            <Group label="Earn up to">{PAYS.map(([l, v]) => <Chip key={l} on={pay === v} onClick={() => setPay(v)}>{l}</Chip>)}</Group>
+            <Button block className="mt-7" onClick={() => setOpen(false)}>Show {list.length} challenge{list.length === 1 ? "" : "s"}</Button>
+            {on > 0 && <SoftButton block className="mt-3" onClick={reset}>Clear all</SoftButton>}
+          </InfoSheet>
+        )}
+      </AnimatePresence>
+    </>
+  );
   return (
     <>
       <Page title="All challenges">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronRight } from "@/components/icons";
 import { num } from "@/lib/data";
 import { openCard, openDeal, useDemo } from "@/lib/demo";
 import { PLANS, choosesInstead, dealPrice, isPerk, isPlan, nextPick, offerById, type Coupon, type Deal, type Gear, type Offer, type Plan, type ScratchCard } from "@/lib/rewards";
@@ -69,7 +69,7 @@ export function RewardRoom({ onChoose, onHow, title, action, top }: { onChoose: 
     { key: "next", kind: "next" },
   ];
   const [at, setAt] = useState(0);
-  const [armed, setArmed] = useState(false); // the card on stage is close and can be scratched
+  const [armed, setArmed] = useState(false); // the card on stage is held still and can be scratched
   const [burst, setBurst] = useState<{ key: string; tone: "gold" | "silver" } | null>(null);
   const i = Math.min(at, items.length - 1);
   const drag = useRef<{ x: number; moved: boolean } | null>(null);
@@ -86,14 +86,21 @@ export function RewardRoom({ onChoose, onHow, title, action, top }: { onChoose: 
   }, []);
   const go = (n: number) => { setArmed(false); setAt(Math.max(0, Math.min(items.length - 1, n))); };
 
-  const down = (e: PointerEvent) => { drag.current = e.timeStamp < settle.current ? { x: e.clientX, moved: true } : { x: e.clientX, moved: false }; };
-  const move = (e: PointerEvent) => { if (e.buttons && drag.current && Math.abs(e.clientX - drag.current.x) > 8) drag.current.moved = true; };
+  // Two modes, so a swipe never scratches and a scratch never swipes. Browsing: a finger anywhere, the card included, only
+  // swipes the room; the cards move as a swipe lands, as they always have. A tap on the sealed card holds it still in its
+  // place; only then does the foil take the finger. A tap anywhere else lets it go again.
+  const down = (e: PointerEvent) => {
+    if (e.timeStamp < settle.current) { drag.current = { x: e.clientX, moved: true }; return; }
+    // the held card's foil keeps its own finger (StageFoil); a touch anywhere else lets it go
+    if (armed && !(e.target as Element).closest?.('.rr-card[data-pos="on"]')) setArmed(false);
+    drag.current = { x: e.clientX, moved: armed };
+  };
+  const move = (e: PointerEvent) => { const g = drag.current; if (g && e.buttons && !armed && Math.abs(e.clientX - g.x) > 8) g.moved = true; };
   const up = (e: PointerEvent) => {
     const g = drag.current;
-    if (!g) return;
+    if (!g || armed || e.timeStamp < settle.current) return;
     const dx = e.clientX - g.x;
-    if (e.timeStamp < settle.current) return;
-    if (Math.abs(dx) > 36) go(i + (dx < 0 ? 1 : -1));
+    if (g.moved && Math.abs(dx) > 36) go(i + (dx < 0 ? 1 : -1));
   };
   const sealed = (it: Item) => (it.kind === "gold" ? !it.c.open : it.kind === "silver" && !it.x.open && !picks);
   const reveal = (it: Item) => {
@@ -119,7 +126,7 @@ export function RewardRoom({ onChoose, onHow, title, action, top }: { onChoose: 
   const cta = on.kind === "gold" ? prizeWords(on.c.prize).cta : undefined;
   return (
     <div>
-      <div ref={root} className="rr" data-head={title ? "" : undefined} data-top={top || undefined} data-rising={shut || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onKeyDown={key}
+      <div ref={root} className="rr" data-head={title ? "" : undefined} data-top={top || undefined} data-rising={shut || undefined} data-armed={armed || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onKeyDown={key}
         role="group" aria-roledescription="carousel" aria-label="Your scratch cards">
         <div className="rr-clip">
         <div className="rr-scene">
@@ -136,7 +143,7 @@ export function RewardRoom({ onChoose, onHow, title, action, top }: { onChoose: 
                   <span className="rr-face">
                     <span className="rr-inside">{it.kind === "gold" ? <PrizeFace p={it.c.prize} /> : it.kind === "silver" ? <DealFace x={it.x} /> : <NextFace views={d.views} />}</span>
                     {/* the foil stays mounted for the moment it lifts away */}
-                    {it.kind !== "next" && (s || burst?.key === it.key) && <StageFoil size={176} tone={tone} armed={armed && o === 0} gone={!s} onEnough={() => reveal(it)} />}
+                    {it.kind !== "next" && (s || burst?.key === it.key) && <StageFoil size={176} r={12} tone={tone} armed={armed && o === 0} gone={!s} onEnough={() => reveal(it)} />}
                     {s && o === 0 && !armed && <span className="rr-shine" />}
                   </span>
                 </span>
@@ -200,7 +207,7 @@ export function RewardFan() {
       <span className="rf-cards" aria-hidden>
         {([["l", left], ["r", right], ["on", front]] as const).map(([pos, h]) => (
           <span key={pos} className="rf-card" data-pos={pos} data-won={(h && !shut(h)) || undefined}>
-            {h && shut(h) ? <Foil size={176} tone={h.kind} edge /> : <span className="rr-inside">{pos === "on" ? <NextFace views={d.views} /> : h ? <PeekFace h={h} /> : <span className="rr-next rf-none"><svg viewBox="50 19 20 24" width={44} height={53}><path d={BOLT} /></svg></span>}</span>}
+            {h && shut(h) ? <Foil size={176} r={12} tone={h.kind} edge /> : <span className="rr-inside">{pos === "on" ? <NextFace views={d.views} /> : h ? <PeekFace h={h} /> : <span className="rr-next rf-none"><svg viewBox="50 19 20 24" width={44} height={53}><path d={BOLT} /></svg></span>}</span>}
           </span>
         ))}
       </span>
@@ -349,7 +356,9 @@ function Prism() {
 function Room() {
   return (
     <>
-      {["back", "ceil", "wall-l", "wall-r"].map((k) => <i key={k} className={`rr-p rr-${k}`} aria-hidden />)}
+      {["back", "wall-l", "wall-r"].map((k) => <i key={k} className={`rr-p rr-${k}`} aria-hidden />)}
+      {/* the same light runs overhead: the ceiling mirrors the floor, so the room glows above and below the card */}
+      <i className="rr-p rr-ceil" aria-hidden><Prism /></i>
       <i className="rr-p rr-floor" aria-hidden><Prism /></i>
       <i className="rr-p rr-shade" aria-hidden />
       {DUST.map((m, k) => <i key={k} className="rr-mote" style={m} aria-hidden />)}

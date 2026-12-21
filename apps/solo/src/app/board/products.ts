@@ -57,6 +57,15 @@ export const PRODUCTS: Product[] = [
     kind: "app",
   },
   {
+    id: "solo-b",
+    name: "Solo · Variation B",
+    blurb: "The redesign proposal, same flows",
+    screens: [],
+    url: (path, o) => host(3000) + join(path, { bare: "1", mode: o.mode, brand: o.brand, icons: soloIcons(o.icons), v: "b" }),
+    ready: true,
+    kind: "app",
+  },
+  {
     id: "sck",
     name: "SCK · creator kit",
     blurb: "Bio page, deals, payouts",
@@ -97,3 +106,5 @@ export const PRODUCTS: Product[] = [
     note: "Run `npm run dev:hyperlocal` (port 3002).",
   },
 ];
+// Variation B shows the same screens as Solo; the board's Solo picker drives both phones
+PRODUCTS[1].screens = PRODUCTS[0].screens;

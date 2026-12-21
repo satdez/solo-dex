@@ -1,7 +1,7 @@
 /* Scratch cards (components/scratch.tsx) */
 
 /* sealed, as a small tile: the foil with one slow pass of light when it arrives */
-.sc-tile { position: relative; display: block; width: 158px; height: 158px; overflow: hidden; border-radius: 22px; box-shadow: 0 10px 24px -12px rgb(0 0 0 / .55); }
+.sc-tile { position: relative; display: block; width: 158px; height: 158px; overflow: hidden; border-radius: 11px; box-shadow: 0 10px 24px -12px rgb(0 0 0 / .55); }
 .sc-tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 248 220 / .45); }
 .sc-tile i { position: absolute; inset: -20% -80%; background: linear-gradient(108deg, transparent 44%, rgb(255 255 255 / .55) 50%, transparent 56%); transform: translateX(-60%); animation: sc-pass 1.5s var(--v-ease-in-out) .5s forwards; }
 @keyframes sc-pass { to { transform: translateX(60%); } }
@@ -18,7 +18,7 @@
 @keyframes sc-nudge { 0%, 78%, 100% { transform: none; } 82% { transform: rotate(-1.4deg); } 86% { transform: rotate(1.3deg); } 90% { transform: rotate(-.8deg); } 94% { transform: rotate(.5deg); } }
 
 /* under the foil: dark paper lit in the prize's colour */
-.sc-prize { position: absolute; inset: 1px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 29px; text-align: center; color: #fff; --p: var(--v-sun);
+.sc-prize { position: absolute; inset: 1px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 19px; text-align: center; color: #fff; --p: var(--v-sun);
   background: radial-gradient(90% 70% at 50% 108%, color-mix(in srgb, var(--p) 34%, transparent), transparent), #17171a;
   box-shadow: inset 0 -1px .5px color-mix(in srgb, color-mix(in srgb, var(--p) 65%, #fff) 70%, transparent), inset 0 -6px 8px -5px color-mix(in srgb, var(--p) 55%, transparent),
     inset 0 -27px 30px -24px color-mix(in srgb, var(--p) 60%, transparent), inset 0 0 0 1px rgb(255 255 255 / .12); user-select: none; -webkit-user-select: none; }

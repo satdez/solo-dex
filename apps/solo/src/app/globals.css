@@ -3,6 +3,7 @@
 @import "../vivid/shape.css" layer(components);
 @import "./components.css" layer(components);
 @import "./coin.css" layer(components);
+@import "./b.css" layer(components);
 
 /* Solo app tokens. Screens use only these semantic names (bg-surface, text-muted…) and the component classes,
    all mapped from the shared Vivid tokens (packages/vivid). */

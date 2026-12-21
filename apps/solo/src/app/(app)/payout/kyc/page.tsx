@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import { backTo, goBack, previous } from "@/lib/nav";
 import { Field, Outcome, Page, Timeline, useCountdown } from "@/components/flow";
 import { Steps } from "@/components/motion";

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { HomeIcon, PayoutIcon, SubmissionsIcon } from "./tab-icons";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/icons";
 import { motion } from "motion/react";
 import { SPRING } from "./motion";
 import { cx } from "./ui";

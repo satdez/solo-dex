@@ -4,7 +4,7 @@ import { useIconSrc } from "@/lib/neon-icon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Camera, Check, CheckCircle2, ChevronDown, Download, Link2, Pause, Play, RefreshCw, Share2, Smile, Zap } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Camera, Check, CheckCircle2, ChevronDown, Download, Link2, Pause, Play, RefreshCw, Share2, Smile, Zap } from "@/components/icons";
 import { Scroll, usePinnedBack } from "./chrome";
 import { goBack } from "@/lib/nav";
 import { Button, Card, Instagram, Progress, SoftButton, cx, type Hue } from "./ui";

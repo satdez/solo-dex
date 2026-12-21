@@ -37,5 +37,8 @@ var q=new URLSearchParams(location.search),h=document.documentElement;
 var ic=q.get("icons")||s.icons||"studio";h.dataset.icons=ic==="line"?"line":"studio";
 h.dataset.display=q.get("display")||localStorage.getItem("solo-display")||"${DEFAULT_DISPLAY}";h.dataset.tabbar=q.get("tabbar")||localStorage.getItem("solo-tabbar")||"wide";
 if(q.get("bare")||window.parent!==window)h.dataset.bare="1";
+var v=q.get("v");if(v){window.name=window.name.replace(/solo-v:\\w;?/g,"")+"solo-v:"+v+";"}else{var m=/solo-v:(\\w)/.exec(window.name);v=m?m[1]:(h.dataset.bare?"a":(localStorage.getItem("solo-v")||"b"))}
+h.dataset.v=v==="b"?"b":"a";h.dataset.bfont=q.get("bfont")||localStorage.getItem("solo-bfont")||"geist";h.dataset.bbanner=q.get("bbanner")||localStorage.getItem("solo-bbanner")||"full";
+if(h.dataset.v==="b")setTimeout(function(){h.dataset.vready="1"},1200);
 if(q.get("w"))h.style.setProperty("--frame-w",q.get("w")+"px");
 }catch(e){}})();`;

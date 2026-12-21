@@ -1,12 +1,14 @@
 "use client";
 
-import { Camera, CircleDashed, Gift, Megaphone, MessageCircle, Users, Zap, type LucideIcon } from "lucide-react";
+import { Camera, CircleDashed, Gift, Megaphone, MessageCircle, Users, Zap, type LucideIcon } from "@/components/icons";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { COLLAB_TONE, type PitchBrand } from "@/lib/data";
 import { useDemo } from "@/lib/demo";
 import { useMediaTint } from "./media-tint";
-import { Card, Instagram, cx } from "./ui";
+import { Card, Instagram } from "./ui";
+import { PayoutSticker } from "./challenge-card";
+import { useV } from "@/lib/variant";
 
 const TYPE: Record<string, { icon: LucideIcon; hue: string; pays: string }> = {
   "Paid collab": { icon: Zap, hue: "var(--v-sun)", pays: "Pays" },
@@ -26,18 +28,25 @@ const short = (s: string) => { const x = s.replace(/^collab /, "").replace("in-r
 export function PitchCard({ b }: { b: PitchBrand }) {
   const tint = useMediaTint(b.cover);
   const { href, chat } = useWay(b);
+  const isB = useV() === "b";
+  if (isB) return <PitchCardB b={b} href={href} chat={chat} tint={tint} />;
   const { icon: Icon, hue, pays } = TYPE[b.type];
-  const pill = "absolute top-3 z-[1] flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[13px] font-semibold text-white backdrop-blur-md";
+  const pill = "flex shrink-0 items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[13px] font-semibold text-white backdrop-blur-md";
   return (
     <Link href={href} className="block transition-transform duration-150 ease-out active:scale-[.985]">
       <Card className="v-media pitch-big overflow-hidden" style={tint ? ({ "--media": tint } as CSSProperties) : undefined}>
         <div className="v-media__img relative h-[164px] overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={b.cover} alt="" className="size-full object-cover" />
-          {chat && <span className={cx(pill, "left-3")}><span className="size-[7px] rounded-full" style={{ background: DOT[COLLAB_TONE[chat.status]] }} /> {short(chat.status)}</span>}
-          <span className={cx(pill, "right-3")}><Icon size={14} style={{ color: hue }} /> {b.type}</span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={b.logo} alt="" className="absolute bottom-3 left-3 z-[1] size-11 rounded-full bg-white object-contain p-1.5 ring-2 ring-white/40" />
+          {/* one row along the top, as on challenge cards: the brand and where the chat stands on the left, the deal type on the right */}
+          <div className="absolute inset-x-3 top-3 z-[1] flex items-center justify-between gap-2">
+            <span className="flex min-w-0 items-center gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={b.logo} alt="" className="size-9 shrink-0 rounded-full bg-white object-contain p-1 ring-2 ring-white/40" />
+              {chat && <span className={pill}><span className="size-[7px] rounded-full" style={{ background: DOT[COLLAB_TONE[chat.status]] }} /> {short(chat.status)}</span>}
+            </span>
+            <span className={pill}><Icon size={14} style={{ color: hue }} /> {b.type}</span>
+          </div>
         </div>
         <div className="v-media__body px-4 pt-1 pb-4">
           <div className="flex items-end justify-between gap-3">
@@ -52,6 +61,44 @@ export function PitchCard({ b }: { b: PitchBrand }) {
             {b.makes.map((m) => <span key={m} className="chip v-chip !h-7 !px-2.5 !text-[12px]">{/photo/.test(m) ? <Camera size={12} /> : /stor/.test(m) ? <CircleDashed size={12} /> : <Instagram size={12} />} {m}</span>)}
             <span className="chip v-chip !h-7 !px-2.5 !text-[12px]"><Users size={12} /> {b.followers === "Any size" ? b.followers : `${b.followers} followers`}</span>
           </div>
+        </div>
+      </Card>
+    </Link>
+  );
+}
+
+/**
+ * Variation B's pitch card: the same frame as a challenge card (112px photo, two lines, payout sticker), so the app has
+ * one card. It keeps only what decides "do I pitch?": who (logo, name), what they're after (one line), what you get
+ * (the sticker), and, once you're talking, where it stands (the chip on the photo). The deal type is in the sticker
+ * ("Pays", "You get"); what to make, follower minimums and the rules live in the brand page, and in the chat's
+ * Collab details drawer once you're in.
+ */
+function PitchCardB({ b, href, chat, tint }: { b: PitchBrand; href: string; chat: ReturnType<typeof useWay>["chat"]; tint?: string }) {
+  const value = b.rate === "Apply" ? "Your rate" : b.rate;
+  const label = b.type === "Barter deal" ? "You get" : b.rate === "Apply" ? "Open collab" : "Pays";
+  return (
+    <Link href={href} className="block transition-transform duration-150 ease-out active:scale-[.985]">
+      <Card className="v-media overflow-hidden" style={tint ? ({ "--media": tint } as CSSProperties) : undefined}>
+        <div className="v-media__img relative h-[112px] overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={b.cover} alt="" className="size-full object-cover" />
+          <div className="absolute inset-x-3 top-3 z-[1] flex items-center justify-between gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={b.logo} alt="" className="size-8 shrink-0 rounded-full bg-white object-contain p-1 ring-2 ring-white/40" />
+            {chat && (
+              <span className="flex min-w-0 items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[12px] font-semibold text-white backdrop-blur-md">
+                <span className="size-[7px] shrink-0 rounded-full" style={{ background: DOT[COLLAB_TONE[chat.status]] }} /> <span className="truncate">{short(chat.status)}</span>
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="v-media__body flex h-[64px] items-center gap-3 pl-4">
+          <div className="min-w-0 flex-1">
+            <div className="b-cc-title truncate">{b.brand}</div>
+            <div className="b-cc-meta mt-1 truncate">{b.wants}</div>
+          </div>
+          <PayoutSticker label={label} value={value} />
         </div>
       </Card>
     </Link>

@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Clapperboard, Crown, Eye, Handshake, Lock, MapPin, Pencil, Share2, Trophy, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Clapperboard, Crown, Eye, Handshake, Lock, MapPin, Pencil, Share2, Trophy, type LucideIcon } from "@/components/icons";
 import { AnimatePresence, InfoSheet, SettingsButton, shareLink } from "@/components/kit";
 import { Scroll, TopBar } from "@/components/chrome";
 import { Button } from "@/components/ui";
@@ -12,6 +12,8 @@ import { num, short, type Past } from "@/lib/data";
 import { useDemo, useSceneUi, type Demo } from "@/lib/demo";
 import { useIconSrc } from "@/lib/neon-icon";
 import "@/app/profile.css";
+import { useV } from "@/lib/variant";
+import { ProfileB } from "@/components/b/profile-b";
 
 /** Milestones as medals, each with what it stands for. A locked one says what's left when you tap it. */
 const BADGES = (d: Demo) => {
@@ -44,6 +46,8 @@ export default function Profile() {
   const [badge, setBadge] = useState<Badge | null>(ui.unlocked ? badges[2] : null);
   const money = d.earned >= 1000 ? `${(d.earned / 1000).toFixed(1)}k` : num(d.earned);
   const got = badges.filter((b) => b.got).length;
+  const v = useV();
+  if (v === "b") return <ProfileB d={d} />;
   return (
     <>
     <Scroll bottom={40}>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
-import { ArrowUpRight, Bell, ChevronRight, type LucideIcon, MapPin, ShieldAlert, UserRound, Wallet } from "lucide-react";
+import { ArrowUpRight, Bell, ChevronRight, type LucideIcon, MapPin, ShieldAlert, UserRound, Wallet } from "@/components/icons";
 import { useIconSrc } from "@/lib/neon-icon";
 import { SwoopArrow } from "@/components/swoop-arrow";
 import { Scroll, TAB_SPACE } from "@/components/chrome";
@@ -26,10 +26,16 @@ import "@/app/pitch-band.css";
 import { SoloSignoff } from "@/components/solo-signoff";
 import { useScratch } from "@/components/scratch";
 import { RewardRoom, useSealed } from "@/components/reward-room";
+import { useV } from "@/lib/variant";
+import { HomeB } from "@/components/b/home-b";
 
 const rank = (id: string) => { const i = HOME_CHALLENGES.indexOf(id); return i < 0 ? HOME_CHALLENGES.length : i; };
 
 export default function Home() {
+  return useV() === "b" ? <HomeB /> : <HomeA />;
+}
+
+function HomeA() {
   const icon = useIconSrc(); // neon in dark mode, studio in light (lib/neon-icon.ts)
   const first = useFirstVisit("home");
   const [stage, setStage] = useState(0);
@@ -203,7 +209,7 @@ function StagePanel({ s }: { s: Slide }) {
       {s.line ? (
         <div className="v-display mt-1 max-w-[190px] text-[22px] leading-[1.05] font-semibold tracking-[-0.03em]">{s.line}</div>
       ) : (
-        <div className={`v-display mt-1 text-[44px] leading-[.95] font-semibold tracking-[-0.045em] tnum ${s.id === "cash" ? "metal-text" : ""}`} data-text={s.big}>{s.big}</div>
+        <div className={`v-display mt-1 text-[44px] leading-[.95] font-semibold tracking-[-0.045em] tnum `} data-text={s.big}>{s.big}</div>
       )}
       {s.sub && <div className="mt-2 max-w-[190px] truncate text-[12px] text-muted tnum">{s.sub}</div>}
       {/* the slide's one action, under it on the left, pinned to the bottom so it sits in the same place on every slide */}

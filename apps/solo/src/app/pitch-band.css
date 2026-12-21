@@ -28,7 +28,7 @@
 [data-mode="light"] .pb-row::after { background: linear-gradient(rgb(120 20 70 / .11), rgb(120 20 70 / .04) 24%, rgb(120 20 70 / .04) 78%, rgb(120 20 70 / .13)); }
 
 /* the Pitch page opens on the same berry light, from behind the status bar down past the filters, then the page's own grey */
-.pb-page-glow { position: absolute; inset: 0 0 auto; height: 440px; pointer-events: none;
+.pb-page-glow { display: none; position: absolute; inset: 0 0 auto; height: 440px; pointer-events: none;
   background: radial-gradient(120% 70% at 72% 0, rgb(255 46 136 / .13), transparent), linear-gradient(in oklab, #300a1d, color-mix(in oklab, #300a1d 42%, var(--v-bg)) 46%, var(--v-bg)); }
 [data-mode="light"] .pb-page-glow { background: linear-gradient(in oklab, #ffdde9, color-mix(in oklab, #ffdde9 45%, var(--v-bg)) 46%, var(--v-bg)); }
 .pb-page-glow + div > p { color: color-mix(in srgb, var(--v-ink) 72%, transparent); }

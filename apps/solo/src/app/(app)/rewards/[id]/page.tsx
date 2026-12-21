@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "@/components/icons";
 import { TopBar } from "@/components/chrome";
 import { Notice, Obj, Page } from "@/components/flow";
 import { AnimatePresence } from "@/components/kit";

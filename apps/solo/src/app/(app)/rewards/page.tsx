@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons";
 import { Scroll, TopBar } from "@/components/chrome";
 import { AnimatePresence } from "@/components/kit";
 import { Rail } from "@/components/rail";

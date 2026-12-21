@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { Check, Copy, MapPin, Smartphone } from "lucide-react";
+import { Check, Copy, MapPin, Smartphone } from "@/components/icons";
 import { COUPONS, OWNED_LABEL, PERKS, REVIEW, couponBest, couponOff, isGear, isPerk, isPlan, nextPick, offerById, type Coupon, type Gear, type Offer, type Owned, type Perk, type Plan } from "@/lib/rewards";
 import { PHONE, buyOffer, refundOffer, setDemo, setOwned, useDemo, usePriced } from "@/lib/demo";
 import { num } from "@/lib/data";

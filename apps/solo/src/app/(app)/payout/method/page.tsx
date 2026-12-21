@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, Landmark } from "lucide-react";
+import { ArrowRight, Check, Landmark } from "@/components/icons";
 import { backTo, goBack } from "@/lib/nav";
 import { Field, Notice, Page, Row, Rows, Spinner } from "@/components/flow";
 import { toast } from "@/components/kit";

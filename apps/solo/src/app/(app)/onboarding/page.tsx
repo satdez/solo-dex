@@ -4,7 +4,7 @@ import { startAt } from "@/lib/nav";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, AtSign, Check, ChevronDown, Languages, ShieldCheck, UserX, Zap } from "lucide-react";
+import { ArrowLeft, ArrowRight, AtSign, Check, ChevronDown, Languages, ShieldCheck, UserX, Zap } from "@/components/icons";
 import { AnimatePresence } from "motion/react";
 import { CopyButton, Steps } from "@/components/motion";
 import { InfoSheet, toast } from "@/components/kit";

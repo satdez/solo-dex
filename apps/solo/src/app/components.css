@@ -160,4 +160,7 @@ html:has(.stage-paper) .statusbar.on-stage, html[data-banner-tone="light"]:has(.
 .pitch-big { --muted: color-mix(in srgb, var(--v-ink) 74%, transparent); }
 [data-theme="vivid"] .pitch-big.v-media { --media-t: color-mix(in oklab, var(--media, var(--v-surface)) 46%, var(--v-surface)); }
 [data-theme="vivid"][data-mode="light"] .pitch-big.v-media { --media-t: color-mix(in oklab, var(--media, var(--v-surface)) 22%, var(--v-surface)); }
-[data-theme="vivid"] .pitch-big .v-media__body { background: linear-gradient(to bottom, var(--media-t), var(--v-surface) 62%); }
+/* Photo cards in Solo: the body under the photo keeps the photo's colour all the way down, deepening as it goes, instead
+   of fading out to the grey surface (which turned every card's foot grey). Overrides packages/vivid for Solo only. */
+[data-theme="vivid"] .v-media__body { background: linear-gradient(to bottom, var(--media-t), color-mix(in oklab, var(--media, var(--v-surface)) 34%, #050506)); }
+[data-theme="vivid"][data-mode="light"] .v-media__body { background: linear-gradient(to bottom, var(--media-t), color-mix(in oklab, var(--media, var(--v-surface)) 14%, var(--v-surface))); }

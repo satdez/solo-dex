@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons";
 import { AnimatePresence, InfoSheet, toast } from "@/components/kit";
 import { Notice, Page, Rows, Timeline } from "@/components/flow";
 import { Button, Chip, cx } from "@/components/ui";

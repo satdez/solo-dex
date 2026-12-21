@@ -96,26 +96,7 @@
 
 /* every few seconds a gold glint runs across the amount */
 .cmp-shine { position: relative; display: inline-block; }
-.cmp-shine::after {
-  content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(105deg, transparent 38%, #fff6d0 46%, #ffd76a 50%, #fff6d0 54%, transparent 62%) no-repeat;
-  background-size: 250% 100%; background-position: 140% 0;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: cmp-shine 5.5s cubic-bezier(.4, 0, .2, 1) 1.2s infinite;
-}
-@keyframes cmp-shine { 0% { background-position: 140% 0; } 16%, 100% { background-position: -40% 0; } }
 
-/* the pool bar: a soft pulse of light travels from the start to where the fill ends, then rests */
-[data-theme="vivid"] .cmp-progress .v-fill { position: relative; }
-[data-theme="vivid"] .cmp-progress .v-fill::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / .55) 50%, transparent 100%) no-repeat;
-  background-size: 45% 100%; background-position: -60% 0;
-  animation: cmp-pulse 3.2s cubic-bezier(.45, 0, .25, 1) 1s infinite;
-}
-@keyframes cmp-pulse { 0% { background-position: -60% 0; opacity: 0; } 8% { opacity: 1; } 55% { background-position: 160% 0; opacity: 1; } 62%, 100% { background-position: 160% 0; opacity: 0; } }
-[data-theme="vivid"][data-mode="light"] .cmp-progress .v-fill::before { background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / .45) 50%, transparent 100%); }
-@media (prefers-reduced-motion: reduce) { .cmp-progress .v-fill::before { animation: none; opacity: 0; } }
 
 /* sticky bar: the CTA is the brand colour, so it never reads like the white tabs above */
 .cmp-cta { box-shadow: 0 10px 28px -10px color-mix(in oklab, var(--j) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / .5); }
@@ -150,7 +131,7 @@
 .ft-glass-foot { stop-color: #fff; stop-opacity: .015; }
 .ft-line-top { stop-color: #fff; stop-opacity: .22; }
 .ft-line-foot { stop-color: #fff; stop-opacity: 0; }
-.ft-on .ft-rim { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hue) 55%, transparent)); }
+
 [data-mode="light"] .ft { --tint-top: .14; --tint-foot: .065; }
 [data-mode="light"] .ft-glass-top { stop-color: #000; stop-opacity: .045; }
 [data-mode="light"] .ft-glass-foot { stop-color: #000; stop-opacity: .02; }
@@ -160,12 +141,12 @@
 /* the 3D icon: rests a little muted, lifts and glows when its tab opens */
 .ft-icon { width: 30px; height: 30px; flex: none; object-fit: contain; user-select: none;
   filter: saturate(.55) brightness(.8); opacity: .75; transform: scale(.88);
-  transition: transform 460ms cubic-bezier(.34, 1.56, .64, 1), filter 280ms, opacity 280ms; }
-.ft-on .ft-icon { filter: drop-shadow(0 4px 6px rgb(0 0 0 / .45)); opacity: 1; transform: translateY(-1px) rotate(-6deg) scale(1.08); }
+  transition: transform 320ms cubic-bezier(.23, 1, .32, 1), filter 280ms, opacity 280ms; }
+.ft-on .ft-icon { filter: none; opacity: 1; transform: none; }
 .ft-glow { position: absolute; top: 2px; left: 50%; width: 120px; height: 44px; margin-left: -60px; border-radius: 50%; z-index: -1;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--hue) 50%, transparent), transparent);
   filter: blur(10px); opacity: 0; transform: scale(.6); transition: opacity 320ms, transform 460ms cubic-bezier(.3, .8, .2, 1); }
-.ft-on .ft-glow { opacity: .7; transform: none; }
+.ft-glow { display: none; }
 .ft-label { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: var(--muted); transition: color 220ms; }
 .ft-on .ft-label { color: var(--ink); }
 .ft-tab:active .ft-icon { transform: scale(.9); transition-duration: 120ms; }

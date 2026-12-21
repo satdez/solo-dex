@@ -3,8 +3,11 @@
 import "@/app/campaign.css";
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { cx } from "./ui";
+import { useV } from "@/lib/variant";
+import { Segmented } from "./b/b-ui";
+import type { LucideIcon } from "@/components/icons";
 
-export type FolderTab<T extends string> = { id: T; label: string; icon: string };
+export type FolderTab<T extends string> = { id: T; label: string; icon: string; glyph?: LucideIcon };
 
 const H = 54; // tab height
 const S = 6; // side slant: the tab is this much narrower at the top on each side
@@ -32,7 +35,14 @@ function tabPath(w: number, flare: boolean, open = false) {
 /** Folder tabs after the Swiggy / Safari pattern: glass cards with slanted sides; the open one is filled with a
  *  glossy brand tint and flares at the foot into the tinted panel under it (`.ft-panel`), so tab + content read
  *  as one piece. Each tab carries a 3D icon that lifts and glows when it opens. */
-export function FolderTabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (v: T) => void; tabs: FolderTab<T>[] }) {
+export function FolderTabs<T extends string>(p: { value: T; onChange: (v: T) => void; tabs: FolderTab<T>[] }) {
+  // Variation B: a full-width segmented switch in place of the tab cut (docs/variation-b-rationale.md)
+  return useV() === "b" ? (
+    <div className="px-5 pb-4"><Segmented value={p.value} onChange={p.onChange} options={p.tabs.map((t) => ({ id: t.id, label: t.label, obj: t.icon.split("/").pop()!.replace(".webp", "") }))} className="b-seg-full" /></div>
+  ) : <FolderTabsA {...p} />;
+}
+
+function FolderTabsA<T extends string>({ value, onChange, tabs }: { value: T; onChange: (v: T) => void; tabs: FolderTab<T>[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
   const uid = useId().replace(/:/g, "");

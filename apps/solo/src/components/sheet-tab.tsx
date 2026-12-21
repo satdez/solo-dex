@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useV } from "@/lib/variant";
 
 const GAP = 20; // the edge's lower run sits this far above the content below: the same as the screen-side margin (px-5)
 const STEP_MAX = 36; // deepest the step can be; sizes how far the sheet overlaps the stage
@@ -37,7 +38,17 @@ function corner(cx: number, cy: number, x0: number, y0: number, x1: number, y1: 
 export const SHEET_TAB_OVERLAP = STEP_MAX + RR + 2;
 /** aside: sits on the stage right of the tab, above the edge's lower run (e.g. the stage's micro menu) */
 /** flat: no tab, just the sheet's rounded top at the depth of the tab's lower run; aside sits in line with the title */
-export function SheetTab({ children, aside, overlap = SHEET_TAB_OVERLAP, flat }: { children: ReactNode; aside?: ReactNode; overlap?: number; flat?: boolean }) {
+export function SheetTab(p: { children: ReactNode; aside?: ReactNode; overlap?: number; flat?: boolean }) {
+  // Variation B has no folder-tab cut: a section starts with a hairline over its title, on the same page colour
+  if (useV() === "b") return (
+    <div className="relative z-[1] bg-[var(--v-bg)]" style={{ marginTop: -(p.overlap ?? SHEET_TAB_OVERLAP) + 24 }}>
+      <div className="b-sec-head mx-5 flex items-center justify-between gap-3">{p.children}{p.aside}</div>
+    </div>
+  );
+  return <SheetTabA {...p} />;
+}
+
+function SheetTabA({ children, aside, overlap = SHEET_TAB_OVERLAP, flat }: { children: ReactNode; aside?: ReactNode; overlap?: number; flat?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; t: number; step: number } | null>(null);

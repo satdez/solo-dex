@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, LayoutGrid, SkipForward } from "lucide-react";
+import { ChevronRight, LayoutGrid, SkipForward } from "@/components/icons";
 import { FLOWS, type Scene } from "@/lib/scenes";
 
 /** The board's left column: every Solo flow, its states, and "show the whole flow". */

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, X } from "@/components/icons";
 import { Button, Hero, cx } from "./ui";
 import { AutoHeight, CountUp, MotionSheet, Steps, SwapIcon, useCopied } from "./motion";
 import { MIN_WITHDRAW, num, tdsOn } from "@/lib/data";

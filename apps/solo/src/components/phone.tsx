@@ -118,7 +118,7 @@ function StatusBar() {
       queued = 0;
       const top = screen.getBoundingClientRect().top + 30;
       const pinned = !!screen.querySelector(".pinbar[data-on]");
-      setStage(!pinned && [...screen.querySelectorAll(".v-aura-bleed, .onb.v-aura, .cmp-cover")].some((e) => { const r = e.getBoundingClientRect(); return r.top <= top && r.bottom > top; }));
+      setStage(!pinned && [...screen.querySelectorAll(".v-aura-bleed, .onb.v-aura, .cmp-cover, .b-hero")].some((e) => { const r = e.getBoundingClientRect(); return r.top <= top && r.bottom > top; }));
       // only at rest: once the page scrolls, the fade comes back so its title doesn't run under the time
       setGlow([...screen.querySelectorAll(".ch-page-glow, .pb-page-glow, .pf-glow, .rr[data-top]")].some((e) => e.getBoundingClientRect().top > top - 38));
     };

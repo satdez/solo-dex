@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Landmark } from "lucide-react";
+import { Landmark } from "@/components/icons";
 import { num } from "@/lib/data";
 import type { Demo } from "@/lib/demo";
 import { useTilt } from "@/lib/use-tilt";

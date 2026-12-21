@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { Ban, Check, ChevronRight, Landmark, TriangleAlert, Upload } from "lucide-react";
+import { Ban, Check, ChevronRight, Landmark, TriangleAlert, Upload } from "@/components/icons";
 import { AnimatePresence } from "motion/react";
 import { Scroll, TAB_SPACE, TopBar } from "@/components/chrome";
 import { Button, Card, Hero, SoftButton, cx } from "@/components/ui";
@@ -20,6 +20,8 @@ import "@/app/stage-coin.css";
 import "@/app/submissions.css";
 import { MIN_WITHDRAW, TX_LABEL, num, tdsOn, type Tx, type TxState } from "@/lib/data";
 import { setDemo, skipWait, useDemo, useSceneUi, type Demo } from "@/lib/demo";
+import { useV } from "@/lib/variant";
+import { PayoutBody } from "@/components/b/payout-b";
 
 // obj: the state as a 3D object (neon glass in dark mode); bad news keeps a plain line icon
 const TX: Record<TxState, { obj?: StudioObj; tone: Tone }> = {
@@ -58,6 +60,7 @@ export default function Payout() {
   const pending = d.pending.reduce((n, p) => n + p.amount, 0);
   const txs = d.txs.filter((t) => filter === "all" || (filter === "out") === OUT.includes(t.state));
   const tx = d.txs.find((t) => t.id === open);
+  const v = useV();
 
   // Home's "Withdraw" lands here with ?withdraw=1: open the sheet straight away, if they can withdraw
   useEffect(() => {
@@ -97,6 +100,12 @@ export default function Payout() {
 
   return (
     <>
+      {v === "b" ? (
+        <PayoutBody d={d} to={to} ready={ready} pending={pending} onWithdraw={() => setSheet({ kind: "withdraw" })} onPending={() => setSheet({ kind: "pending" })}
+          onOpen={setOpen} onInvoice={invoiced} onRetry={(t) => setSheet({ kind: "withdraw", amount: String(t.amount) })}
+          invoicePick={(t, cls, children) => <InvoicePick className={cls} onPick={() => invoiced(t)}>{children}</InvoicePick>}
+          txIcon={(t, size) => <TxIcon t={t} size={size} />} txLabel={label} txSign={sign} out={(t) => OUT.includes(t.state) && !isInvoiceCheck(t)} returned={(t) => RETURNED.includes(t.state)} />
+      ) : (<>
       <Scroll bottom={TAB_SPACE}>
         {/* the top of the screen is one stage, edge to edge (like Home): bar, balance, the action and where the money goes */}
         <Hero className="v-aura-bleed stage-tunnel" style={{ paddingBottom: SHEET_TAB_OVERLAP + 16, "--aura-k": 0, "--bleed-fade": "0px" } as CSSProperties}>
@@ -153,6 +162,7 @@ export default function Payout() {
         </div>
       </Scroll>
       <div className="tab-fade pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[140px]" />
+      </>)}
 
       <AnimatePresence>
         {sheet?.kind === "withdraw" && (

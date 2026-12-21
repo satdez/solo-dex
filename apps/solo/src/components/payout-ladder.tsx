@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { MilestoneIcon } from "./milestone-icons";
 import { CLOSED, POSTED, earnedAt, num, reachedMilestones, short, type Challenge } from "@/lib/data";
 import { cx } from "./ui";

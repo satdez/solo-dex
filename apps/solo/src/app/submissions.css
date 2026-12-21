@@ -5,7 +5,7 @@
 [data-mode="light"] .ft-scope[data-hue="collabs"] { --ft-hue: #d0106a; }
 /* All challenges opens on the "Your challenges" tab's violet, from behind the status bar down to the page's own grey
    (the same shape as the Pitch page's .pb-page-glow: challenges are violet, collabs are pink) */
-.ch-page-glow { position: absolute; inset: 0 0 auto; height: 440px; pointer-events: none; --g: color-mix(in srgb, #7d5cff 24%, var(--v-bg));
+.ch-page-glow { display: none; position: absolute; inset: 0 0 auto; height: 440px; pointer-events: none; --g: color-mix(in srgb, #7d5cff 24%, var(--v-bg));
   background: radial-gradient(120% 70% at 72% 0, rgb(125 92 255 / .13), transparent), linear-gradient(in oklab, var(--g), color-mix(in oklab, var(--g) 42%, var(--v-bg)) 46%, var(--v-bg)); }
 [data-mode="light"] .ch-page-glow { background: linear-gradient(in oklab, color-mix(in srgb, #5b3be6 16%, var(--v-bg)), color-mix(in srgb, #5b3be6 7%, var(--v-bg)) 46%, var(--v-bg)); }
 
@@ -41,3 +41,11 @@
 [data-mode="light"] .fchip-open { --c: var(--v-cyan-lo, #06615c); }
 [data-mode="light"] .fchip-in { --c: var(--v-lime-lo, #2f6b00); }
 @media (prefers-reduced-motion: reduce) { .fchip, .fchip svg { transition: none; } }
+
+/* Collab details drawer (chat): label on the left, the fact on the right, hairlines between */
+.cd-list { display: flex; flex-direction: column; }
+.cd-list > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 0;
+  border-top: 1px solid color-mix(in srgb, var(--v-ink) 10%, transparent); }
+.cd-list > div:last-child { border-bottom: 1px solid color-mix(in srgb, var(--v-ink) 10%, transparent); }
+.cd-list dt { flex-shrink: 0; font-size: 13px; color: color-mix(in srgb, var(--v-ink) 60%, transparent); }
+.cd-list dd { min-width: 0; text-align: right; font-size: 15px; font-weight: 600; }

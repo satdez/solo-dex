@@ -3,7 +3,7 @@
 import { backTo } from "@/lib/nav";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, FolderOpen, Images, Link2, Pause, Play, Plus, X } from "lucide-react";
+import { ArrowRight, Check, FolderOpen, Images, Link2, Pause, Play, Plus, X } from "@/components/icons";
 import { AnimatePresence, InfoSheet, toast } from "./kit";
 import { Field, Notice, Outcome, Page, Timeline } from "./flow";
 import { Button, SoftButton, cx } from "./ui";

@@ -3,7 +3,7 @@
 import { backTo, swapTo } from "@/lib/nav";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, Minus, Plus } from "lucide-react";
+import { ArrowRight, Minus, Plus } from "@/components/icons";
 import { Field, Outcome, Page, Timeline } from "@/components/flow";
 import { Button, Card, SoftButton } from "@/components/ui";
 import { PITCH_BRANDS, num, type CollabType } from "@/lib/data";

@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { Settings, X } from "lucide-react";
+import { Settings, X } from "@/components/icons";
 import { MotionSheet } from "./motion";
 
 /* ── toast: a short confirmation pill above the tab bar. Call toast("…") from anywhere. ── */

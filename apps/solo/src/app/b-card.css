@@ -1,0 +1,174 @@
+/* Variation B's payout card (components/b/solo-card.tsx). --tx / --ty run -1..1 from lib/use-tilt.ts. Only transforms move. */
+:root {
+  --bc-sw-steel: linear-gradient(115deg, #c9d6d8, #8f9ea2 40%, #e9eeee 55%, #8a979b);
+  --bc-sw-obsidian: linear-gradient(135deg, #2a2a2e, #0b0b0d 55%, #1d1d21);
+  --bc-sw-holo: conic-gradient(from 210deg at 70% 40%, #f3d6ff, #c8f5ff, #d8ffd0, #fff3c4, #ffd2e6, #f3d6ff);
+  --bc-sw-lime: linear-gradient(135deg, #c8ff6a, #8fff3a 50%, #6fe62a);
+  --bc-sw-aurora: radial-gradient(90% 120% at 0% 100%, #ff5aa8, transparent 60%), radial-gradient(90% 120% at 100% 0%, #ffb35c, transparent 55%), linear-gradient(135deg, #6a4bff, #2a1a6e);
+  --bc-sw-night: url(/onboarding-night-watch.webp) 50% 35% / cover;
+  --bc-sw-pearl: url(/onboarding-pearl.webp) 50% 30% / cover;
+  --bc-sw-titanium: linear-gradient(118deg, #e9dcc3, #b9a684 38%, #f4ead6 54%, #a8946f);
+  --bc-sw-ivory: linear-gradient(140deg, #fbf8f1, #ece6d8 55%, #ddd5c3);
+  --bc-sw-midnight: linear-gradient(135deg, #1c2a4a, #0b1226 55%, #16223f);
+  --bc-sw-racing: linear-gradient(135deg, #1f4a35, #0d2a1c 55%, #173d2b);
+  --bc-sw-copper: linear-gradient(118deg, #e0a27a, #9c5634 40%, #f0bb94 55%, #8a4a2c);
+  --bc-sw-rose: linear-gradient(118deg, #f0cfc4, #b98678 38%, #f8e1d8 54%, #a9756a);
+  --bc-sw-pinstripe: url(/card-art/pinstripe.svg) center / cover;
+  --bc-sw-jungle: url(/card-art/jungle.svg) center / cover;
+  --bc-sw-molten: url(/card-art/molten.svg) center / cover;
+  --bc-sw-spectrum: linear-gradient(104deg, transparent 50%, rgb(255 170 200 / .7) 59%, rgb(255 226 140 / .8) 64%, rgb(170 240 200 / .8) 69%, rgb(150 210 255 / .8) 74%, rgb(200 170 255 / .7) 79%, transparent 88%), linear-gradient(160deg, #fbfbfa, #e4e5e8 60%, #f2f2f0);
+  --bc-sw-pop: url(/card-art/pop.svg) center / cover;
+  --bc-sw-carbon: repeating-linear-gradient(45deg, rgb(255 255 255 / .06) 0 3px, transparent 3px 6px), repeating-linear-gradient(-45deg, rgb(0 0 0 / .5) 0 3px, transparent 3px 6px), linear-gradient(135deg, #2b2c30, #121315);
+}
+
+.bc { --tx: 0; --ty: 0; --r: 22px; position: relative; width: 100%; aspect-ratio: 1.586; perspective: 1000px; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; outline: none; }
+.bc:focus-visible .bc-turn { outline: 2px solid var(--v-ink); outline-offset: 4px; border-radius: var(--r); }
+.bc-turn { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform;
+  transform: rotateX(calc(var(--ty) * -8deg)) rotateY(calc(var(--tx) * 10deg)); transition: transform .7s cubic-bezier(.23, 1, .32, 1); }
+.bc[data-flipped] .bc-turn { transform: rotateX(calc(var(--ty) * -8deg)) rotateY(calc(180deg + var(--tx) * 10deg)); }
+.bc-face { position: absolute; inset: 0; border-radius: var(--r); overflow: hidden; isolation: isolate; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.bc-back { transform: rotateY(180deg); }
+.bc-face > span { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.bc-shadow { position: absolute; inset: 10% 2% -10%; border-radius: 40%; background: radial-gradient(50% 50% at 50% 50%, rgb(0 0 0 / .6), transparent 70%); transform: translate(calc(var(--tx) * -10px), calc(var(--ty) * -6px)); }
+
+/* base per preset */
+.bc-base { background: var(--sw); }
+.bc[data-preset="steel"] { --sw: var(--bc-sw-steel); }
+.bc[data-preset="obsidian"] { --sw: var(--bc-sw-obsidian); }
+.bc[data-preset="holo"] { --sw: var(--bc-sw-holo); }
+.bc[data-preset="lime"] { --sw: var(--bc-sw-lime); }
+.bc[data-preset="aurora"] { --sw: var(--bc-sw-aurora); }
+.bc[data-preset="night"] { --sw: var(--bc-sw-night); }
+.bc[data-preset="pearl"] { --sw: var(--bc-sw-pearl); }
+.bc[data-preset="titanium"] { --sw: var(--bc-sw-titanium); }
+.bc[data-preset="ivory"] { --sw: var(--bc-sw-ivory); }
+.bc[data-preset="midnight"] { --sw: var(--bc-sw-midnight); }
+.bc[data-preset="racing"] { --sw: var(--bc-sw-racing); }
+.bc[data-preset="copper"] { --sw: var(--bc-sw-copper); }
+.bc[data-preset="carbon"] { --sw: var(--bc-sw-carbon); }
+.bc[data-preset="rose"] { --sw: var(--bc-sw-rose); }
+.bc[data-preset="pinstripe"] { --sw: var(--bc-sw-pinstripe); }
+.bc[data-preset="jungle"] { --sw: var(--bc-sw-jungle); }
+.bc[data-preset="molten"] { --sw: var(--bc-sw-molten); }
+.bc[data-preset="spectrum"] { --sw: var(--bc-sw-spectrum); }
+.bc[data-preset="pop"] { --sw: var(--bc-sw-pop); }
+/* pop blocks: a soft white veil low on the card so the name and amount read over the pattern */
+.bc[data-preset="pop"] .bc-base::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(250 250 248 / .78), rgb(250 250 248 / .35) 55%, transparent 80%); }
+/* paintings: darken the lower half so the name stays legible */
+.bc:is([data-preset="night"], [data-preset="pearl"]) .bc-base::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .15), rgb(0 0 0 / .05) 35%, rgb(0 0 0 / .62)); }
+/* the holo base drifts with the lean */
+.bc[data-preset="holo"] .bc-base { background-size: 160% 160%; background-position: calc(50% + var(--tx) * 30%) calc(50% + var(--ty) * 30%); }
+
+/* texture per finish */
+.bc-tex { opacity: 0; }
+
+/* the sheen: the reflection of one soft light above the card. It is added light (screen), so it brightens the paint instead of
+   painting white over it; it slides with the lean, and with Shine on it drifts slowly as if the card were turning under the lamp
+   (the same 7s as the garage's turntable sway), never a stripe sweeping past */
+.bc-sheen { overflow: hidden; mix-blend-mode: screen; }
+.bc-sheen i { position: absolute; left: -40%; top: -60%; width: 180%; height: 220%; opacity: .75;
+  translate: calc(var(--tx) * 12%) calc(var(--ty) * 6%); transform: translateX(-20%);
+  background: linear-gradient(104deg, transparent 28%, rgb(255 255 255 / .04) 38%, rgb(255 255 255 / .14) 45%, rgb(255 255 255 / .2) 50%, rgb(255 255 255 / .14) 55%, rgb(255 255 255 / .04) 62%, transparent 72%); }
+.bc[data-finish="gloss"] .bc-sheen { background: radial-gradient(90% 70% at 22% 0%, rgb(255 255 255 / .16), transparent 62%); }
+.bc[data-finish="gloss"] .bc-sheen i { opacity: 1; }
+.bc[data-finish="metal"] .bc-sheen i { opacity: .85; }
+.bc[data-finish="matte"] .bc-sheen i { opacity: .3; }
+.bc[data-shine] .bc-sheen i { animation: bc-drift 7s ease-in-out infinite alternate; }
+@keyframes bc-drift { from { transform: translateX(-20%); } to { transform: translateX(16%); } }
+@media (prefers-reduced-motion: reduce) { .bc[data-shine] .bc-sheen i { animation: none; } .bc-turn { transition: none; } }
+
+.bc-edge { padding: 1px; background: linear-gradient(160deg, rgb(255 255 255 / .7), rgb(255 255 255 / .12) 35%, rgb(0 0 0 / .2) 70%, rgb(255 255 255 / .3)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+/* ink */
+.bc-ink { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 20px 22px 18px; color: #f4f4f2; transform: translate(calc(var(--tx) * 1.4px), calc(var(--ty) * 1px)); }
+.bc[data-ink="dark"] .bc-ink { color: #121214; }
+.bc[data-preset="steel"] .bc-ink { text-shadow: 0 1px 0 rgb(255 255 255 / .5); }
+/* the tier: engraved small caps in the machined face, and one pip per milestone (filled when earned) */
+.bc-tier { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 3px; }
+.bc-tier-name { font-family: var(--font-machine), sans-serif; font-size: 11px; line-height: 1; letter-spacing: .2em; margin-right: -.2em; text-transform: uppercase; opacity: .9; }
+.bc-pips { display: flex; gap: 4px; }
+.bc-pips i { width: 6px; height: 6px; transform: rotate(45deg); border-radius: 1px; box-shadow: inset 0 0 0 1px currentColor; opacity: .5; }
+.bc-pips i[data-on] { background: currentColor; opacity: .9; }
+.bc-label { font-size: 12px; font-weight: 600; letter-spacing: .02em; opacity: .72; text-align: right; }
+/* the amount in the same tight grotesque as Payout's Earned on Solo figure */
+.bc-amount { margin-top: 16px; font-family: var(--font-inter-tight), sans-serif; font-size: 38px; font-weight: 600; line-height: 1; letter-spacing: -.04em; }
+.bc[data-size="studio"] .bc-amount { font-size: 40px; }
+.bc-cur { font-size: .62em; vertical-align: .38em; margin-right: .06em; opacity: .85; font-weight: 500; }
+.bc-hidden { font-size: 30px; letter-spacing: .1em; opacity: .75; font-weight: 600; margin-top: 22px; }
+.bc-name { font-weight: 600; letter-spacing: -.02em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bc-name[data-s="m"] { font-size: 18px; }
+.bc-name[data-s="l"] { font-size: 24px; }
+.bc-name[data-s="xl"] { font-size: 32px; letter-spacing: -.035em; }
+.bc-to { margin-top: 5px; font-size: 12.5px; font-weight: 500; opacity: .72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bc-rail { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+.bc-ink-back { flex-direction: row; gap: 16px; align-items: stretch; }
+.bc-qr { flex-shrink: 0; height: 100%; aspect-ratio: 1; padding: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px rgb(0 0 0 / .1); }
+.bc-ink-back > div:last-child { display: flex; flex-direction: column; }
+.bc-ink-back .bc-label { text-align: left; white-space: nowrap; }
+/* the Solo mark signs the back in its bottom-right corner, where the front keeps its rail */
+.bc-back-mark { position: absolute; right: 22px; bottom: 18px; opacity: .85; }
+.bc-handle { margin-top: 6px; font-size: 17px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* name type (card garage) */
+.bc[data-font="serif"] .bc-name { font-family: var(--font-instrument), serif; font-weight: 400; letter-spacing: -.01em; }
+.bc[data-font="mono"] .bc-name { font-family: var(--font-mono-card), monospace; font-weight: 500; letter-spacing: -.03em; text-transform: uppercase; }
+/* Michroma is very wide in capitals: at the shared XL size it swamped the card, so it gets its own, smaller size */
+.bc[data-font="game"] .bc-name { font-family: var(--font-machine), sans-serif; font-weight: 400; font-size: 18px; letter-spacing: .04em; text-transform: uppercase; }
+/* edge glow: a lit rim in one colour, like underglow on a car */
+.bc { --edge: transparent; }
+.bc[data-edge="lime"] { --edge: #9dff3a; }
+.bc[data-edge="pink"] { --edge: #ff3d9a; }
+.bc[data-edge="violet"] { --edge: #8b5cff; }
+.bc[data-edge="gold"] { --edge: #ffc94a; }
+.bc-glow { opacity: 0; transition: opacity .4s; }
+.bc:not([data-edge="none"]) .bc-glow { opacity: 1; box-shadow: inset 0 0 0 1.5px var(--edge), inset 0 0 18px -4px var(--edge); }
+.bc:not([data-edge="none"]) .bc-shadow { background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--edge) 55%, transparent), transparent 70%); }
+
+/* finishes (card garage): each one a texture laid over the paint, so any finish works on any paint. The card and the
+   garage's tiles share these rules. Paper is SVG noise lit like a real surface; the metals are brushed in three directions, or spun like a disc */
+.bc .bc-tex, .gs-fin::after { background-repeat: repeat; }
+.gs-fin::after { content: ""; position: absolute; inset: 0; }
+.bc[data-finish="metal"] .bc-tex, .gs-fin[data-fin="metal"]::after { opacity: .55; background: url(/brushed.webp) center / cover; mix-blend-mode: overlay; }
+.bc[data-finish="matte"] .bc-tex, .gs-fin[data-fin="matte"]::after { opacity: .35; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url%28%23n%29' opacity='.5'/%3E%3C/svg%3E"); mix-blend-mode: soft-light; }
+.bc[data-finish="gloss"] .bc-tex, .gs-fin[data-fin="gloss"]::after { opacity: 1; background: linear-gradient(180deg, rgb(255 255 255 / .22), transparent 42%); }
+.bc[data-finish="vertical"] .bc-tex, .gs-fin[data-fin="vertical"]::after { opacity: .75; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.004' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='1 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='300' height='300' filter='url%28%23f%29'/%3E%3C/svg%3E"); background-size: 300px; mix-blend-mode: overlay; }
+/* spun: fine concentric rings turned around a point below the card, with the bow-tie highlight spun metal throws, which
+   turns as you tilt the phone */
+.bc[data-finish="spun"] .bc-tex, .gs-fin[data-fin="spun"]::after { opacity: .85; mix-blend-mode: hard-light;
+  background-image: conic-gradient(from calc(var(--tx, 0) * 50deg) at 50% 115%, rgb(255 255 255 / .34), rgb(0 0 0 / .22) 12%, rgb(255 255 255 / .05) 25%, rgb(0 0 0 / .22) 38%, rgb(255 255 255 / .34) 50%, rgb(0 0 0 / .22) 62%, rgb(255 255 255 / .05) 75%, rgb(0 0 0 / .22) 88%, rgb(255 255 255 / .34)),
+    repeating-radial-gradient(circle at 50% 115%, rgb(255 255 255 / .2) 0 1px, rgb(0 0 0 / .22) 1px 2px, transparent 2px 3.2px); }
+/* disc: a CD's diffraction, soft rainbow spokes from one point that slide round as the phone tilts, over fine rings */
+.bc[data-finish="disc"] .bc-tex, .gs-fin[data-fin="disc"]::after { opacity: .8; mix-blend-mode: color-dodge;
+  background-image: repeating-radial-gradient(circle at 18% 50%, rgb(255 255 255 / .07) 0 1px, transparent 1px 2.6px),
+    conic-gradient(from calc(var(--tx, 0) * 90deg + var(--ty, 0) * 40deg) at 18% 50%, #ff6b9a33, #ffd36b55, #7dffb233, #6bc8ff55, #b98bff33, #ff6b9a55, #ffd36b33, #7dffb255, #6bc8ff33, #b98bff55, #ff6b9a33); }
+.bc[data-finish="linen"] .bc-tex, .gs-fin[data-fin="linen"]::after { opacity: 1; mix-blend-mode: overlay;
+  background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / .1) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / .16) 0 1px, transparent 1px 3px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url%28%23n%29' opacity='.5'/%3E%3C/svg%3E"); }
+.bc[data-finish="fluted"] .bc-tex, .gs-fin[data-fin="fluted"]::after { opacity: .9;
+  background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / .17) 0, rgb(255 255 255 / .03) 3.5px, rgb(0 0 0 / .26) 7px, rgb(255 255 255 / .17) 8px); }
+.bc[data-finish="vertical"] .bc-sheen i { opacity: .85; }
+.bc[data-finish="spun"] .bc-sheen i { opacity: .7; }
+.bc[data-finish="disc"] .bc-sheen i { opacity: .9; }
+.bc[data-finish="linen"] .bc-sheen i { opacity: .3; }
+.bc[data-finish="fluted"] .bc-sheen i { opacity: .8; }
+
+/* layout: a big Solo mark cut into the card. Three passes of one shape: the recess, a shadowed inner top edge and a lit
+   inner bottom edge, so it reads as engraved on any paint. It's added on top: the small wordmark always stays */
+.bc-engrave { overflow: hidden; }
+.bc-engrave svg { position: absolute; overflow: visible; }
+.bc-engrave[data-l="base"] svg { left: 3%; bottom: -17%; width: 94%; height: auto; }
+.bc-engrave[data-l="side"] svg { left: calc(100% - 30px); top: 50%; width: 74%; height: auto; transform: translate(-50%, -50%) rotate(-90deg); }
+.bc-engrave[data-l="coin"] svg { right: -16%; bottom: -34%; height: 118%; width: auto; }
+.bc-engrave .eng-face { fill: rgb(255 255 255 / .07); }
+.bc[data-ink="dark"] .bc-engrave .eng-face { fill: rgb(0 0 0 / .05); }
+.bc[data-ink="dark"] .bc-engrave .eng-shade { fill: rgb(0 0 0 / .26); }
+.bc-engrave .eng-shade { fill: rgb(0 0 0 / .5); }
+.bc-engrave .eng-lit { fill: rgb(255 255 255 / .2); }
+.bc[data-ink="dark"] .bc-engrave .eng-lit { fill: rgb(255 255 255 / .6); }
+/* outline engraving: only the mark's edge is cut, a fine groove with the same shadowed and lit sides */
+.bc-engrave[data-line] path { fill: none; vector-effect: non-scaling-stroke; stroke-width: 1.5px; stroke-linejoin: round; }
+.bc-engrave[data-line] .eng-face { stroke: rgb(255 255 255 / .3); }
+.bc-engrave[data-line] .eng-shade { stroke: rgb(0 0 0 / .6); }
+.bc-engrave[data-line] .eng-lit { stroke: rgb(255 255 255 / .16); }
+.bc[data-ink="dark"] .bc-engrave[data-line] .eng-face { stroke: rgb(0 0 0 / .3); }
+.bc[data-ink="dark"] .bc-engrave[data-line] .eng-shade { stroke: rgb(0 0 0 / .28); }
+.bc[data-ink="dark"] .bc-engrave[data-line] .eng-lit { stroke: rgb(255 255 255 / .7); }

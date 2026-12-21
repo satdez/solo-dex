@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons";
 import { FLOWS, sceneUrl } from "@/lib/scenes";
 import { resetDemo } from "@/lib/demo";
 import { Rows, Row } from "@/components/flow";

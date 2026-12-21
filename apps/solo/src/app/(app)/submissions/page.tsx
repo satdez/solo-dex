@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
-import { ArrowUpRight, CheckCheck, Gift, Megaphone, MessagesSquare, Zap } from "lucide-react";
+import { ArrowUpRight, CheckCheck, Gift, Handshake, Megaphone, MessagesSquare, Trophy, Zap } from "@/components/icons";
 import { Scroll, TAB_SPACE } from "@/components/chrome";
 import { useFirstVisit } from "@/components/motion";
 import { ChallengeCard } from "@/components/challenge-card";
@@ -48,9 +48,10 @@ export default function Submissions() {
         {/* folder tabs, as on the challenge page: the open tab flares into the tinted panel below */}
         <div className="ft-scope" data-hue={tab}>
           <div className="pt-5">
-            <FolderTabs value={tab} onChange={setTab} tabs={[{ id: "campaigns", label: "Your challenges", icon: icon("challenge") }, { id: "collabs", label: "Your collabs", icon: icon("paid-collab") }]} />
+            <FolderTabs value={tab} onChange={setTab} tabs={[{ id: "campaigns", label: "Your challenges", icon: icon("challenge"), glyph: Trophy }, { id: "collabs", label: "Your collabs", icon: icon("paid-collab"), glyph: Handshake }]} />
           </div>
           <div className="ft-panel">
+            <TabSlide k={tab} dir={tab === "collabs" ? 1 : -1}>
             {tab === "campaigns" ? (
               joined.length === 0 ? (
                 <Empty obj="submission" title="No submissions yet" body="Send a draft to a challenge and track it here, from review to payout." action={<Link href="/challenges" className="btn v-jelly">Find a challenge</Link>} />
@@ -105,10 +106,17 @@ export default function Submissions() {
                 </div>
               </>
             )}
+            </TabSlide>
           </div>
         </div>
       </Scroll>
       <div className="tab-fade pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[140px]" />
     </>
   );
+}
+
+/** The list follows the switch: the new tab's content slides in a short way from the side the pill moved to. A plain CSS
+ *  animation on a keyed element: no exit pass and no layout measuring, so the switch never waits on the list. */
+function TabSlide({ k, dir, children }: { k: string; dir: number; children: React.ReactNode }) {
+  return <div key={k} className="b-tab-in" style={{ "--dx": `${18 * dir}px` } as React.CSSProperties}>{children}</div>;
 }

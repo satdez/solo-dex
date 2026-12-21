@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Check, ChevronDown, Eye, EyeOff, PanelLeft, RotateCcw } from "lucide-react";
+import { Check, ChevronDown, Eye, EyeOff, Moon, PanelLeft, RotateCcw, Sun } from "@/components/icons";
 import { BRANDS, type Brand, type Mode } from "@/lib/theme-boot";
 import { FLOWS, SCENES, sceneUrl, type Scene } from "@/lib/scenes";
 import { screenName } from "./screen-name";
@@ -35,7 +35,7 @@ export default function Board() {
     setHidden((h) => {
       const next = h.includes(id) ? h.filter((x) => x !== id) : [...h, id];
       if (next.length >= PRODUCTS.length) return h; // always keep one phone
-      localStorage.setItem("board-hidden", JSON.stringify(next));
+      localStorage.setItem("board-hidden-v2", JSON.stringify(next));
       return next;
     });
   };
@@ -58,7 +58,7 @@ export default function Board() {
     if (only?.length) setHidden(PRODUCTS.map((p) => p.id).filter((id) => !only.includes(id)));
     else {
       try {
-        const saved = JSON.parse(localStorage.getItem("board-hidden") || "[]");
+        const saved = JSON.parse(localStorage.getItem("board-hidden-v2") || '["sck","hyperlocal"]');
         if (Array.isArray(saved) && saved.length < PRODUCTS.length) setHidden(saved);
       } catch {}
     }
@@ -82,7 +82,7 @@ export default function Board() {
     setAt(null);
     setFlow(null);
     setRun((n) => n + 1);
-    if (s) setHidden((h) => h.filter((id) => id !== "solo"));
+    if (s) setHidden((h) => h.filter((id) => id !== "solo" && id !== "solo-b"));
     mark("state", s?.id ?? null);
   };
   const pickFlow = (id: string | null) => { setFlow(id); mark("flow", id); };
@@ -106,22 +106,21 @@ export default function Board() {
   const scale = Math.max(0.45, Math.min(1, (vh - BAR_H - LABEL_H - 28) / 920));
   const opts = { mode, brand, icons };
   const shownFlow = FLOWS.find((f) => f.id === flow);
-  const hex = BRANDS.find((b) => b.id === brand)?.hex;
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-[#08080d] text-[#eceaf5]" style={{ fontFamily: "var(--font-gilroy), system-ui" }}>
       <header className="flex shrink-0 items-center gap-2 px-5" style={{ height: BAR_H }}>
         <button onClick={() => { setPanel(!panel); localStorage.setItem("board-panel", panel ? "0" : "1"); }} aria-pressed={panel} title={panel ? "Hide flows" : "Show flows"} aria-label={panel ? "Hide flows" : "Show flows"} className="-ml-2 grid size-8 place-items-center rounded-full text-white/60 hover:bg-white/8 hover:text-white"><PanelLeft size={16} /></button>
         <span className="mr-auto text-[15px] font-semibold tracking-[-0.01em]">Vivid</span>
-        <Dropdown value={mode} onChange={(v) => setMode(v as Mode)} options={[["dark", "Dark"], ["light", "Light"]]} />
-        <Dropdown
-          value={brand}
-          onChange={(v) => setBrand(v as Brand)}
-          options={BRANDS.map((b) => [b.id, b.id[0].toUpperCase() + b.id.slice(1)] as [string, string])}
-          swatch={(id) => BRANDS.find((b) => b.id === id)?.hex}
-          trigger={<span className="size-3.5 rounded-full" style={{ background: hex }} />}
-        />
-        <Dropdown value={icons} onChange={(v) => setIcons(v as Icons)} options={ICON_STYLES} />
+        {/* one switch for the phones' theme; brand colour and icon style stay on their defaults (URL params still set them) */}
+        <button type="button" role="switch" aria-checked={mode === "dark"} aria-label="Dark mode" title={mode === "dark" ? "Switch to light" : "Switch to dark"}
+          onClick={() => setMode(mode === "dark" ? "light" : "dark")}
+          className="relative flex h-9 w-[76px] items-center rounded-full bg-white/8 px-1 text-white/55 ring-1 ring-white/10 hover:bg-white/12">
+          <span className="absolute top-1 left-1 size-7 rounded-full bg-white transition-transform duration-300 ease-[cubic-bezier(.23,1,.32,1)]"
+            style={{ transform: mode === "dark" ? "translateX(0)" : "translateX(40px)" }} aria-hidden />
+          <span className={`relative grid size-7 place-items-center transition-colors ${mode === "dark" ? "text-[#08080d]" : ""}`}><Moon size={15} /></span>
+          <span className={`relative ml-auto grid size-7 place-items-center transition-colors ${mode === "light" ? "text-[#08080d]" : ""}`}><Sun size={15} /></span>
+        </button>
         <AppsMenu hidden={hidden} onToggle={toggleApp} />
       </header>
 
@@ -150,8 +149,9 @@ export default function Board() {
       <main className="flex min-w-0 flex-1 items-start gap-8 overflow-x-auto px-5 [justify-content:safe_center]">
         {PRODUCTS.filter((p) => !hidden.includes(p.id)).map((p) => {
           const solo = p.id === "solo";
-          const si = screens[p.id] ?? 0;
-          const picked = solo ? scene : null;
+          const twin = p.id === "solo-b"; // Variation B mirrors whatever the Solo phone shows
+          const si = screens[twin ? "solo" : p.id] ?? 0;
+          const picked = solo || twin ? scene : null;
           const start = (picked?.path ?? p.screens[si].path).split("?")[0];
           const away = solo && at && at !== start ? screenName(at) : null;
           return (
@@ -159,7 +159,7 @@ export default function Board() {
               <div className="flex items-center" style={{ height: LABEL_H }}>
                 <Dropdown
                   value={picked ? "scene" : String(si)}
-                  onChange={(v) => { if (v === "scene") return; if (solo) pickScene(null); setScreens((s) => ({ ...s, [p.id]: +v })); }}
+                  onChange={(v) => { if (v === "scene") return; if (solo || twin) pickScene(null); setScreens((s) => ({ ...s, [twin ? "solo" : p.id]: +v })); }}
                   options={[...(picked ? [["scene", picked.label] as [string, string]] : []), ...p.screens.map((s, i) => [String(i), s.label] as [string, string])]}
                   prefix={p.name}
                   quiet
@@ -176,7 +176,7 @@ export default function Board() {
                   <EyeOff size={14} />
                 </button>
               </div>
-              <FramedPhone key={solo ? run : 0} frame={solo ? soloFrame : undefined} src={p.url(picked ? sceneUrl(picked) : p.screens[si].path, opts)} web={p.kind === "web" ? p.domain : undefined} mode={mode} scale={scale} />
+              <FramedPhone key={solo || twin ? run : 0} frame={solo ? soloFrame : undefined} src={p.url(picked ? sceneUrl(picked) : p.screens[si].path, opts)} web={p.kind === "web" ? p.domain : undefined} mode={mode} scale={scale} />
             </div>
           );
         })}

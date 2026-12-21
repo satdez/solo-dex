@@ -3,7 +3,7 @@
 import { startAt } from "@/lib/nav";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Bell, FileText, HelpCircle, Languages, LogOut, Moon, Shield, Star, Sun, Trash2, User, Users } from "lucide-react";
+import { Bell, FileText, HelpCircle, Languages, LogOut, Moon, Shield, Star, Sun, Trash2, User, Users } from "@/components/icons";
 import { AnimatePresence, InfoSheet, toast } from "@/components/kit";
 import { Choices, Page, Row, Rows, Switch } from "@/components/flow";
 import { Button, SoftButton } from "@/components/ui";
