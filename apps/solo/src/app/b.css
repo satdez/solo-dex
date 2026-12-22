@@ -464,10 +464,7 @@ html[data-v="b"] .ft-scope[data-classic] .ft-panel { border-radius: 0; }
 .b-soon-line { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 16px;
   font-size: 14px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--b-line); }
 .b-soon-line b { font-weight: 600; color: var(--v-ink); }
-/* Payout: round icon buttons on the card's bottom corners (flip / customise). 36px glass discs, 44px touch area */
-.b-card-tool { position: absolute; z-index: 3; bottom: -22px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
-  color: var(--v-ink); background: color-mix(in srgb, var(--v-surface) 78%, transparent); backdrop-filter: blur(10px);
-  box-shadow: inset 0 0 0 1px var(--b-line), 0 4px 14px rgb(0 0 0 / .35); }
-.b-card-tool[data-side="left"] { left: 0; }
-.b-card-tool[data-side="right"] { right: 0; }
+/* Payout: round icon buttons under the card, one at each end (flip / customise). 36px discs, 44px touch area */
+.b-card-tool { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  color: var(--v-ink); background: color-mix(in srgb, var(--v-ink) 7%, transparent); box-shadow: inset 0 0 0 1px var(--b-line); }
 .b-card-tool::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; }

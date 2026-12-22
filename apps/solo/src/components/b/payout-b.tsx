@@ -48,15 +48,15 @@ export function PayoutBody(p: Props) {
       <Scroll bottom={TAB_SPACE} className="b-ground">
         <TopBar title="Payout" right={<SettingsButton />} />
         <div className={`b-pay-top px-5 pt-2 ${d.earned > 0 ? "b-sheet-top" : ""}`}>
-          {/* card tools: two round icon buttons sitting on the card's bottom corners (flip left, customise right), outside
-              the card so they don't turn with it. Icon only and small, so Spend / Withdraw keep the spotlight; each has a
-              44px touch area and a spoken label. They clear the handle and the UPI mark (both 18px up from the edge). */}
-          <div className="relative">
-            <SoloCard who={{ name: d.name, handle: d.handle, balance: d.balance, to: ready ? to : null, bank }} style={style} tier={creatorTier(d)} flipped={flipped} onFlip={() => setFlipped(!flipped)} />
-            <button type="button" onClick={() => setFlipped(!flipped)} aria-label={flipped ? "Show the front of your card" : "Flip for your QR"} className="b-card-tool b-press" data-side="left"><RotateCcw size={17} /></button>
-            <Link href="/payout/card" aria-label="Customise card" className="b-card-tool b-press" data-side="right"><Paintbrush size={17} /></Link>
+          <SoloCard who={{ name: d.name, handle: d.handle, balance: d.balance, to: ready ? to : null, bank }} style={style} tier={creatorTier(d)} flipped={flipped} onFlip={() => setFlipped(!flipped)} />
+          {/* card tools: two round icon buttons under the card, one at each end (flip under its left edge, customise under
+              its right), clear of the card itself. Icon only and small, so Spend / Withdraw keep the spotlight; each has a
+              44px touch area and a spoken label. */}
+          <div className="mt-2.5 flex items-center justify-between">
+            <button type="button" onClick={() => setFlipped(!flipped)} aria-label={flipped ? "Show the front of your card" : "Flip for your QR"} className="b-card-tool b-press"><RotateCcw size={17} /></button>
+            <Link href="/payout/card" aria-label="Customise card" className="b-card-tool b-press"><Paintbrush size={17} /></Link>
           </div>
-          <div className="mt-9">
+          <div className="mt-4">
             {gate ? (
               <Link href={gate.href} className="b-cta b-press">{gate.label} <ArrowRight size={18} /></Link>
             ) : (
