@@ -19,6 +19,9 @@
 .tn-good { --t: var(--good); } .tn-warn { --t: var(--warn); } .tn-bad { --t: var(--bad); } .tn-muted { --t: var(--muted); }
 .tn-next { --t: #9d85ff; }
 [data-mode="light"] .tn-next { --t: #5b3be6; }
+/* Post stage: the paper plane's sky blue, so bar glow, timer, CTA and the lit step all agree */
+.tn-post { --t: #4db8ff; }
+[data-mode="light"] .tn-post { --t: #1679d1; }
 .tn-text { color: var(--t); }
 .tn-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--t); }
 /* relative: it can be the first thing under a SheetTab, which overlaps what follows */

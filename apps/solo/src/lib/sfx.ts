@@ -34,12 +34,13 @@ export function play(k: Sfx) {
  * (with the haptic), a soft whoosh rising as the colour fills the background, and a bright four-note chime on top (an
  * open D major: D5 A5 D6 F#6), each note a small bell (a sine with faint overtones) ringing out through a little air.
  */
-export function playEquipped() {
+/** Returns how long (ms) the sound takes to reach the speaker, so the caller can land the wave and the haptic on it. */
+export function playEquipped(): number {
   if (!ctx) primeSfx();
   const c = ctx;
-  if (!c) return;
+  if (!c) return 0;
   if (c.state === "suspended") void c.resume();
-  const t0 = c.currentTime + 0.01;
+  const t0 = c.currentTime;
   const out = c.createGain();
   out.gain.value = 0.5;
   // a little air: one soft, darkened echo
@@ -74,12 +75,14 @@ export function playEquipped() {
   ns.start(t0); ns.stop(t0 + 0.9);
 
   // the chime
-  [[587.33, 0.1], [880, 0.17], [1174.66, 0.24], [1479.98, 0.34]].forEach(([f, d], i) => {
+  // struck with the thunk, as one quick strum (0-45ms), so the accomplishment lands on the wave and the buzz
+  [[587.33, 0], [880, 0.015], [1174.66, 0.03], [1479.98, 0.045]].forEach(([f, d], i) => {
     const at = t0 + d, ring = 1.1 + i * 0.25, g = c.createGain();
     g.gain.setValueAtTime(0.0001, at);
-    g.gain.exponentialRampToValueAtTime(i === 3 ? 0.3 : 0.24, at + 0.006);
+    g.gain.exponentialRampToValueAtTime(i === 3 ? 0.15 : 0.12, at + 0.006);
     g.gain.exponentialRampToValueAtTime(0.0001, at + ring);
-    g.connect(out);
+    // straight to the speaker, not through the echo: struck together, the echo would replay the chord as a second ring
+    g.connect(c.destination);
     for (const [mul, lvl] of [[1, 1], [2, 0.22], [3.01, 0.06]]) {
       const o = c.createOscillator(), og = c.createGain();
       o.type = "sine"; o.frequency.value = f * mul; og.gain.value = lvl;
@@ -87,6 +90,9 @@ export function playEquipped() {
       o.start(at); o.stop(at + ring + 0.05);
     }
   });
+  // what the browser reports as the delay to the speaker (Android is often 40-100ms); capped, in case it reports nonsense
+  const lat = ((c as AudioContext & { outputLatency?: number }).outputLatency || c.baseLatency || 0) * 1000;
+  return Math.min(Math.max(lat, 0), 150);
 }
 
 /**

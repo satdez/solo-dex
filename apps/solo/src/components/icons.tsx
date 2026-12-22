@@ -214,7 +214,8 @@ function make(Lc: LIcon, Ph: PIcon, name: string): AppIcon {
     if (!useIsB()) return <Lc {...p} />;
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { size = 24, strokeWidth, fill, absoluteStrokeWidth, color, ref, ...rest } = p;
-    const w: IconWeight = weight ?? (fill && fill !== "none" ? "fill" : Number(strokeWidth) >= 2.5 ? "bold" : "regular");
+    // bold by default (regular read too thin beside the app's type, by the design lead's call); fill for selected states
+    const w: IconWeight = weight ?? (fill && fill !== "none" ? "fill" : "bold");
     return <Ph size={size} weight={w} color={color ?? "currentColor"} {...rest} />;
   }
   I.displayName = name;

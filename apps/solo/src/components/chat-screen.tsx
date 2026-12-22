@@ -30,7 +30,7 @@ function steps(c: Collab) {
 /** A chat with one brand: the deal's progress, your request, the messages, and whatever needs doing next. */
 export function ChatScreen({ c, name }: { c: Collab; name: string }) {
   const ui = useSceneUi<{ sheet: Sheet; failedMsg: boolean }>();
-  const isBoat = c.id === "boat" && c.status === "brand replied"; // boAt has the full demo conversation
+  const isBoat = c.id === "philips" && c.status === "brand replied"; // Philips has the full demo conversation
   const pitch = PITCH_BRANDS.find((p) => p.id === c.id);
   const rate = c.rate ?? (c.type === "paid collab" ? THREAD.rate : undefined);
   const TypeIcon = TYPE_ICON[c.type];
@@ -185,7 +185,7 @@ export function ChatScreen({ c, name }: { c: Collab; name: string }) {
               )}
             </dl>
             <h3 className="mt-6 text-[13px] font-semibold text-muted">The brief</h3>
-            <p className="mt-1.5 text-[15px] leading-[1.5]">{c.id === "boat" ? THREAD.about : `${cap(c.type)} with ${c.brand}: one reel on your grid, collab-tagged. Draft first, then post after approval.`}</p>
+            <p className="mt-1.5 text-[15px] leading-[1.5]">{c.id === "philips" ? THREAD.about : `${cap(c.type)} with ${c.brand}: one reel on your grid, collab-tagged. Draft first, then post after approval.`}</p>
             <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-[14px] text-muted">
               {["30 to 40 seconds, vertical", "Product in the first 3 seconds", "Keep the post up for 30 days", `${c.brand} can reuse it for 3 months`].map((t) => <li key={t}>{t}</li>)}
             </ul>

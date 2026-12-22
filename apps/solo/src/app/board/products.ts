@@ -47,7 +47,7 @@ export const PRODUCTS: Product[] = [
       { label: "Leaderboard", path: "/campaign/spotify-wrapped?tab=leaderboard" },
       { label: "Submit draft", path: "/campaign/coke-zero-black/submit" },
       { label: "Submissions", path: "/submissions" },
-      { label: "DM thread", path: "/submissions/boat" },
+      { label: "DM thread", path: "/submissions/philips" },
       { label: "Payout", path: "/payout" },
       { label: "Profile", path: "/profile" },
       { label: "Onboarding", path: "/onboarding" },

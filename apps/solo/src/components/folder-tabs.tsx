@@ -35,11 +35,12 @@ function tabPath(w: number, flare: boolean, open = false) {
 /** Folder tabs after the Swiggy / Safari pattern: glass cards with slanted sides; the open one is filled with a
  *  glossy brand tint and flares at the foot into the tinted panel under it (`.ft-panel`), so tab + content read
  *  as one piece. Each tab carries a 3D icon that lifts and glows when it opens. */
-export function FolderTabs<T extends string>(p: { value: T; onChange: (v: T) => void; tabs: FolderTab<T>[] }) {
-  // Variation B: a full-width segmented switch in place of the tab cut (docs/variation-b-rationale.md)
-  return useV() === "b" ? (
+export function FolderTabs<T extends string>(p: { value: T; onChange: (v: T) => void; tabs: FolderTab<T>[]; classic?: boolean }) {
+  // Variation B: a full-width segmented switch in place of the tab cut (docs/variation-b-rationale.md); `classic` keeps
+  // the folder tabs in B too (the challenge page's About / Leaderboard, by the design lead's call)
+  return useV() === "b" && !p.classic ? (
     <div className="px-5 pb-4"><Segmented value={p.value} onChange={p.onChange} options={p.tabs.map((t) => ({ id: t.id, label: t.label, obj: t.icon.split("/").pop()!.replace(".webp", "") }))} className="b-seg-full" /></div>
-  ) : <FolderTabsA {...p} />;
+  ) : <FolderTabsA value={p.value} onChange={p.onChange} tabs={p.tabs} />;
 }
 
 function FolderTabsA<T extends string>({ value, onChange, tabs }: { value: T; onChange: (v: T) => void; tabs: FolderTab<T>[] }) {

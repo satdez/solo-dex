@@ -263,3 +263,10 @@
 .so-heart { fill: var(--v-pink, #ff4fa3); letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) { .so-sheen-layer { display: none; } }
 [data-mode="light"] .solo-signoff { --so: var(--v-lime-lo, #2f7a00); }
+/* Do's / Don'ts: yes and no colours, in the bullets and in the section icon, so the pair reads at a glance */
+.acc-mark-do { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+.acc-mark-dont { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+.acc-row-dos { --j: var(--good); }
+.acc-row-donts { --j: var(--bad); }
+/* the check's weight sits low-left in its box; nudge it so it reads centred in the circle */
+.acc-mark-do svg { transform: translate(.4px, .3px); }

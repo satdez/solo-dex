@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import "@/app/submissions.css";
-import { Search, SlidersHorizontal, X } from "@/components/icons";
+import { Clock, Crown, EyeOff, Search, SlidersHorizontal, Wallet, X } from "@/components/icons";
 import { AnimatePresence, InfoSheet } from "@/components/kit";
 import { ChallengeCard } from "@/components/challenge-card";
 import { Empty, Page } from "@/components/flow";
@@ -10,10 +10,14 @@ import { Button, Chip, SoftButton } from "@/components/ui";
 import { CLOSED } from "@/lib/data";
 import { useChallenges, useDemo, useSceneUi } from "@/lib/demo";
 import { useV } from "@/lib/variant";
-import { Reveal, Segmented } from "@/components/b/b-ui";
+import { Reveal } from "@/components/b/b-ui";
+import { Rail } from "@/components/rail";
+import { FolderTabs } from "@/components/folder-tabs";
+import { SwipePanel } from "@/components/swipe-panel";
+import { useIconSrc } from "@/lib/neon-icon";
 import { UpcomingCard } from "@/components/b/home-b";
 import { UPCOMING } from "@/lib/b-data";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 const SORTS = ["Newest", "Pays most", "Ending soon"] as const;
 const FORMATS = ["Any", "face", "no face"] as const;
@@ -38,28 +42,52 @@ export default function AllChallenges() {
   const v = useV();
   const [view, setView] = useState<"open" | "upcoming">("open");
   useEffect(() => { if (new URLSearchParams(location.search).get("show") === "upcoming") setView("upcoming"); }, []);
+  const [searching, setSearching] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const openSearch = () => { setSearching(true); setTimeout(() => searchRef.current?.focus(), 220); };
+  const closeSearch = () => { setSearching(false); setQ(""); };
+  const icon = useIconSrc();
   const soon = UPCOMING.filter((u) => `${u.brand} ${u.title}`.toLowerCase().includes(q.trim().toLowerCase()));
   if (v === "b") return (
     <>
-      <Page title="All challenges">
-        <div className="px-5 pt-2">
-          <label className="field flex h-12 items-center gap-2.5 px-4">
-            <Search size={18} className="text-muted" />
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search brands" aria-label="Search challenges" className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden" />
-            {q && <button onClick={() => setQ("")} aria-label="Clear search" className="-mr-2 grid size-9 place-items-center text-muted"><X size={17} /></button>}
-          </label>
-          <div className="pt-4"><Segmented value={view} onChange={setView} className="b-seg-full" options={[{ id: "open", label: "Open now", count: list.length }, { id: "upcoming", label: "Upcoming", count: soon.length }]} /></div>
-        </div>
-        {view === "open" && (
-          <div className="no-scrollbar flex gap-2 overflow-x-auto px-5 pt-4">
-            <Chip on={sort === "Pays most"} onClick={() => setSort(sort === "Pays most" ? "Newest" : "Pays most")} className="shrink-0">Pays most</Chip>
-            <Chip on={sort === "Ending soon"} onClick={() => setSort(sort === "Ending soon" ? "Newest" : "Ending soon")} className="shrink-0">Ending soon</Chip>
-            <Chip on={format === "no face"} onClick={() => setFormat(format === "no face" ? "Any" : "no face")} className="shrink-0">No face</Chip>
-            <Chip on={pay === 8000} onClick={() => setPay(pay === 8000 ? 0 : 8000)} className="shrink-0">₹8,000+</Chip>
-            <Chip on={false} onClick={() => setOpen(true)} className="shrink-0"><SlidersHorizontal size={14} /> More</Chip>
+      <Page title="All challenges" right={
+        <button onClick={() => (searching ? closeSearch() : openSearch())} aria-label={searching ? "Close search" : "Search challenges"} aria-expanded={searching}
+          className="-mr-2 grid size-10 place-items-center b-press">
+          {searching ? <X size={18} /> : <Search size={18} />}
+        </button>
+      }>
+        <div className="px-5">
+          {/* the list is short, so search waits behind the header icon and slides open when asked for */}
+          <div className="b-search" data-open={searching || undefined}>
+            <div className="min-h-0">
+              <label className="field mt-2 flex h-12 items-center gap-2.5 px-4">
+                <Search size={18} className="text-muted" />
+                <input ref={searchRef} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search brands" aria-label="Search challenges" className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden" />
+                {q && <button onClick={() => setQ("")} aria-label="Clear search" className="-mr-2 grid size-9 place-items-center text-muted"><X size={17} /></button>}
+              </label>
+            </div>
           </div>
-        )}
-        <div key={view} className="b-swap flex flex-col gap-3 px-5 pt-4">
+        </div>
+        {/* the same folder tabs and swipe as a challenge's About / Leaderboard */}
+        <div className="ft-scope" data-hue={view} data-classic>
+          <div className="pt-4">
+            <FolderTabs classic value={view} onChange={setView} tabs={[
+              { id: "open", label: `Open now · ${list.length}`, icon: icon("challenge") },
+              { id: "upcoming", label: `Upcoming · ${soon.length}`, icon: icon("calendar") },
+            ]} />
+          </div>
+          <SwipePanel tabs={["open", "upcoming"]} tab={view} setTab={setView}>
+            {view === "open" && (
+          <Rail className="gap-2 pt-5">
+            {/* colour-coded like Pitch to brands' filters: each filter keeps one colour, in its icon and when on */}
+            <button aria-pressed={sort === "Pays most"} onClick={() => setSort(sort === "Pays most" ? "Newest" : "Pays most")} className="fchip fchip-paid shrink-0"><Crown size={14} strokeWidth={2.2} /> Pays most</button>
+            <button aria-pressed={sort === "Ending soon"} onClick={() => setSort(sort === "Ending soon" ? "Newest" : "Ending soon")} className="fchip fchip-barter shrink-0"><Clock size={14} strokeWidth={2.2} /> Ending soon</button>
+            <button aria-pressed={format === "no face"} onClick={() => setFormat(format === "no face" ? "Any" : "no face")} className="fchip fchip-open shrink-0"><EyeOff size={14} strokeWidth={2.2} /> No face</button>
+            <button aria-pressed={pay === 8000} onClick={() => setPay(pay === 8000 ? 0 : 8000)} className="fchip fchip-in shrink-0"><Wallet size={14} strokeWidth={2.2} /> ₹8,000+</button>
+            <button aria-pressed={false} onClick={() => setOpen(true)} className="fchip fchip-all shrink-0"><SlidersHorizontal size={14} strokeWidth={2.2} /> More</button>
+          </Rail>
+            )}
+            <div className="flex flex-col gap-3 px-5 pt-5 pb-2">
           {view === "open" ? (
             list.length === 0 ? <Empty obj="challenge" title={q ? `Nothing for “${q}”` : "No challenges right now"} body={all.length ? "Try another brand, or clear your filters." : "New ones open every Monday."} action={all.length > 0 && <SoftButton onClick={reset}>Show all challenges</SoftButton>} />
               : list.map((c, i) => <Reveal key={c.id} delay={Math.min(i, 4) * 50}><ChallengeCard c={c} /></Reveal>)
@@ -67,6 +95,8 @@ export default function AllChallenges() {
             soon.length === 0 ? <Empty obj="challenge" title={`Nothing upcoming for “${q}”`} body="Try another brand." />
               : soon.map((u, i) => <Reveal key={u.id} delay={i * 50}><UpcomingCard u={u} /></Reveal>)
           )}
+            </div>
+          </SwipePanel>
         </div>
       </Page>
       <AnimatePresence>

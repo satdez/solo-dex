@@ -100,10 +100,11 @@ export default function CardGarage() {
   const equip = () => {
     saveCard(s);
     setSaved(s);
-    playEquipped(); // a thunk, a whoosh with the rising colour, and a chime
-    setWave((n) => n + 1);
-    // the end lands as a thunk with an after-shock, timed to the colour blasting out of the dial
-    haptic([22, 50, 14, 90, 40]);
+    // a thunk, a whoosh with the rising colour, and a chime struck on the same beat; the wave and the buzz wait out the
+    // speaker's delay so all three land together
+    const lat = playEquipped();
+    const hit = () => { setWave((n) => n + 1); haptic([22, 50, 14, 90, 40]); };
+    if (lat > 8) setTimeout(hit, lat); else hit();
     // the colour blasts out of the dial and rises up the background first; "Equipped" follows once it has filled
     setTimeout(() => setDone(true), 1300);
     setTimeout(() => goBack(router), 2700);

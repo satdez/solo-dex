@@ -212,3 +212,58 @@ Why: the tab cut and the glow are A's signature, and two visual systems in one v
 ## Home banner: full bleed (B, switchable)
 The top ~40% of Home is one painting, edge to edge and under the status bar, that dissolves into the page instead of ending on an edge; the label, the one line (or the balance) and the button sit on the dissolve. Swipe for the next; it moves on by itself every 6 s but never under a finger. The earlier card row stays available: shake → "B · banner" → Cards.
 Why: a card in a row reads as one item among many; a full-bleed opening reads as the front of a magazine and gives the remixed old masters (Solo's own art direction) room to carry the brand. The dissolve means there's no block or band between banner and content, which is what made the A/B two-tone feel split.
+
+## Stage card on a challenge (replaces the status callout)
+
+**Why the old box read as AI-made**
+1. **The coloured hairline outline round a grey box** is the default "callout" every generated UI ships. It frames the message without saying anything.
+2. **A 7px dot carried the whole state.** Yellow, red and green dots in identical boxes look the same at a glance; colour alone also fails colour-blind users.
+3. **Template hierarchy:** bold sentence, grey paragraph. Nothing in it is specific to Solo or to this challenge.
+4. **Policy, not a promise:** "within 36 hours" makes the creator do the maths. A time ("Gold Spot replies by Thu, 7 pm") is something they can plan around.
+5. **No sense of progress:** the box never said where you are between drafting and getting paid, so every stage felt like a dead end.
+6. **Two sentences where one fits,** and one of them a lecture ("Please don't post it yet").
+
+**What B does instead**
+- No outline, no dot. The stage's glow object (hourglass for review, live post for approved, wallet for paid) says which stage it is; a small coloured kicker names it.
+- The title is the one thing to know, with a real time where there is one, and a "36h left" chip in the stage's colour.
+- One short second line.
+- A stub at the foot shows Draft, Review, Post, Paid, with the current step lifted and earlier steps ticked. Labels, not a progress bar.
+
+**If asked "why not keep it simple?"** It is simpler to read: the time and the step answer "what now, and when?" before the creator reads a sentence.
+
+## Sticky bar on a challenge: your stage, not the pool
+
+- **Before you join:** "₹55.8k left · 14 days to go" above Submit content. The pool is a scarcity signal, so it says what's *left*, not what others got, and has no progress bar.
+- **After you join:** the bar is your stage: glow object, a one-line "what now and when" ("Gold Spot replies by Thu, 12 am"), and the time-left chip. Stages with something to do keep their button under it; waiting stages (in review, checking your post, live, confirming views, paid) show Draft · Review · Post · Paid instead, because there is nothing to tap.
+- **The pool moved into About** as one quiet line under Milestones ("₹16.2k of ₹72k paid out so far").
+- **The top stage card now appears only when there is something to read** (the brand's change request, a post to fix, a missing post, a locked or ended challenge). Waiting stages are said once, in the bar.
+- **One-line defence:** the most visible spot on the screen answers the creator's question ("what's happening with my draft?"), not ours.
+
+## Colour audit: challenge page
+
+The cover already brings the brand's colours (Gold Spot's sky blue and orange). Below it there were three more tints competing at once: violet on the About tab, its panel and the milestone dot; gold on Leaderboard; gold four times in the sticky bar. Now the tabs, panel and milestone ladder are neutral graphite, and the sticky bar keeps the one status colour, used in the label, the time chip and a softer glow, with the current step in plain white. Rule: the brand owns the cover, the status owns the sticky bar, everything between them is neutral.
+
+## Add post link: one job
+
+The page has one job: get a working reel link in, and have the creator confirm the three things the link can't prove. Everything else was cut.
+
+**Audit (what was there, and why it went)**
+| Element | Verdict | Reason |
+|---|---|---|
+| Glow icon + "48h left" chip | cut | the deadline is on the challenge page's sticky bar one tap back; here it's decoration |
+| "LAST STEP · APPROVED" | cut | you only reach this page once approved; it states the obvious |
+| "₹250 unlocks…" | cut | motivation belongs where the decision is made (the challenge page); here the creator has already decided |
+| Draft · Review · Post · Paid strip | cut | repeats the sticky bar; progress shown twice is noise |
+| "Posted from @handle" tick | cut | the link check already rejects posts from other accounts, so asking is redundant |
+| Footnote about missing mentions | cut | a tick for mentions already makes the point |
+| Title | kept | one line says the whole job; the how-to line was cut too, since creators already know Instagram's Share → Copy link |
+| Field + Paste button | kept | the job itself; one field, one pill button, real Instagram logo |
+| Three ticks | kept, now required | the only facts we can't check from the link; required so they mean something (no decorative ticks) |
+
+**Principles:** one primary action per screen; Hick's law (fewer elements, faster decision); progressive disclosure (context lives on the challenge page, the task lives here); the Send button explains what's missing ("Paste your link first", "Tick 2 more") instead of a disabled grey bar.
+
+**Border:** a thin 1px border in one colour, brighter at the top like light on glass, violet while waiting, green once the link is in, red if it's wrong.
+
+## Progress stepper: read-only, so nobody tries to slide it
+
+The Draft · Review · Post · Paid strip was pill segments in a recessed groove with a raised "current" knob: the exact look of a segmented control. In testing, the first instinct was to tap Post and Paid and slide the knob. Progress isn't something the creator can change, so it must not look interactive. It is now a stepper: small dots on a thin line, labels under them, no container. Done steps are filled with a tick, the current step is a filled dot with a soft pulse, upcoming steps are hollow. The line fills up to the current step, with a light pulse running toward it, so it still reads as moving forward.

@@ -58,7 +58,7 @@ export interface Demo {
 
 const NOTIFS: Notif[] = [
   { id: "n1", obj: "post-live", title: "Spotify Wrapped crossed 1k views", body: "You've earned ₹1,800 so far. Next: ₹4,500 at 5k.", time: "2h", href: "/campaign/spotify-wrapped", unread: true },
-  { id: "n2", obj: "paid-collab", title: "boAt replied to your draft", body: "Could you push the case reveal to the first 2s?", time: "3h", href: "/submissions/boat", unread: true },
+  { id: "n2", obj: "paid-collab", title: "Philips replied to your draft", body: "Could you show the beard-to-stubble switch in the first 2s?", time: "3h", href: "/submissions/philips", unread: true },
   { id: "n3", obj: "invoice-upload", title: "Upload an invoice for ₹1,800", body: "We'll credit it within 24 hours of checking.", time: "Yesterday", href: "/payout" },
   { id: "n4", obj: "boost", title: "Your Coca-Cola Zero boost is on", body: "Every payout on it is 25% higher.", time: "Mon", href: "/campaign/coke-zero-black" },
   { id: "n5", obj: "calendar", title: "3 new challenges this week", body: "New ones drop every Monday.", time: "Mon", href: "/challenges" },

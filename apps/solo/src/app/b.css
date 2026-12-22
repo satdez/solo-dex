@@ -49,7 +49,11 @@ html[data-v="b"] { --b-ease: cubic-bezier(.23, 1, .32, 1); --b-line: color-mix(i
 .b-seg-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 99px; background: var(--v-ink); will-change: transform; pointer-events: none; }
 .b-seg-thumb[data-ready] { transition: transform .26s cubic-bezier(.32, .72, 0, 1), width .26s cubic-bezier(.32, .72, 0, 1); }
 .b-seg-opt { z-index: 1; }
-.b-seg-count { font-size: 12px; opacity: .6; }
+/* the count sits in a small circle, so "Live 3" can't read as part of the name; it inverts with the pill */
+.b-seg-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 2px; border-radius: 99px;
+  font-size: 11px; font-weight: 700; line-height: 1; background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; opacity: .8;
+  transition: background .25s ease, color .25s ease, opacity .25s ease; }
+.b-seg-on .b-seg-count { opacity: 1; background: var(--v-bg); color: var(--v-ink); }
 
 /* ── banner: swipeable cards with the next one peeking in ── */
 .b-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 20px; scroll-padding: 0 20px; overscroll-behavior-x: contain; }
@@ -74,7 +78,7 @@ html[data-v="b"] { --b-ease: cubic-bezier(.23, 1, .32, 1); --b-line: color-mix(i
 .b-badge { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; color: #fff; background: rgb(0 0 0 / .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 
 /* ── payout ── */
-.b-stage { position: relative; }
+.b-pay-top { position: relative; } /* not .b-stage: that name belongs to the challenge status card */
 .b-link { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 6px; font-weight: 600; color: var(--v-ink); opacity: .78; }
 .b-cta { display: flex; width: 100%; align-items: center; justify-content: center; gap: 9px; height: 56px; border-radius: 99px; background: var(--v-ink); color: var(--v-bg); font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; }
 .b-cta:disabled { opacity: .4; }
@@ -117,7 +121,7 @@ html[data-v="b"] { --b-ease: cubic-bezier(.23, 1, .32, 1); --b-line: color-mix(i
 /* ── folder tabs in B: a full-width switch, and the panel loses its tint ── */
 .b-seg-full { display: flex; width: 100%; }
 .b-seg-full .b-seg-opt { flex: 1; justify-content: center; height: 40px; font-size: 14.5px; }
-html[data-v="b"] .ft-panel { background: none !important; border-radius: 0; }
+html[data-v="b"] .ft-scope:not([data-classic]) .ft-panel { background: none !important; border-radius: 0; }
 
 /* ── profile ── */
 .b-pf-hero { position: relative; height: 430px; overflow: hidden; isolation: isolate; }
@@ -243,3 +247,227 @@ html[data-mode="dark"] .b-cta .b-cta-obj { filter: brightness(.9) saturate(1.3) 
 @keyframes b-tab-in { from { opacity: 0; transform: translate3d(var(--dx, 0), 0, 0); } }
 @media (prefers-reduced-motion: reduce) { .b-seg-thumb[data-ready] { transition: none; } .b-tab-in { animation-name: b-fade-in; } }
 @keyframes b-fade-in { from { opacity: 0; } }
+
+/* Stage card on a challenge (B). No coloured outline, no dot: the glow object says which stage, the kicker says it in
+   words, the title is the one thing to know (a real time where there is one), and a stub at the foot shows where you
+   are in Draft, Review, Post, Paid. The tone lives only in the kicker, the time chip and the current step. */
+.b-stage { margin-top: 20px; border-radius: 22px; background: var(--v-surface); overflow: hidden; padding: 16px 16px 0;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 1px 0 rgb(0 0 0 / .3); }
+html[data-mode="light"] .b-stage { box-shadow: inset 0 0 0 1px var(--v-line); }
+.b-stage-obj { flex: none; width: 40px; height: 40px; margin-top: 1px; }
+.b-stage-kick { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--t); }
+.b-stage-due { flex: none; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+  color: var(--t); background: color-mix(in srgb, var(--t) 15%, transparent); }
+.b-stage-title { margin-top: 3px; font-size: 17px; line-height: 1.25; font-weight: 600; letter-spacing: -.01em; color: var(--v-ink); text-wrap: balance; }
+.b-stage-body { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.b-stage > :last-child:not(.b-steps) { margin-bottom: 16px; }
+
+/* the stage in the challenge's sticky bar (B) */
+.b-stage-line { display: block; padding-top: 2px; }
+
+/* the stage's colour glowing up from the foot of the sticky bar (B): soft, blurred, gone before the stage line */
+.b-bar-lit > :not(.b-bar-glow) { position: relative; z-index: 1; }
+.b-bar-glow { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none;
+  /* light hugging the inside of the edges: strongest along the bottom, then the sides, barely at the top */
+  box-shadow:
+    inset 0 -2px 3px -1px color-mix(in srgb, var(--t) 75%, transparent),
+    inset 1.5px 0 2px -1px color-mix(in srgb, var(--t) 45%, transparent),
+    inset -1.5px 0 2px -1px color-mix(in srgb, var(--t) 45%, transparent),
+    inset 0 -30px 38px -16px color-mix(in srgb, var(--t) 55%, transparent),
+    inset 22px 0 34px -20px color-mix(in srgb, var(--t) 42%, transparent),
+    inset -22px 0 34px -20px color-mix(in srgb, var(--t) 42%, transparent),
+    inset 0 14px 24px -20px color-mix(in srgb, var(--t) 18%, transparent); }
+.b-bar-glow { -webkit-mask: linear-gradient(transparent 0, rgb(0 0 0 / .35) 22%, #000 55%); mask: linear-gradient(transparent 0, rgb(0 0 0 / .35) 22%, #000 55%); }
+html[data-mode="light"] .b-bar-glow { opacity: .55; }
+.b-bar-glow i { position: absolute; inset: 4% -10% -18%; filter: blur(22px);
+  background:
+    radial-gradient(45% 70% at 22% 100%, color-mix(in srgb, var(--t) 80%, transparent), transparent 72%),
+    radial-gradient(55% 85% at 55% 100%, color-mix(in srgb, var(--t) 95%, transparent), transparent 75%),
+    radial-gradient(40% 65% at 86% 100%, color-mix(in srgb, var(--t) 70%, transparent), transparent 72%);
+  opacity: .3; }
+html[data-mode="light"] .b-bar-glow i { opacity: .2; }
+
+/* Colour audit, challenge page (B): the cover already brings the brand's colours and the sticky bar carries the one
+   status colour, so the About / Leaderboard tabs, their panel and the milestone ladder go neutral graphite. One accent
+   per screen region, never three competing tints. */
+html[data-v="b"] .ft-scope[data-classic], html[data-v="b"] .ft-scope[data-classic][data-hue="leaderboard"] { --ft-hue: #b4b4bd !important; }
+html[data-v="b"][data-mode="light"] .ft-scope[data-classic], html[data-v="b"][data-mode="light"] .ft-scope[data-classic][data-hue="leaderboard"] { --ft-hue: #5d5d66 !important; }
+
+/* the Draft / Review / Post / Paid strip as a glossy track (B): slimmer, a recessed glass groove, and the current step
+   a polished pill with a slow sheen passing over it, like light on a slider knob. Information only; nothing to drag. */
+
+/* progress fill in the step strip: the stage colour from the start of the track up to the current step, growing in
+   once on arrival; the labels sit above it */
+/* the edge light on the sticky bar, a step softer */
+html:not([data-mode="light"]) .b-bar-glow { opacity: .62; }
+
+/* B's challenge CTA: plain white, with the stage colour living inside it. A soft glow breathes at its foot and thin
+   streaks of light drift up from the bottom and fade before the top, like sparks rising, so the button feels charged
+   and wants the tap. Each streak layer loops by exactly its own tile height, so the motion never jumps. */
+.b-cta-live { position: relative; isolation: isolate; overflow: hidden; color: #0c0c0e; background: #fff;
+  box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--t) 70%, transparent), inset 0 1px 0 #fff, inset 0 -1px 0 color-mix(in srgb, var(--t) 35%, transparent);
+  transition: transform .15s ease; }
+.b-cta-live:active { transform: scale(.98); }
+.b-cta-live::before, .b-cta-live::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; }
+/* the streak plane leans back in perspective, so its straight lines converge toward the label: upright in the middle,
+   slanting in from the sides, every spark drawn toward the tap */
+.b-cta-live::after { inset: auto -90% 0 -90%; height: 320%; border-radius: 0; transform-origin: 50% 100%; transform: perspective(110px) rotateX(50deg); }
+.b-cta-live::before { background: radial-gradient(65% 95% at 50% 125%, color-mix(in srgb, var(--t) 55%, transparent), transparent 72%);
+  animation: b-cta-breathe 2.8s ease-in-out infinite; }
+.b-cta-live::after {
+  background-image:
+    radial-gradient(1.4px 34px at 30% 50%, var(--t), transparent),
+    radial-gradient(1.2px 46px at 70% 30%, color-mix(in srgb, var(--t) 80%, transparent), transparent),
+    radial-gradient(1.8px 26px at 50% 60%, color-mix(in srgb, var(--t) 90%, transparent), transparent),
+    radial-gradient(1.2px 56px at 15% 40%, color-mix(in srgb, var(--t) 65%, transparent), transparent);
+  background-size: 37px 94px, 29px 142px, 53px 106px, 71px 166px;
+  -webkit-mask: linear-gradient(to top, #000 0, rgb(0 0 0 / .7) 35%, transparent 75%); mask: linear-gradient(to top, #000 0, rgb(0 0 0 / .7) 35%, transparent 75%);
+  animation: b-cta-rise 2.6s linear infinite; }
+@keyframes b-cta-rise { from { background-position: 0 0, 11px 0, 23px 0, 7px 0; } to { background-position: 0 -188px, 11px -284px, 23px -212px, 7px -332px; } }
+@keyframes b-cta-breathe { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .b-cta-live::before, .b-cta-live::after { animation: none; } }
+
+/* Add post link (B): the last step before money. Violet light falls from the top of the screen (the Approved colour)
+   and fades out by the title; the link slot locks in with a check; each rule ticks off like a checklist. */
+.b-link { display: contents; }
+/* the link screen is the Post step: the paper plane's sky blue, as on the approved bar */
+.b-link .tn-next, .b-link .tn-post, .b-link { --t: #4db8ff; }
+html[data-mode="light"] .b-link .tn-next, html[data-mode="light"] .b-link .tn-post { --t: #1679d1; }
+.b-link-obj { filter: drop-shadow(0 8px 22px color-mix(in srgb, #4db8ff 45%, transparent)); }
+.b-link-path { margin: 20px 0 0 !important; border-radius: 99px !important; background: rgb(255 255 255 / .05) !important; box-shadow: inset 0 1px 2px rgb(0 0 0 / .5); }
+html[data-mode="light"] .b-link-path { background: rgb(0 0 0 / .05) !important; }
+.b-link-slot { margin-top: 22px; display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 8px 0 14px; border-radius: 18px;
+  background: var(--v-surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #9d85ff 40%, var(--v-line)), 0 0 0 4px color-mix(in srgb, #9d85ff 8%, transparent);
+  transition: box-shadow .3s ease, background .3s ease; }
+.b-link-slot:focus-within { box-shadow: inset 0 0 0 1.5px #4db8ff, 0 0 0 5px color-mix(in srgb, #4db8ff 16%, transparent); }
+.b-link-slot.is-in { background: color-mix(in srgb, var(--good) 8%, var(--v-surface)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--good) 60%, transparent), 0 0 0 4px color-mix(in srgb, var(--good) 10%, transparent); }
+.b-link-slot.is-bad { box-shadow: inset 0 0 0 1.5px var(--bad), 0 0 0 4px color-mix(in srgb, var(--bad) 12%, transparent); }
+.b-link-slot-ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: #4db8ff; background: color-mix(in srgb, #4db8ff 14%, transparent); transition: all .3s ease; }
+.b-link-slot.is-in .b-link-slot-ic { color: #0c0c0e; background: var(--good); animation: b-pop .35s cubic-bezier(.34, 1.56, .64, 1); }
+.b-link-paste { flex: none; height: 38px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #0c0c0e; background: #fff; box-shadow: inset 0 -1px 0 rgb(0 0 0 / .12); }
+.b-link-paste:active { transform: scale(.96); }
+.b-link-rule { display: flex; width: 100%; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 16px; text-align: left; font-size: 15px;
+  background: var(--v-surface); color: var(--muted); transition: background .2s ease, color .2s ease, transform .12s ease; }
+.b-link-rule:active { transform: scale(.985); }
+.b-link-rule.is-on { color: var(--v-ink); background: color-mix(in srgb, #4db8ff 12%, var(--v-surface)); }
+.b-link-tick { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--muted) 55%, transparent); transition: all .2s ease; }
+.b-link-rule.is-on .b-link-tick { color: #0c0c0e; background: #4db8ff; box-shadow: none; animation: b-pop .3s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes b-pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+.b-link-send-off { background: var(--v-surface); color: var(--muted); box-shadow: inset 0 0 0 1px var(--v-line); }
+@media (prefers-reduced-motion: reduce) { .b-link-slot.is-in .b-link-slot-ic, .b-link-rule.is-on .b-link-tick { animation: none; } }
+
+
+/* link screen edge light (B): along the top and down both sides, fading by about 40% of the screen; a fixed layer, so
+   nothing overflows and nothing scrolls sideways */
+.b-link-edge { --eh: #4db8ff; --ea: 1; position: absolute; inset: 0 0 auto; height: 46%; z-index: 0; pointer-events: none; border-radius: inherit;
+  box-shadow:
+    inset 1.5px 0 2px -1px color-mix(in srgb, var(--eh) 45%, transparent),
+    inset -1.5px 0 2px -1px color-mix(in srgb, var(--eh) 45%, transparent),
+    inset 26px 0 46px -24px color-mix(in srgb, var(--eh) 36%, transparent),
+    inset -26px 0 46px -24px color-mix(in srgb, var(--eh) 36%, transparent);
+  opacity: var(--ea); transition: box-shadow .6s ease, opacity .6s ease;
+  -webkit-mask: linear-gradient(transparent 0, #000 22%, #000 40%, transparent 100%); mask: linear-gradient(transparent 0, #000 22%, #000 40%, transparent 100%); }
+html[data-mode="light"] .b-link-edge { opacity: calc(var(--ea) * .5); }
+
+/* the paste module: the centre of the screen. One field and one pill button inside a card with a purple gradient
+   border; the field's icon is Instagram's own logo in its own colours, with no tile behind it */
+.b-drop { --hue: #4db8ff; position: relative; isolation: isolate; margin-top: 24px; padding: 10px; }
+.b-drop.is-in { --hue: var(--good); }
+.b-drop.is-bad { --hue: var(--bad); }
+.b-drop-shape { position: absolute; inset: 0; z-index: -1; overflow: visible; filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--hue) 18%, transparent)); }
+.b-drop-st0 { stop-color: color-mix(in srgb, var(--hue) 55%, #fff); }
+.b-drop-st1 { stop-color: var(--hue); }
+.b-drop-st2 { stop-color: color-mix(in srgb, var(--hue) 45%, transparent); }
+.b-drop-st3 { stop-color: color-mix(in srgb, var(--hue) 70%, transparent); }
+.b-drop-field { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 8px 0 16px; border-radius: 99px; background: rgb(0 0 0 / .28);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / .4); }
+html[data-mode="light"] .b-drop-field { background: rgb(0 0 0 / .04); box-shadow: inset 0 0 0 1px var(--v-line); }
+.b-drop-ok { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 99px; color: #0c0c0e; background: var(--good); animation: b-pop .35s cubic-bezier(.34, 1.56, .64, 1); }
+.b-drop-paste { margin-top: 10px; display: flex; width: 100%; height: 52px; align-items: center; justify-content: center; gap: 8px; border-radius: 99px;
+  font-size: 15px; font-weight: 600; color: #0c0c0e; background: #fff; box-shadow: inset 0 -1px 0 rgb(0 0 0 / .12), 0 8px 20px -10px rgb(0 0 0 / .6); transition: transform .12s ease; }
+.b-drop-paste:active { transform: scale(.98); }
+
+/* forward motion in the step strip: streaks of the stage colour run rightwards through the filled part, gathering at
+   the leading edge just behind the current step, where a soft head of light pulses, as if pushing it on. Each streak
+   layer loops by its own tile width, so the flow never jumps. */
+
+/* challenge sticky bar (B, before joining): the live countdown on the right of the pool line */
+.b-ends { font-size: 13px; font-weight: 600; color: var(--v-ink); white-space: nowrap; }
+.b-ends.is-last { color: #ffb347; }
+
+/* pool bar (B, About): an LED-style pixel meter, 15px tall (four rows of 3px cells), drawn in components/b/pixel-bar.tsx */
+.b-pixel-bar { display: block; width: 100%; height: 15px; margin-top: 14px; }
+
+/* stage stepper (B): read-only progress, drawn as dots on a line with labels under them. It replaced a strip of
+   pill segments in a groove, which looked like a segmented control people tried to tap and slide. */
+.b-steps { position: relative; display: flex; list-style: none; margin: 16px 0; padding: 0; }
+.b-steps-bar { margin: 0; }
+.b-steps li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; z-index: 1; }
+.b-steps-seg { position: absolute; z-index: 0; top: 14px; height: 2px; border-radius: 2px; overflow: hidden;
+  background: color-mix(in srgb, var(--muted) 28%, transparent); }
+.b-steps-seg > i { position: absolute; inset: 0; border-radius: inherit; transform: scaleX(0); transform-origin: left; background: var(--t, var(--v-ink)); }
+.b-steps-seg[data-on] > i { transform: none; animation: b-steps-grow .7s cubic-bezier(.22, 1, .36, 1) .2s both; }
+/* forward motion: a bright pulse runs along the line into the current step */
+.b-steps-seg[data-lead]::after { content: ""; position: absolute; top: 0; bottom: 0; width: 22px; left: -22px; z-index: 1;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .9), transparent); animation: b-steps-run 2.2s cubic-bezier(.5, 0, .3, 1) 1s infinite; }
+@keyframes b-steps-grow { from { transform: scaleX(0); } }
+@keyframes b-steps-run { 0% { left: -22px; } 70%, 100% { left: 100%; } }
+/* each step is its glow object: lit when done or current (current a touch bigger, breathing), dimmed grey ahead */
+.b-step-dot { position: relative; display: grid; place-items: center; width: 30px; height: 30px; }
+.b-step-dot img { width: 30px; height: 30px; transition: transform .3s ease, filter .3s ease; }
+.b-steps li[data-state="next"] .b-step-dot img { filter: grayscale(1) brightness(.55); opacity: .55; transform: scale(.82); }
+.b-steps li[data-state="done"] .b-step-dot img { transform: scale(.88); }
+.b-steps li[data-state="now"] .b-step-dot img { transform: scale(1.12); animation: b-step-breathe 2.4s ease-in-out infinite; }
+@keyframes b-step-breathe { 50% { filter: brightness(1.18) drop-shadow(0 0 6px color-mix(in srgb, var(--t, #fff) 45%, transparent)); } }
+.b-step-tick { position: absolute; right: -2px; bottom: -1px; display: grid; place-items: center; width: 13px; height: 13px; border-radius: 99px;
+  color: #0c0c0e; background: var(--t, var(--v-ink)); box-shadow: 0 0 0 2px var(--v-bg); }
+.b-step-label { font-size: 11.5px; font-weight: 500; color: color-mix(in srgb, var(--muted) 75%, transparent); white-space: nowrap; }
+.b-steps li[data-state="done"] .b-step-label { color: var(--muted); }
+.b-steps li[data-state="now"] .b-step-label { color: var(--v-ink); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .b-steps-seg > i, .b-steps li[data-state="now"] .b-step-dot img { animation: none; } .b-steps-seg[data-lead]::after { display: none; } }
+
+.b-bar-title { text-align: center; font-size: 16px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; color: var(--v-ink); text-wrap: balance; }
+
+/* creator's own deadline as a live countdown; seconds a touch dimmer so the hours read first */
+.b-due-timer { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.b-due-timer .b-due-sec { opacity: .7; }
+.b-due-timer.is-urgent { --t: #ff5a5a; }
+/* once a working link is in, the side glow fades away: the module's green check carries the moment */
+.b-link-edge { transition: opacity .4s ease; }
+.b-link-edge.is-off { --ea: 0; opacity: 0 !important; }
+
+/* one swipe moves exactly one banner: snapping may not fly past a slide */
+.b-hero-slide, .b-rail > * { scroll-snap-stop: always; }
+/* banner copy stays readable on bright paintings: a soft dark shadow under the words, and a full-strength label */
+html:not([data-mode="light"]) .b-hero-copy { text-shadow: 0 1px 2px rgb(0 0 0 / .45), 0 2px 18px rgb(0 0 0 / .55); }
+.b-hero-copy .b-pill { text-shadow: none; }
+.b-hero-label { font-size: 13px; font-weight: 600; letter-spacing: .01em; color: var(--v-ink); opacity: .95; }
+/* All challenges (B): search sits behind a header icon and slides open under the header */
+.b-search { display: grid; grid-template-rows: 0fr; opacity: 0; transform: translateY(-6px);
+  transition: grid-template-rows .32s cubic-bezier(.22, 1, .36, 1), opacity .22s ease, transform .32s cubic-bezier(.22, 1, .36, 1); }
+.b-search[data-open] { grid-template-rows: 1fr; opacity: 1; transform: none; }
+.b-search > div { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .b-search { transition: none; } }
+/* folder tabs (B): the panel's top edge is flat right to the screen edge, so the outer tab's flared foot lands on a
+   straight line instead of the panel's rounded corner (that put a step at the left foot) */
+html[data-v="b"] .ft-scope[data-classic] .ft-panel { border-radius: 0; }
+/* Upcoming challenge: the sticky bar is a big live countdown to the open */
+.b-soon-kick { text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--t); }
+.b-soon-clock { margin-top: 4px; display: flex; justify-content: center; align-items: baseline; gap: 14px; font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -.02em; color: var(--v-ink); }
+.b-soon-unit small { margin-left: 2px; font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.b-soon-unit[data-dim] { opacity: .55; }
+/* a quiet action on a page heading's row (Submissions: Pitch a brand) */
+.b-head-link { display: inline-flex; align-items: center; gap: 4px; flex: none; white-space: nowrap; height: 34px; padding: 0 12px 0 14px;
+  border-radius: 99px; font-size: 14px; font-weight: 600; color: var(--v-ink); background: color-mix(in srgb, var(--v-ink) 8%, transparent); }
+.b-head-link svg { opacity: .7; }
+/* Home: the one line that points to challenges opening soon, after the live cards */
+.b-soon-line { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 16px;
+  font-size: 14px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--b-line); }
+.b-soon-line b { font-weight: 600; color: var(--v-ink); }
+/* Payout: round icon buttons on the card's bottom corners (flip / customise). 36px glass discs, 44px touch area */
+.b-card-tool { position: absolute; z-index: 3; bottom: -22px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  color: var(--v-ink); background: color-mix(in srgb, var(--v-surface) 78%, transparent); backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px var(--b-line), 0 4px 14px rgb(0 0 0 / .35); }
+.b-card-tool[data-side="left"] { left: 0; }
+.b-card-tool[data-side="right"] { right: 0; }
+.b-card-tool::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; }

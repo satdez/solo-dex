@@ -48,6 +48,8 @@ export interface Challenge {
   currentViews: number;
   /** open early to a few creators; the day everyone else gets it */
   early?: string;
+  /** upcoming: hours until it opens. The page is a preview (brief, payouts, a countdown, Remind me); nobody can submit yet */
+  opensIn?: number;
   milestones: Milestone[];
   caption: string;
   hashtags: string[];
@@ -163,10 +165,12 @@ const more = (id: string, brand: string, logo: string, title: string, cover: str
   payment: ["Rewards unlock as your views cross each milestone."], aboutBrand: `${brand} is looking for creators to show the product in real life.`,
 });
 CHALLENGES.push(
-  more("boat-airdopes", "boAt", "/demo/brands/boat.png", "boAt Airdopes · Sound on", "/demo/work/earbuds.jpg", "cyan", ["instagram reels", "face"], 180, 14, "Show the moment the music takes over: the gym, the metro, the kitchen."),
-  more("bluetokai-brew", "Blue Tokai", "/demo/brands/bluetokai.png", "Blue Tokai · Your 8am ritual", "/demo/work/desk.jpg", "orange", ["instagram reels", "no face"], 120, 9, "Film your morning brew from beans to first sip."),
-  more("hue-mood", "Hue Lights", "/demo/brands/hue.png", "Hue Lights · Set the mood", "/demo/work/banner.jpg", "violet", ["instagram reels", "no face"], 220, 3, "One room, three moods. Switch the lights on the beat."),
-  more("spigen-case", "Spigen", "/demo/brands/spigen.png", "Spigen · Case closed", "/demo/work/phone.jpg", "pink", ["instagram reels", "no face"], 90, 20, "Drop it, scratch it, show it survived."),
+  // well-known brands with past campaigns on Solo / Meme'd;
+  // covers are photos supplied by the design lead (public/demo/covers); the District sky carries its own wordmark.
+  more("myntra-fitcheck", "Myntra", "/demo/brands/myntra.png", "Myntra · Fit check in 15 seconds", "/demo/covers/myntra.jpg", "pink", ["instagram reels", "face"], 200, 12, "One outfit, three ways. Switch looks on the beat and tag every piece from Myntra."),
+  more("district-nightout", "District", "/demo/brands/district.png", "District · Your night, booked", "/demo/covers/district.jpg", "violet", ["instagram reels", "face"], 180, 8, "Take us to a gig, a film or a dinner you booked on District: the build-up, the moment, the crowd."),
+  more("netflix-watchwithme", "Netflix", "/demo/brands/netflix.png", "Netflix · Pull up to Netflix House", "/demo/covers/netflix.jpg", "pink", ["instagram reels", "face"], 240, 5, "Pull up to Netflix House with your crew: the walk in, your favourite set, the photo you take home."),
+  more("ferrero-golden", "Ferrero Rocher", "/demo/brands/ferrero.png", "Ferrero Rocher · The golden gift", "/demo/covers/ferrero.jpg", "orange", ["instagram reels", "no face"], 140, 18, "Show who gets your Ferrero Rocher this season, from the gold unwrap to their reaction."),
 );
 // only for creators with early access (rewards), until it opens to everyone
 CHALLENGES.push({ ...more("wildcraft-weekend", "Wildcraft", "/demo/brands/wildcraft.png", "Wildcraft · Packed for the weekend", "/demo/work/backpack.jpg", "cyan", ["instagram reels", "no face"], 210, 30, "Pack one bag for two days away. Show what goes in, and where it ends up."), early: "Friday", distributed: 0 });
@@ -174,7 +178,16 @@ CHALLENGES.push({ ...more("wildcraft-weekend", "Wildcraft", "/demo/brands/wildcr
 /** Home shows these first, in this order */
 export const HOME_CHALLENGES = ["goldspot-zing", "coke-zero-black", "spotify-wrapped"];
 
-for (const c of CHALLENGES) c.maxPayout = c.milestones[c.milestones.length - 1].reward;
+/** Challenges that open soon (Variation B's Upcoming). Kept out of CHALLENGES so they never appear as open; their page
+ *  is a preview with a countdown. Ids match lib/b-data.ts UPCOMING. */
+export const SOON_CHALLENGES: Challenge[] = [
+  { ...more("boat-airdopes", "boAt", "/demo/brands/boat.png", "boAt · Sound of your commute", "/demo/work/earbuds.jpg", "orange", ["instagram reels", "no face"], 200, 21,
+    "Your commute, scored: the walk, the train, the street, with your earbuds setting the mood."), opensIn: 2 * 24 + 14.5, distributed: 0 },
+  { ...more("wildcraft-weekend-up", "Wildcraft", "/demo/brands/wildcraft.png", "Wildcraft · Packed for the weekend", "/demo/work/backpack.jpg", "cyan", ["instagram reels", "no face"], 165, 21,
+    "Pack for a weekend away in one bag, then show us where it took you."), opensIn: 6 * 24 + 9, distributed: 0 },
+];
+
+for (const c of [...CHALLENGES, ...SOON_CHALLENGES]) c.maxPayout = c.milestones[c.milestones.length - 1].reward;
 
 /** Milestones reached so far, counting "Post approval" (which unlocks once the post is live). */
 export const reachedMilestones = (c: Challenge, views = c.currentViews) =>
@@ -185,7 +198,7 @@ export const earnedAt = (c: Challenge, views = c.currentViews) => {
   return n ? c.milestones[n - 1].reward : 0;
 };
 
-export const challengeById = (id: string) => CHALLENGES.find((c) => c.id === id) ?? CHALLENGES[0];
+export const challengeById = (id: string) => CHALLENGES.find((c) => c.id === id) ?? SOON_CHALLENGES.find((c) => c.id === id) ?? CHALLENGES[0];
 
 /** A cash boost lifts every payout on one challenge by this much. */
 export const BOOST = 0.25;
@@ -216,12 +229,11 @@ export const STAGE: Record<Stage, { label: string; tone: "good" | "warn" | "bad"
 /** "Pitch to brands": brands open to collab requests at your own rate */
 /* wants: the idea they're after. makes: what they'd like from you. followers: who they reply to */
 export const PITCH_BRANDS = [
-  { id: "hue", brand: "Hue Lights", logo: "/demo/brands/hue.png", cover: "/demo/work/banner.jpg", type: "Paid collab", rate: "₹8k–20k", wants: "A room that changes with the light", makes: ["1 reel", "2 stories"], followers: "5k+", hue: "sun" as Hue },
-  { id: "spigen", brand: "Spigen", logo: "/demo/brands/spigen.png", cover: "/demo/work/phone.jpg", type: "Barter deal", rate: "Product + ₹2k", wants: "Drop it, film it, show the case holds", makes: ["1 reel"], followers: "10k+", hue: "pink" as Hue },
-  { id: "wildcraft", brand: "Wildcraft", logo: "/demo/brands/wildcraft.png", cover: "/demo/work/backpack.jpg", type: "Open collab", rate: "Apply", wants: "One weekend trail, packed in one bag", makes: ["1 reel", "5 photos"], followers: "Any size", hue: "cyan" as Hue },
-  { id: "bluetokai", brand: "Blue Tokai", logo: "/demo/brands/bluetokai.png", cover: "/demo/rewards/coffee.jpg", type: "Barter deal", rate: "Coffee + ₹1k", wants: "Your slow morning, brewed at home", makes: ["1 reel", "1 story"], followers: "2k+", hue: "pink" as Hue },
-  { id: "boat", brand: "boAt", logo: "/demo/brands/boat.png", cover: "/demo/work/headphones.jpg", type: "Paid collab", rate: "₹10k–25k", wants: "A day where the music never stops", makes: ["2 reels"], followers: "15k+", hue: "sun" as Hue },
-  { id: "minimalist", brand: "Minimalist", logo: "/demo/brands/minimalist.png", cover: "/demo/work/keyboard.jpg", type: "Paid collab", rate: "₹5k–12k", wants: "Your night routine, kept honest", makes: ["1 reel", "3 stories"], followers: "5k+", hue: "sun" as Hue },
+  { id: "philips", brand: "Philips", logo: "/demo/brands/philips.png", cover: "/demo/work/keyboard.jpg", type: "Paid collab", rate: "₹10k–25k", wants: "One blade, three looks, one morning", makes: ["1 reel", "2 stories"], followers: "10k+", hue: "cyan" as Hue },
+  { id: "district", brand: "District", logo: "/demo/brands/district.png", cover: "/demo/rewards/cinema.jpg", type: "Paid collab", rate: "₹8k–20k", wants: "Your Friday night, booked in one app", makes: ["1 reel", "3 stories"], followers: "5k+", hue: "violet" as Hue },
+  { id: "skechers", brand: "Skechers", logo: "/demo/brands/skechers.png", cover: "/demo/rewards/shoe.jpg", type: "Barter deal", rate: "Sneakers + ₹2k", wants: "10,000 steps in one comfy pair", makes: ["1 reel"], followers: "5k+", hue: "cyan" as Hue },
+  { id: "thumsup", brand: "Thums Up", logo: "/demo/brands/thumsup.png", cover: "/demo/rewards/pizza.jpg", type: "Open collab", rate: "Apply", wants: "Toofani Biryani Hunt 2: your city's best biryani", makes: ["1 reel", "5 photos"], followers: "Any size", hue: "pink" as Hue },
+  { id: "plum", brand: "Plum", logo: "/demo/brands/plum.png", cover: "/demo/rewards/design.jpg", type: "Paid collab", rate: "₹5k–12k", wants: "Your night routine, kept honest", makes: ["1 reel", "3 stories"], followers: "5k+", hue: "violet" as Hue },
 ];
 export type PitchBrand = (typeof PITCH_BRANDS)[number];
 
@@ -310,22 +322,22 @@ export const COLLAB_TONE: Record<CollabStatus, "good" | "warn" | "bad" | "muted"
 };
 export interface Collab { id: string; brand: string; logo: string; type: CollabType; status: CollabStatus; last: string; time: string; unread: number; rate?: number }
 export const COLLABS: Collab[] = [
-  { id: "boat", brand: "boAt", logo: "/demo/brands/boat.png", type: "paid collab", status: "brand replied", last: "Love the draft! Could you push the case reveal to the first 2s?", time: "12:45 pm", unread: 2 },
-  { id: "hue", brand: "Hue Lights", logo: "/demo/brands/hue.png", type: "paid collab", status: "collab pending approval", last: "I'd like to do a collab at ₹12,000", time: "11:20 am", unread: 0 },
-  { id: "spigen", brand: "Spigen", logo: "/demo/brands/spigen.png", type: "barter deal", status: "draft in-review", last: "Draft submitted. We'll get back within 36 hours.", time: "Yesterday", unread: 1 },
-  { id: "wildcraft", brand: "Wildcraft", logo: "/demo/brands/wildcraft.png", type: "open collab", status: "approved", last: "You're in! Brief and assets are attached.", time: "Mon", unread: 0 },
+  { id: "philips", brand: "Philips", logo: "/demo/brands/philips.png", type: "paid collab", status: "brand replied", last: "Love the draft! Could you show the beard-to-stubble switch in the first 2s?", time: "12:45 pm", unread: 2 },
+  { id: "district", brand: "District", logo: "/demo/brands/district.png", type: "paid collab", status: "collab pending approval", last: "I'd like to do a collab at ₹12,000", time: "11:20 am", unread: 0 },
+  { id: "skechers", brand: "Skechers", logo: "/demo/brands/skechers.png", type: "barter deal", status: "draft in-review", last: "Draft submitted. We'll get back within 36 hours.", time: "Yesterday", unread: 1 },
+  { id: "thumsup", brand: "Thums Up", logo: "/demo/brands/thumsup.png", type: "open collab", status: "approved", last: "You're in for Biryani Hunt 2! Brief and assets are attached.", time: "Mon", unread: 0 },
 ];
 
 export const THREAD = {
-  brand: "boAt",
-  logo: "/demo/brands/boat.png",
-  about: "Paid collab for Airdopes 311 Pro: one reel on your grid, collab-tagged with @boat.nirvana. Draft first, then post after approval.",
+  brand: "Philips",
+  logo: "/demo/brands/philips.png",
+  about: "Paid collab for the Philips OneBlade trimmer: one reel on your grid, collab-tagged with @philipsindia. Draft first, then post after approval.",
   rate: 12000,
   messages: [
     { from: "me" as const, text: "I'd like to do a collab at ₹12,000", time: "10:02 am" },
     { from: "brand" as const, text: "Hey Satish! Sounds good, sending over the brief.", time: "10:15 am" },
     { from: "me" as const, text: "Draft is up, would love feedback 🙌", time: "11:40 am" },
-    { from: "brand" as const, text: "Love the draft! Could you push the case reveal to the first 2s?", time: "12:45 pm" },
+    { from: "brand" as const, text: "Love the draft! Could you show the beard-to-stubble switch in the first 2s?", time: "12:45 pm" },
   ],
 };
 

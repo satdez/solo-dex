@@ -155,3 +155,71 @@ If it comes back off:
 - **"solo" misspelt or in the wrong font:** leave the card fully blank ("no text anywhere") and I'll place the real Solo wordmark on it in code.
 - **Too busy for the text:** "Fewer coins, four at most, all in the upper half; the bottom third is only sky and forearm."
 - **Texture too strong at phone size:** "Canvas texture lighter, about half as visible as the reference."
+
+## Collab banners: Philips, District, Skechers, Thums Up, Plum
+
+Shared rules for all five (paste at the end of each prompt):
+"Landscape 16:9, poster-quality commercial product photograph, shot on a full-frame camera with a 50mm lens, shallow depth of field, real light, fine film grain. The hero sits in the centre band of the frame; the top quarter and bottom quarter are calm and darker, because the image is cropped into a short wide card and the bottom fades to near-black under text. No text, no captions, no watermark, no people's faces."
+
+1. Philips — OneBlade trimmer
+"A Philips OneBlade trimmer in its signature lime green and charcoal, standing upright on a wet slab of dark slate in a moody bathroom at dawn, droplets beading on its body, one clean side light from a frosted window, soft steam drifting behind, a folded charcoal towel blurred in the background. The lime blade guard glows where the light catches it."
+
+2. District — tickets and dining
+"A night out seen from a cinema-and-dinner table: two printed cinema tickets and a smartphone lying on a dark marble restaurant table, warm amber candle light, two coupe glasses and small plates softly out of focus, city lights from a window behind melting into large violet and amber bokeh. The phone screen is dark and reflective, showing nothing."
+
+3. Skechers — sneakers
+"A single pair of white and grey knit running sneakers mid-step on a sunlit city pavement at golden hour, one shoe lifted, long warm shadows, fine dust catching the light, a blurred street with trees behind. Low camera angle at shoe level, the sole's cushioning visible."
+
+4. Thums Up — Toofani Biryani Hunt 2
+"A chilled glass bottle of dark cola with condensation running down it, standing beside a steaming copper handi of Hyderabadi dum biryani, saffron rice and a leg piece on top, fried onions and mint, on a rustic wooden street-food counter at night, warm bulb light, smoke curling up, a busy food street glowing in deep red and amber bokeh behind. Keep the bottle's label turned away so no branding shows."
+
+5. Plum — skincare
+"Three minimal skincare bottles and a jar in soft plum and lavender glass, arranged on a pale stone ledge with a sprig of fresh plum blossom, a single drop of serum on the stone, morning light through a sheer curtain, soft violet shadows, clean and calm. Labels turned away so no text shows."
+
+Drop the results in Downloads as philips, district, skechers, thumsup and plum (any Gemini file name is fine, just say which is which) and they get wired in as the collab covers.
+
+## Four brand campaigns: Myntra, Zomato, Netflix, Ferrero Rocher
+
+Covers for the four challenge cards that replaced boAt, Blue Tokai, Hue and Spigen. Every card is 16:9; the brand logo
+sits top-left, the days-left chip top-right, and the title plus the payout sticker over the bottom third, which fades
+to the card colour. So: subject in the upper two thirds, centre or right of centre; top corners and bottom third calm.
+
+Shared lines (paste at the end of each prompt):
+"Landscape 16:9. Shot as a real advertising photograph, not a render: full-frame camera, natural lens falloff, fine film
+grain, true-to-life colour, no HDR, no plastic CGI look. Keep the top-left and top-right corners and the bottom third of
+the frame simple and dark-ish, with nothing important there. No text, no letters, no logos, no watermark anywhere in the
+image. No people's faces."
+
+1. Myntra: fit check
+"Editorial fashion still life. A single outfit laid out mid-styling on a warm concrete floor: oversized cream knit, wide
+charcoal trousers, chunky white sneakers, a tan leather tote and gold hoops, arranged with deliberate casual spacing.
+Overhead flat-lay shot at exactly 90 degrees on a 35mm lens at f/4, everything sharp. Hard afternoon sun from the upper
+right through a window, throwing long crisp diagonal shadows of the window frame across the clothes. A soft magenta-to-
+orange reflection bounces in from the left edge, like light off a coloured wall. Fabric texture visible: knit loops,
+canvas weave, leather grain."
+
+2. Zomato: the first bite
+"Food advertising close-up. A just-opened delivery box with a cheese-pull from a slice of wood-fired pizza being lifted
+out, strings of mozzarella stretching, steam rising, a small paper cup of chilli flakes beside it, on a dark walnut
+coffee table at night. Shot at a 25-degree low angle on a 100mm macro lens at f/2.8: the lifted slice tack sharp, the
+box edge falling into creamy bokeh. One warm tungsten key light from the back left as a rim on the cheese and steam,
+a faint deep-red practical glow from the right. Grease sheen and blistered crust visible. The hand lifting the slice
+is cropped at the wrist, no face."
+
+3. Netflix: watch this with me
+"Cinematic interior still. A deep velvet sofa in a dark living room at night, a crumpled throw blanket, a ceramic bowl
+of popcorn and two glasses on a low table, seen from behind the sofa at shoulder height on a 50mm lens at f/1.8. The
+only light is the glow of a large unseen TV screen ahead, washing the room in a cool cyan-white with a deep crimson
+edge light spilling from the right, the colours of a film playing. Popcorn kernels and the blanket's weave catch the
+light; the background wall falls to near black. Atmospheric, quiet, like a frame from a film. Nothing visible on the
+screen itself."
+
+4. Ferrero Rocher: the golden gift
+"Luxury product photograph. A pyramid of round chocolates in crinkled gold foil, each in a small brown paper cup, on a
+slab of polished black marble, one chocolate in front half-unwrapped so the foil fans open to show the hazelnut-studded
+shell. Shot at a 15-degree near-eye-level angle on a 90mm lens at f/4, focus on the front chocolate. A soft overhead
+strip light for the foil highlights, a warm amber backlight creating golden glints along every crinkle, and dark warm
+bokeh of out-of-focus string lights behind. Rich gold, chocolate brown and black only."
+
+Fixes if a result misses: "remove all text and logos from the packaging" (Gemini likes to write the brand name);
+"move the subject higher, leave the bottom third empty"; "more grain, less smooth, shot on film".

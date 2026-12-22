@@ -28,7 +28,7 @@ export function useDarkMode() {
 
 /** The icon for a studio object: neon in dark mode when it exists, else the studio art (small or full webp). */
 export function iconSrc(name: string, dark: boolean, studio: "sm" | "full" = "sm") {
-  if (dark && NEON.has(name)) return `/icons/neon/${name}.webp`;
+  if (name.startsWith("step-") || (dark && NEON.has(name))) return `/icons/neon/${name}.webp`; // step icons exist only as neon
   return studio === "sm" ? `/icons/studio/sm/${name}.webp` : `/icons/studio/${name}.webp`;
 }
 

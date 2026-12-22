@@ -24,6 +24,7 @@ export default function Board() {
   const [run, setRun] = useState(0); // picking the same state again restarts it
   const [at, setAt] = useState<string | null>(null); // the screen the Solo phone is on now, once you've tapped around
   const soloFrame = useRef<HTMLIFrameElement>(null);
+  const twinFrame = useRef<HTMLIFrameElement>(null); // the Variation B phone, which may be the only Solo phone showing
   const [mode, setMode] = useState<Mode>("dark");
   const [brand, setBrand] = useState<Brand>("lime");
   const [icons, setIcons] = useState<Icons>("neon");
@@ -98,7 +99,7 @@ export default function Board() {
   });
 
   useEffect(() => {
-    const on = (e: MessageEvent) => { if (e.origin === location.origin && e.source === soloFrame.current?.contentWindow && e.data?.soloAt) setAt(e.data.soloAt); };
+    const on = (e: MessageEvent) => { if (e.origin === location.origin && (e.source === soloFrame.current?.contentWindow || e.source === twinFrame.current?.contentWindow) && e.data?.soloAt) setAt(e.data.soloAt); };
     window.addEventListener("message", on);
     return () => window.removeEventListener("message", on);
   }, []);
@@ -125,7 +126,7 @@ export default function Board() {
       </header>
 
       <div className="flex min-h-0 flex-1">
-      {panel && <FlowsPanel away={!!at && !!scene && at !== scene.path.split("?")[0]} scene={flow ? null : (scene?.id ?? null)} flow={flow} onScene={pickScene} onFlow={pickFlow} onSkip={() => soloFrame.current?.contentWindow?.postMessage("solo-skip", location.origin)} />}
+      {panel && <FlowsPanel away={!!at && !!scene && at !== scene.path.split("?")[0]} scene={flow ? null : (scene?.id ?? null)} flow={flow} onScene={pickScene} onFlow={pickFlow} onSkip={() => [soloFrame, twinFrame].forEach((f) => f.current?.contentWindow?.postMessage("solo-skip", location.origin))} />}
       {shownFlow ? (
         <main key={shownFlow.id} className="board-scroll min-w-0 flex-1 overflow-y-auto px-8 pb-16">
           <h1 className="pt-2 text-[22px] font-semibold tracking-[-0.02em]">{shownFlow.label}</h1>
@@ -176,7 +177,7 @@ export default function Board() {
                   <EyeOff size={14} />
                 </button>
               </div>
-              <FramedPhone key={solo || twin ? run : 0} frame={solo ? soloFrame : undefined} src={p.url(picked ? sceneUrl(picked) : p.screens[si].path, opts)} web={p.kind === "web" ? p.domain : undefined} mode={mode} scale={scale} />
+              <FramedPhone key={solo || twin ? run : 0} frame={solo ? soloFrame : twin ? twinFrame : undefined} src={p.url(picked ? sceneUrl(picked) : p.screens[si].path, opts)} web={p.kind === "web" ? p.domain : undefined} mode={mode} scale={scale} />
             </div>
           );
         })}

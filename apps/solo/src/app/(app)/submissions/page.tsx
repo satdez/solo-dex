@@ -8,12 +8,14 @@ import { useFirstVisit } from "@/components/motion";
 import { ChallengeCard } from "@/components/challenge-card";
 import { Empty, Status } from "@/components/flow";
 import { FolderTabs } from "@/components/folder-tabs";
+import { SwipePanel } from "@/components/swipe-panel";
 import "@/app/submissions.css";
 import { Rail } from "@/components/rail";
 import { cx, type Hue } from "@/components/ui";
 import { COLLAB_TONE, STAGE, type CollabType } from "@/lib/data";
 import { useChallenges, useDemo, useSceneUi } from "@/lib/demo";
 import { useIconSrc } from "@/lib/neon-icon";
+import { useV } from "@/lib/variant";
 
 // each filter wears its type's icon and hue (same hues as the collab type pills); type null = all
 const FILTERS: { label: string; icon: typeof Zap; tone: string; type: CollabType | null }[] = [
@@ -35,6 +37,7 @@ export default function Submissions() {
   const ui = useSceneUi<{ tab: "campaigns" | "collabs" }>();
   const { collabs } = useDemo();
   const joined = useChallenges().filter((c) => STAGE[c.stage].group);
+  const isB = useV() === "b";
   const [tab, setTab] = useState<"campaigns" | "collabs">(ui.tab ?? (collabs.length ? "collabs" : "campaigns"));
   const [filter, setFilter] = useState(0);
   const f = FILTERS[filter];
@@ -43,15 +46,20 @@ export default function Submissions() {
     <>
       <Scroll bottom={TAB_SPACE}>
         <div style={{ paddingTop: "var(--safe-top)" }} />
-        <h1 className="px-5 pt-5 text-[22px] font-semibold tracking-[-0.02em]">Your submissions</h1>
+        {/* B: Pitch a brand rides the heading row as a quiet link instead of a full-width button under the list; the
+            short label fits beside the title in one row down to a 360px-wide phone */}
+        <div className="flex items-center justify-between gap-3 px-5 pt-5">
+          <h1 className="text-[22px] font-semibold tracking-[-0.02em] whitespace-nowrap">Your submissions</h1>
+          {isB && <Link href="/pitch" className="b-head-link b-press">Pitch a brand <ArrowUpRight size={15} strokeWidth={2.2} /></Link>}
+        </div>
 
         {/* folder tabs, as on the challenge page: the open tab flares into the tinted panel below */}
-        <div className="ft-scope" data-hue={tab}>
+        <div className="ft-scope" data-hue={tab} data-classic>
           <div className="pt-5">
-            <FolderTabs value={tab} onChange={setTab} tabs={[{ id: "campaigns", label: "Your challenges", icon: icon("challenge"), glyph: Trophy }, { id: "collabs", label: "Your collabs", icon: icon("paid-collab"), glyph: Handshake }]} />
+            <FolderTabs classic value={tab} onChange={setTab} tabs={[{ id: "campaigns", label: "Your challenges", icon: icon("challenge"), glyph: Trophy }, { id: "collabs", label: "Your collabs", icon: icon("paid-collab"), glyph: Handshake }]} />
           </div>
-          <div className="ft-panel">
-            <TabSlide k={tab} dir={tab === "collabs" ? 1 : -1}>
+          {/* swipe sideways between the two, like the challenge page's About / Leaderboard */}
+          <SwipePanel tabs={["campaigns", "collabs"]} tab={tab} setTab={setTab}>
             {tab === "campaigns" ? (
               joined.length === 0 ? (
                 <Empty obj="submission" title="No submissions yet" body="Send a draft to a challenge and track it here, from review to payout." action={<Link href="/challenges" className="btn v-jelly">Find a challenge</Link>} />
@@ -102,12 +110,11 @@ export default function Submissions() {
                       </Link>
                     );
                   })}
-                  <Link href="/pitch" className="btn-soft v-soft mt-2 w-full">Pitch to another brand <ArrowUpRight size={18} /></Link>
+                  {!isB && <Link href="/pitch" className="btn-soft v-soft mt-2 w-full">Pitch to another brand <ArrowUpRight size={18} /></Link>}
                 </div>
               </>
             )}
-            </TabSlide>
-          </div>
+          </SwipePanel>
         </div>
       </Scroll>
       <div className="tab-fade pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[140px]" />
@@ -117,6 +124,3 @@ export default function Submissions() {
 
 /** The list follows the switch: the new tab's content slides in a short way from the side the pill moved to. A plain CSS
  *  animation on a keyed element: no exit pass and no layout measuring, so the switch never waits on the list. */
-function TabSlide({ k, dir, children }: { k: string; dir: number; children: React.ReactNode }) {
-  return <div key={k} className="b-tab-in" style={{ "--dx": `${18 * dir}px` } as React.CSSProperties}>{children}</div>;
-}

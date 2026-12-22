@@ -8,6 +8,7 @@ import { AnimatePresence, InfoSheet, toast } from "./kit";
 import { Field, Notice, Outcome, Page, Timeline } from "./flow";
 import { Button, SoftButton, cx } from "./ui";
 import { ME, type Challenge } from "@/lib/data";
+import { useV } from "@/lib/variant";
 import { setProgress, useChallenge, useDemo, useSceneUi } from "@/lib/demo";
 
 type Step = "draft" | "uploading" | "failed" | "sent" | "link" | "linked";
@@ -199,7 +200,116 @@ export function SubmitScreen({ id }: { id: string }) {
   );
 }
 
-function PostLink({ c, ui, handle, onSent }: { c: Challenge; ui: Partial<Ui>; handle: string; onSent: () => void }) {
+function PostLink(p: { c: Challenge; ui: Partial<Ui>; handle: string; onSent: () => void }) {
+  return useV() === "b" ? <PostLinkB {...p} /> : <PostLinkA {...p} />;
+}
+
+/** B: the last step before money, staged like one. Violet light from the top (the Approved colour), where you are in
+ *  the journey, what unlocks the moment it's live, a link slot that locks in, and the rules as a tick-off list that
+ *  charges the send button. Reasons: docs/variation-b-rationale.md, "Add post link". */
+function PostLinkB({ c, ui, onSent }: { c: Challenge; ui: Partial<Ui>; handle: string; onSent: () => void }) {
+  const [url, setUrl] = useState(ui.url ?? "");
+  const [tried, setTried] = useState(!!ui.tried);
+  const [ticked, setTicked] = useState<number[]>([]);
+  const error = tried && linkProblem(url);
+  const ok = !!url && !linkProblem(url);
+  const paste = () => { setUrl("https://www.instagram.com/reel/C9xk2LpRt4Q/"); setTried(false); };
+  // only what the link itself can't prove; "posted from your account" is checked from the link
+  const rules = [`Mentions ${c.mentions.join(" and ")}`, "Your account is public", "Stays up for 30 days"];
+  const all = ticked.length === rules.length;
+  const ready = ok && all;
+  const send = () => { if (!url) return paste(); setTried(true); if (ready) onSent(); };
+  return (
+    <div className="b-link">
+      <span className={cx("b-link-edge", ok && "is-off")} aria-hidden />
+      <Page foot={
+        <button onClick={send} aria-disabled={!ready} className={cx("btn w-full", ready ? "b-cta-live tn-post" : "b-link-send-off")}>
+          {ready ? <>Send link <ArrowRight size={18} /></> : !ok ? "Paste your link first" : `Tick ${rules.length - ticked.length} more`}
+        </button>}>
+        <div className="relative px-5 pt-4">
+          <h1 className="text-[30px] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">Paste your reel link</h1>
+
+          <div className={cx("b-drop", ok && "is-in", error && "is-bad")}>
+            <DropOutline two={!url} />
+            <div className="b-drop-field">
+              <InstagramLogo />
+              <input type="url" inputMode="url" aria-label="Instagram post link" placeholder="instagram.com/reel/…" value={url} aria-invalid={!!error}
+                onChange={(e) => { setUrl(e.target.value.trim()); setTried(false); }} className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted" />
+              {ok && <span className="b-drop-ok" aria-label="Link found"><Check size={14} strokeWidth={3.2} /></span>}
+              {url && <button type="button" aria-label="Clear" onClick={() => { setUrl(""); setTried(false); }} className="grid size-9 shrink-0 place-items-center rounded-full text-muted"><X size={17} /></button>}
+            </div>
+            {!url && <button type="button" onClick={paste} className="b-drop-paste">Paste link</button>}
+          </div>
+          {error && <p className="mt-2.5 px-1 text-[12.5px] text-[var(--bad)]">{error}</p>}
+
+          <ul className="mt-6 flex flex-col gap-2" aria-label="Confirm before you send">
+            {rules.map((t, i) => {
+              const on = ticked.includes(i);
+              return (
+                <li key={t}>
+                  <button type="button" aria-pressed={on} onClick={() => setTicked((x) => on ? x.filter((n) => n !== i) : [...x, i])} className={cx("b-link-rule", on && "is-on")}>
+                    <span className="b-link-tick">{on && <Check size={13} strokeWidth={3.2} />}</span>{t}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </Page>
+    </div>
+  );
+}
+
+/** The paste module's outline: one capsule around the field and one around the button, joined so the edge pinches in
+ *  to a point between them (a geometric cut, not a plain rounded box). Measured, so it fits any width. */
+const DROP_PAD = 10, DROP_H = 52, DROP_R = DROP_H / 2 + DROP_PAD;
+function DropOutline({ two }: { two: boolean }) {
+  const ref = useRef<SVGSVGElement>(null);
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const el = ref.current?.parentElement;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const r = DROP_R, h1 = DROP_H + DROP_PAD * 2;
+  const c1 = r, c2 = c1 + DROP_H + DROP_PAD;              // centre lines of the two capsules
+  const cy = (c1 + c2) / 2, dx = Math.sqrt(r * r - (cy - c1) ** 2); // where their curves meet: the pinch
+  const H = two ? c2 + r : h1;
+  const d = !w ? "" : two
+    ? `M${r},0 H${w - r} A${r},${r} 0 0 1 ${w - r + dx},${cy} A${r},${r} 0 0 1 ${w - r},${H} H${r} A${r},${r} 0 0 1 ${r - dx},${cy} A${r},${r} 0 0 1 ${r},0 Z`
+    : `M${r},0 H${w - r} A${r},${r} 0 0 1 ${w - r},${H} H${r} A${r},${r} 0 0 1 ${r},0 Z`;
+  return (
+    <svg ref={ref} className="b-drop-shape" width={w || 1} height={H} viewBox={`0 0 ${w || 1} ${H}`} aria-hidden>
+      <defs>
+        <linearGradient id="b-drop-edge" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" className="b-drop-st0" /><stop offset=".25" className="b-drop-st1" /><stop offset=".72" className="b-drop-st2" /><stop offset="1" className="b-drop-st3" />
+        </linearGradient>
+      </defs>
+      {d && <path d={d} fill="var(--v-surface)" stroke="url(#b-drop-edge)" strokeWidth="1" />}
+    </svg>
+  );
+}
+
+/** Instagram's own glyph in its own gradient, for the link field */
+function InstagramLogo() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden className="shrink-0">
+      <defs>
+        <radialGradient id="ig-logo" cx="6" cy="25" r="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#fdf497" /><stop offset=".12" stopColor="#fdf497" /><stop offset=".42" stopColor="#fd5949" />
+          <stop offset=".62" stopColor="#d6249f" /><stop offset="1" stopColor="#285aeb" />
+        </radialGradient>
+      </defs>
+      <rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.6" fill="none" stroke="url(#ig-logo)" strokeWidth="2.1" />
+      <circle cx="12" cy="12" r="4.3" fill="none" stroke="url(#ig-logo)" strokeWidth="2.1" />
+      <circle cx="17.4" cy="6.6" r="1.3" fill="url(#ig-logo)" />
+    </svg>
+  );
+}
+
+function PostLinkA({ c, ui, handle, onSent }: { c: Challenge; ui: Partial<Ui>; handle: string; onSent: () => void }) {
   const [url, setUrl] = useState(ui.url ?? "");
   const [tried, setTried] = useState(!!ui.tried);
   const error = tried && linkProblem(url);

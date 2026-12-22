@@ -3,7 +3,7 @@
  *  - one dark ground from top to bottom: no white banner over a black sheet, no tab cut between them
  *  - the top banner is a row of cards you can swipe; the next one peeks in so the swipe is obvious, the timer waits for you
  *  - bell and avatar sit on their own chips, so they hold contrast on any artwork
- *  - challenges: Live and Upcoming in one switch, with counts; upcoming ones have Remind me
+ *  - challenges: the live ones, an arrow to All challenges, and one line for the ones opening soon
  *  - things you must do come first, each with its one button */
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
@@ -24,6 +24,7 @@ import { labAppUrl } from "@/vivid/app-switcher.js";
 import { CLOSED, HOME_CHALLENGES, PITCH_BRANDS, STAGE, num } from "@/lib/data";
 import { useChallenges, useDemo, type Demo } from "@/lib/demo";
 import { UPCOMING, type Upcoming } from "@/lib/b-data";
+import { toggleRemind, useRemind } from "@/lib/remind";
 import { BTitle, IconChip, Reveal, Segmented } from "./b-ui";
 import "@/app/pitch-band.css";
 
@@ -35,8 +36,7 @@ export function HomeB() {
   const sealed = useSealed();
   const all = useChallenges();
   const live = demo.challengesOn ? all.filter((c) => (HOME_CHALLENGES.includes(c.id) || (STAGE[c.stage].group && STAGE[c.stage].group !== "done")) && !CLOSED.includes(c.stage)).sort((a, b) => rank(a.id) - rank(b.id)) : [];
-  const todo = needsYou(demo, all);
-  const [tab, setTab] = useState<"live" | "upcoming">("live");
+  const soon = [...UPCOMING].sort((a, b) => a.inDays - b.inDays)[0];
   const full = useBannerStyle() === "full";
   const head = (
         <header className="relative z-[2] flex items-center justify-between px-5 pt-1.5">
@@ -59,31 +59,19 @@ export function HomeB() {
         </>}
 
 
-        {todo.length > 0 && (
-          <>
-            <BTitle>Needs you <span className="b-count">{todo.length}</span></BTitle>
-            <div className="flex flex-col gap-2.5 px-5">
-              {todo.map((t, i) => <Reveal key={t.title} delay={i * 50}><TodoRow {...t} /></Reveal>)}
-            </div>
-          </>
-        )}
-
-        <BTitle right={<Segmented value={tab} onChange={setTab} options={[{ id: "live", label: "Live", count: live.length }, { id: "upcoming", label: "Upcoming", count: UPCOMING.length }]} />}>Challenges</BTitle>
-        <div key={tab} className="b-swap flex flex-col gap-3 px-5">
-          {tab === "live" ? (
-            live.length === 0 ? (
-              <Empty obj="challenge" title="No live challenges right now" body="Four open next week. Set a reminder on the ones you want." action={<button className="btn-soft v-soft" onClick={() => setTab("upcoming")}>See upcoming</button>} />
-            ) : (
-              <>
-                {live.map((c, i) => <Reveal key={c.id} delay={i * 60}><ChallengeCard c={c} /></Reveal>)}
-                <Link href="/challenges" className="btn-soft v-soft b-press w-full">All challenges <ArrowUpRight size={18} /></Link>
-              </>
-            )
-          ) : (
-            <>
-              {UPCOMING.map((u, i) => <Reveal key={u.id} delay={i * 60}><UpcomingCard u={u} /></Reveal>)}
-              <Link href="/challenges?show=upcoming" className="btn-soft v-soft b-press w-full">All upcoming <ArrowUpRight size={18} /></Link>
-            </>
+        {/* like every other section: a title and an arrow to the full page (All challenges has Open now / Upcoming);
+            upcoming stays findable as one slim line after the live cards */}
+        <BTitle right={<Link href="/challenges" aria-label="See all challenges" className="b-chip b-press"><ArrowUpRight size={18} /></Link>}>Challenges</BTitle>
+        <div className="flex flex-col gap-3 px-5">
+          {live.length === 0 ? (
+            <Empty obj="challenge" title="No live challenges right now" body="New ones open soon. Set a reminder on the ones you want." action={<Link href="/challenges?show=upcoming" className="btn-soft v-soft">See upcoming</Link>} />
+          ) : live.map((c, i) => <Reveal key={c.id} delay={i * 60}><ChallengeCard c={c} /></Reveal>)}
+          {soon && (
+            <Link href="/challenges?show=upcoming" className="b-soon-line b-press">
+              <Clock size={16} className="shrink-0 text-muted" />
+              <span className="min-w-0 flex-1 truncate"><b>{UPCOMING.length} opening soon</b> · first on {soon.opens}</span>
+              <ArrowRight size={16} className="shrink-0 text-muted" />
+            </Link>
           )}
         </div>
 
@@ -173,7 +161,7 @@ function HeroSlide({ s, on }: { s: Slide; on: boolean }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={s.poster} alt="" className="b-hero-img" style={{ objectPosition: s.at }} draggable={false} />
       <div className="b-hero-copy">
-        <div className="text-[13px] font-medium opacity-75">{s.label}</div>
+        <div className="b-hero-label">{s.label}</div>
         {s.big ? (
           <div className="v-display mt-1 text-[48px] leading-[.95] tnum">{s.big}</div>
         ) : (
@@ -213,11 +201,14 @@ function BannerCard({ s, on }: { s: Slide; on: boolean }) {
 /* ── Upcoming: the same card as a live challenge (photo, name, face, payout sticker), so the two lists read as one
    system. Instead of time left, the chip says when it opens; the bell beside it sets a reminder. ── */
 export function UpcomingCard({ u }: { u: Upcoming }) {
-  const [on, setOn] = useState(false);
+  // the reminder is shared with the challenge page's Remind me, so setting it in one shows in the other
+  const on = useRemind(u.id);
   const tint = useMediaTint(u.cover);
   const name = u.title.includes(" · ") ? u.title.split(" · ").slice(1).join(" · ") : u.title;
   const face = u.formats.includes("no face") ? "No face" : u.formats.includes("face") ? "Face on camera" : "";
   return (
+    // opens a preview of the challenge: brief, payouts and a countdown to when it opens (nothing to submit yet)
+    <Link href={`/campaign/${u.id}`} className="block b-press">
     <Card className="v-media overflow-hidden" style={tint ? ({ "--media": tint } as CSSProperties) : undefined}>
       <div className="v-media__img relative h-[112px] overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -229,7 +220,7 @@ export function UpcomingCard({ u }: { u: Upcoming }) {
               <Clock size={13} className="shrink-0" /> <span className="truncate">Opens {u.opens}</span>
             </span>
             <button type="button" aria-pressed={on} aria-label={on ? `Reminder set for ${u.brand}` : `Remind me when ${u.brand} opens`}
-              onClick={() => { setOn(!on); toast(on ? "Reminder off" : `We'll ping you when ${u.brand} opens`); }}
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); const now = toggleRemind(u.id); toast(now ? `We'll ping you when ${u.brand} opens` : "Reminder off"); }}
               className="b-bell b-press" data-on={on || undefined}>
               {on ? <Check size={15} strokeWidth={2.6} /> : <BellRing size={15} />}
             </button>
@@ -244,6 +235,7 @@ export function UpcomingCard({ u }: { u: Upcoming }) {
         <PayoutSticker label="Earn up to" value={`₹${num(u.pays)}`} />
       </div>
     </Card>
+    </Link>
   );
 }
 
@@ -256,32 +248,3 @@ export function BrandMark({ brand, logo, size = 36, ring }: { brand: string; log
   );
 }
 
-/* ── What's waiting on you, each with its one action ── */
-type Todo = { obj: string; title: string; body: string; href: string; cta: string };
-function needsYou(d: Demo, all: ReturnType<typeof useChallenges>): Todo[] {
-  const jobs: Todo[] = all.filter((c) => STAGE[c.stage].group === "action").map((c) => ({
-    obj: c.stage === "approved" ? "post-live" : "submission",
-    title: { approved: "Draft approved. Time to post", changes: "Your draft needs changes", "link-rejected": "Your post needs a fix", removed: "We can't find your post" }[c.stage as string] ?? STAGE[c.stage].label,
-    body: c.title,
-    href: `/campaign/${c.id}`,
-    cta: c.stage === "approved" ? "Add link" : "Fix",
-  }));
-  const invoice = d.txs.find((t) => t.state === "pending-invoice" || t.state === "reupload");
-  if (invoice) jobs.push({ obj: "submission", title: `Upload invoice to get ₹${num(invoice.amount)}`, body: invoice.title, href: "/payout#needs", cta: "Upload" });
-  const failed = d.txs.find((t) => t.state === "failed");
-  if (failed) jobs.push({ obj: "withdraw", title: `₹${num(failed.amount)} didn't reach your bank`, body: "It's back in your wallet", href: "/payout#needs", cta: "Fix" });
-  return jobs;
-}
-
-function TodoRow({ obj, title, body, href, cta }: Todo) {
-  return (
-    <Link href={href} className="b-todo b-press">
-      <Obj obj={obj} size={36} />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-semibold">{title}</span>
-        <span className="mt-0.5 block truncate text-[13px] text-muted">{body}</span>
-      </span>
-      <span className="b-todo-cta">{cta}</span>
-    </Link>
-  );
-}
