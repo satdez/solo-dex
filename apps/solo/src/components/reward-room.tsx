@@ -242,7 +242,7 @@ function PeekFace({ h }: { h: Held }) {
   );
 }
 
-function nameOf(it: Item, sealed: boolean, views: string, deals: Deal[], place: string) {
+export function nameOf(it: Item, sealed: boolean, views: string, deals: Deal[], place: string) {
   if (it.kind === "next") return `Next scratch card, locked: ${nextPick(views).left} more views, at ${nextPick(views).label}`;
   if (sealed) return it.kind === "gold" ? `Scratch card, a prize: ${it.c.why}` : `Scratch card, a price of your own: ${it.x.why}`;
   if (it.kind === "gold") return prizeWords(it.c.prize).title;
@@ -251,7 +251,7 @@ function nameOf(it: Item, sealed: boolean, views: string, deals: Deal[], place: 
 }
 
 /** under silver: the thing, at your price, with the store's struck through */
-function DealFace({ x }: { x: Deal }) {
+export function DealFace({ x }: { x: Deal }) {
   const o = offerById(x.offer) as Offer & (Gear | Plan);
   return (
     <span className="rr-deal">
@@ -269,7 +269,7 @@ function DealFace({ x }: { x: Deal }) {
   );
 }
 /** The card that isn't yours yet: an eye, waiting on your views, and how many are left. */
-function NextFace({ views }: { views: string }) {
+export function NextFace({ views }: { views: string }) {
   const next = nextPick(views);
   return (
     <span className="rr-next">
@@ -315,7 +315,7 @@ const DUST = Array.from({ length: 22 }, (_, k) => {
 });
 
 /** flecks of foil thrown out as the card opens: an even fan, every other one further */
-const FLECKS = Array.from({ length: 18 }, (_, k) => {
+export const FLECKS = Array.from({ length: 18 }, (_, k) => {
   const a = (k / 18) * Math.PI * 2 + 0.2, r = k % 2 ? 150 : 112;
   return { "--fx": `${Math.round(Math.cos(a) * r)}px`, "--fy": `${Math.round(Math.sin(a) * r * 0.8)}px`, "--fs": `${3 + (k % 3)}px`, "--fr": `${k * 47}deg` } as CSSProperties;
 });

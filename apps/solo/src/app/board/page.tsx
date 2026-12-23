@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Check, ChevronDown, Eye, EyeOff, Moon, PanelLeft, RotateCcw, Sun } from "@/components/icons";
 import { BRANDS, type Brand, type Mode } from "@/lib/theme-boot";
+import { CARD_STYLES, DEFAULT_CARD_STYLE, setCardStyle, type CardStyle } from "@/lib/card-style";
 import { FLOWS, SCENES, sceneUrl, type Scene } from "@/lib/scenes";
 import { screenName } from "./screen-name";
 import { FlowsPanel } from "./flows-panel";
@@ -28,6 +29,7 @@ export default function Board() {
   const [mode, setMode] = useState<Mode>("dark");
   const [brand, setBrand] = useState<Brand>("lime");
   const [icons, setIcons] = useState<Icons>("neon");
+  const [cards, setCards] = useState<CardStyle>(DEFAULT_CARD_STYLE);
   const [screens, setScreens] = useState<Record<string, number>>({});
   const [vh, setVh] = useState(900);
   // which of the three phones are on the board (remembered; ?apps=solo,sck to share a view)
@@ -50,6 +52,8 @@ export default function Board() {
     setScene(SCENES.find((s) => s.id === (q.get("state") ?? q.get("s"))) ?? null);
     setFlow(FLOWS.find((f) => f.id === q.get("flow"))?.id ?? null);
     setPanel(localStorage.getItem("board-panel") !== "0");
+    const saved = localStorage.getItem("solo-bcards");
+    setCards(CARD_STYLES.find((s) => s.id === saved)?.id ?? DEFAULT_CARD_STYLE);
     if (q.get("mode") === "light") setMode("light");
     const b = q.get("brand");
     if (b && BRANDS.some((x) => x.id === b)) setBrand(b as Brand);
@@ -103,6 +107,16 @@ export default function Board() {
     window.addEventListener("message", on);
     return () => window.removeEventListener("message", on);
   }, []);
+  // the scratch cards on the Variation B phone: changed in place, then brought into view if you're looking elsewhere on Home
+  const pickCards = (id: CardStyle) => {
+    setCards(id);
+    const doc = twinFrame.current?.contentDocument;
+    setCardStyle(id, doc ? [doc] : []);
+    if (doc) setTimeout(() => {
+      const el = doc.querySelector<HTMLElement>(".b-ground :is(.cs, .rr)"), r = el?.getBoundingClientRect();
+      if (el && r && (r.top < 40 || r.bottom > 800)) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 80);
+  };
   // phones fill the height left under the bar
   const scale = Math.max(0.45, Math.min(1, (vh - BAR_H - LABEL_H - 28) / 920));
   const opts = { mode, brand, icons };
@@ -113,6 +127,7 @@ export default function Board() {
       <header className="flex shrink-0 items-center gap-2 px-5" style={{ height: BAR_H }}>
         <button onClick={() => { setPanel(!panel); localStorage.setItem("board-panel", panel ? "0" : "1"); }} aria-pressed={panel} title={panel ? "Hide flows" : "Show flows"} aria-label={panel ? "Hide flows" : "Show flows"} className="-ml-2 grid size-8 place-items-center rounded-full text-white/60 hover:bg-white/8 hover:text-white"><PanelLeft size={16} /></button>
         <span className="mr-auto text-[15px] font-semibold tracking-[-0.01em]">Vivid</span>
+        {!hidden.includes("solo-b") && !flow && <CardSwitch value={cards} onChange={pickCards} />}
         {/* one switch for the phones' theme; brand colour and icon style stay on their defaults (URL params still set them) */}
         <button type="button" role="switch" aria-checked={mode === "dark"} aria-label="Dark mode" title={mode === "dark" ? "Switch to light" : "Switch to dark"}
           onClick={() => setMode(mode === "dark" ? "light" : "dark")}
@@ -199,6 +214,21 @@ function WhenSeen({ width, height, children }: { width: number; height: number; 
     return () => io.disconnect();
   }, []);
   return <div ref={ref} style={{ width, height }}>{seen && children}</div>;
+}
+
+/** Variation B's scratch card style, one tap each: the same white thumb as the theme switch. */
+const CARD_W = 58;
+function CardSwitch({ value, onChange }: { value: CardStyle; onChange: (v: CardStyle) => void }) {
+  const at = CARD_STYLES.findIndex((s) => s.id === value);
+  return (
+    <div role="radiogroup" aria-label="Scratch card style, Variation B" className="relative flex h-9 shrink-0 items-center rounded-full bg-white/8 px-1 ring-1 ring-white/10">
+      <span className="absolute top-1 left-1 h-7 rounded-full bg-white transition-transform duration-300 ease-[cubic-bezier(.23,1,.32,1)]" style={{ width: CARD_W, transform: `translateX(${at * CARD_W}px)` }} aria-hidden />
+      {CARD_STYLES.map((s) => (
+        <button key={s.id} role="radio" aria-checked={s.id === value} onClick={() => onChange(s.id)} style={{ width: CARD_W }}
+          className={`relative h-7 rounded-full text-[13px] font-medium transition-colors ${s.id === value ? "text-[#08080d]" : "text-white/60 hover:text-white"}`}>{s.label}</button>
+      ))}
+    </div>
+  );
 }
 
 /** Show / hide the three phones: a multi-select with a tick per app; the last visible one can't be hidden. */

@@ -137,7 +137,7 @@ export default function Profile() {
                 <img src={c.cover} alt="" />
                 <span className="flex items-start justify-between">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c.logo} alt={brand} width={30} height={30} className="size-[30px] rounded-full bg-white object-contain p-[3px]" />
+                  <img src={c.logo} alt={brand} width={30} height={30} className="size-[30px] logo-disc rounded-full bg-white object-contain p-[3px]" />
                   <span className="pf-rank"><Trophy size={12} /> #{c.rank}</span>
                 </span>
                 <span className="mt-auto text-white">

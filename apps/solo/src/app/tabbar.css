@@ -1,11 +1,12 @@
 /* Wide tab bar (chrome.tsx WideTabBar). Imported from the component. */
-.wide-bar { --ease: cubic-bezier(.3, .8, .2, 1); --cw: 264px; /* compact width before the scale */ --step: 84.67px; /* (cw - 10) / 3 */
+.wide-bar { --ease: cubic-bezier(.3, .8, .2, 1); --dot: 56px; /* compact: each tab is a circle, the bar's height less its 5px rim */ --step: 60px; /* circle to circle, 4px between */
+  --cw: 186px; /* compact width before the scale: 2 steps + a circle + the rim */
   pointer-events: none; }
 .wide-scale { transform-origin: 50% 100%; transition: transform 340ms var(--ease); }
 
 /* the glass: two halves, each clipped at the midline, sliding in. Shadow spills up/down freely. */
 .wide-half { position: absolute; top: 0; bottom: 0; overflow-x: clip; overflow-y: visible; }
-.wide-half-l { left: -40px; right: 50%; }
+.wide-half-l { left: -40px; right: calc(50% - .5px); } /* half a pixel over the other half: edges that only touch leave a dark hairline once the bar is scaled */
 .wide-half-r { left: 50%; right: -40px; }
 .wide-skin { position: absolute; top: 0; bottom: 0; width: calc(100% - 38px); pointer-events: auto;
   transition: transform 340ms var(--ease); will-change: transform; }
@@ -27,8 +28,8 @@
 [data-mode="light"] .wide-on { background: rgb(0 0 0 / .07); box-shadow: none; }
 [data-mode="light"] .wide-on-ink { color: var(--v-ink, #0c0c0d); }
 
-.wide-tab { position: relative; pointer-events: auto; -webkit-tap-highlight-color: transparent;
-  transition: color 160ms ease-out, transform 340ms var(--ease); }
+.wide-tab { position: relative; pointer-events: auto; -webkit-tap-highlight-color: transparent; clip-path: inset(-6px);
+  transition: color 160ms ease-out, transform 340ms var(--ease), clip-path 340ms var(--ease); }
 .wide-icon { transform: translateY(-7px); transition: transform 340ms var(--ease); }
 .wide-label { position: absolute; left: 50%; top: calc(50% + 9px); white-space: nowrap;
   transform: translateX(-50%); opacity: 1;
@@ -36,13 +37,14 @@
 .wide-icon, .wide-label, .wide-tab { will-change: transform; }
 .wide-tab:active > .wide-icon { transform: translateY(-7px) scale(.88); transition-duration: 120ms; }
 
-/* compact: 264px wide before the .818 scale = 216 x 54 on screen */
+/* compact: three equal circles. 186px wide before the .818 scale = 152 x 54 on screen, each circle 46px */
 .wide-bar[data-compact] .wide-scale { transform: scale(.818); }
 .wide-bar[data-compact] .wide-half-l .wide-skin { transform: translateX(calc(100% - 2px - var(--cw) / 2)); }
 .wide-bar[data-compact] .wide-half-r .wide-skin { transform: translateX(calc(var(--cw) / 2 + 2px - 100%)); }
 .wide-bar[data-compact] .wide-track { transform: translateX(calc(100% + (var(--i) - 1) * var(--step))); }
-.wide-bar[data-compact] .wide-on { clip-path: inset(0 calc(50% - var(--step) / 2) round 999px); }
-.wide-bar[data-compact] .wide-tab { transform: translateX(calc((var(--i) - 1) * (var(--step) - 100%))); }
+.wide-bar[data-compact] .wide-on { clip-path: inset(0 calc(50% - var(--dot) / 2) round 999px); }
+.wide-bar[data-compact] .wide-tab { transform: translateX(calc((var(--i) - 1) * (var(--step) - 100%)));
+  clip-path: inset(-6px calc(50% - var(--step) / 2)); } /* a tab takes taps only on its own circle, not beside the bar */
 .wide-bar[data-compact] .wide-icon { transform: scale(1.18); }
 .wide-bar[data-compact] .wide-tab:active > .wide-icon { transform: scale(1.04); }
 .wide-bar[data-compact] .wide-label { opacity: 0; transform: translateX(-50%) translateY(6px) scale(.85);
@@ -55,3 +57,29 @@
   box-shadow: 0 14px 36px -12px rgb(0 0 0 / .7), inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(255 255 255 / .13); }
 [data-theme="vivid"]:not([data-mode="light"]) .wide-tab:not(.wide-on-ink) { color: rgb(255 255 255 / .62); }
 [data-theme="vivid"]:not([data-mode="light"]) .wide-on { background: rgb(255 255 255 / .16); }
+
+/* Variation B: the same slim glass rim as its round buttons (b.css), instead of an even grey line. The light sits on the
+   rounded ends, bright at the top left and a fainter glint at the bottom right; between them the line is even, so the two
+   halves of the glass meet without a seam at either width. */
+html[data-v="b"][data-theme="vivid"] .wide-skin { box-shadow: 0 14px 36px -12px rgb(0 0 0 / .7); --rim: 255 255 255; }
+html[data-v="b"][data-theme="vivid"][data-mode="light"] .wide-skin { box-shadow: 0 14px 36px -14px rgb(0 0 0 / .28); --rim: 0 0 0; }
+html[data-v="b"] .wide-skin::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+html[data-v="b"] .wide-half-l .wide-skin::after { padding: 1px 0 1px 1px;
+  background: radial-gradient(74px 60px at 20px 0, rgb(var(--rim) / .8), rgb(var(--rim) / .3) 50%, transparent), linear-gradient(rgb(var(--rim) / .2), rgb(var(--rim) / .07) 55%, rgb(var(--rim) / .1)); }
+html[data-v="b"] .wide-half-r .wide-skin::after { padding: 1px 1px 1px 0;
+  background: radial-gradient(74px 60px at calc(100% - 20px) 100%, rgb(var(--rim) / .55), rgb(var(--rim) / .2) 50%, transparent), linear-gradient(rgb(var(--rim) / .2), rgb(var(--rim) / .07) 55%, rgb(var(--rim) / .1)); }
+html[data-v="b"][data-mode="light"] .wide-skin::after { opacity: .5; }
+
+/* Variation B: the selected tab is lit from below. Its face runs from dark at the top to lighter at the bottom, and a soft light gathers
+   inside the bottom edge and both lower corners. Drawn twice, as the wide pill and as the small circle, and cross-faded: the pill is
+   clipped (not resized) into the circle, so one inner light could not follow both edges. */
+html[data-v="b"][data-theme="vivid"] .wide-on { background: linear-gradient(rgb(255 255 255 / .08), rgb(255 255 255 / .17)); box-shadow: none; --lit: rgb(255 255 255 / .17); --lip: rgb(255 255 255 / .14); }
+html[data-v="b"][data-theme="vivid"][data-mode="light"] .wide-on { background: linear-gradient(rgb(0 0 0 / .1), rgb(0 0 0 / .06)); --lit: rgb(255 255 255 / .45); --lip: rgb(0 0 0 / .05); }
+html[data-v="b"] .wide-on::before, html[data-v="b"] .wide-on::after { content: ""; position: absolute; top: 0; bottom: 0; border-radius: 999px; transition: opacity 340ms var(--ease);
+  box-shadow: inset 0 -9px 14px -7px var(--lit), inset 7px -7px 12px -8px var(--lit), inset -7px -7px 12px -8px var(--lit), inset 0 -1px 0 var(--lip); }
+html[data-v="b"] .wide-on::before { left: 0; right: 0; }
+html[data-v="b"] .wide-on::after { left: calc(50% - var(--dot) / 2); width: var(--dot); opacity: 0; }
+html[data-v="b"] .wide-bar[data-compact] .wide-on::before { opacity: 0; }
+html[data-v="b"] .wide-bar[data-compact] .wide-on::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { html[data-v="b"] .wide-on::before, html[data-v="b"] .wide-on::after { transition: none; } }

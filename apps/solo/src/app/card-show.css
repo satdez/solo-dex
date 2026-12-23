@@ -1,0 +1,26 @@
+/* Other ways to present the scratch cards (components/b/card-show.tsx). JS sets each card's transform, opacity and --shade. */
+/* isolate: the cards are stacked by z-index among themselves only, never over the menu or a sheet */
+.cs { position: relative; isolation: isolate; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; -webkit-tap-highlight-color: transparent; }
+.cs-stage { position: relative; overflow-x: clip; } /* up and down stay open: a card fading out at either end is never cut */
+.cs-card { position: absolute; left: 50%; top: 50%; width: var(--cs); height: var(--cs); margin: calc(var(--cs) / -2) 0 0 calc(var(--cs) / -2); border-radius: var(--cr);
+  box-shadow: 0 16px 28px -14px rgb(0 0 0 / .75); will-change: transform; }
+.cs-card .rr-inside, .cs-card .rr-prize { border-radius: var(--cr); }
+/* the cards behind are darker, so the one in front reads first */
+.cs-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: var(--shade, 0); pointer-events: none; }
+.cs[data-armed] .cs-card:not([data-on])::after { opacity: calc(var(--shade, 0) + .3); }
+.cs-card::after { transition: opacity 240ms; }
+.cs-card .rr-shine { border-radius: calc(var(--cr) - 1px); }
+.cs[data-off] :is(.rr-eye-ball, .rr-eye-iris) { animation-play-state: paused; }
+.cs[data-off] .rr-shine::before { animation-play-state: paused; }
+.cs-card:not([data-on]) :is(.rr-eye-ball, .rr-eye-iris) { animation-play-state: paused; }
+.cs-card[data-new] .rr-inside > * { animation: rr-rise 620ms var(--v-ease-out) backwards; }
+.cs .rr-burst { top: 50%; z-index: 200; transform: none; }
+.cs-foot { display: flex; align-items: center; gap: 16px; height: 36px; padding: 0 20px; }
+/* the roll: cards joined edge to edge, a row of punched holes where they tear */
+.cs[data-look="roll"] .cs-card { box-shadow: none; }
+.cs-perf { position: absolute; z-index: 2; inset: 0 -6px; pointer-events: none; --hole: radial-gradient(circle, var(--v-bg) 4.6px, transparent 5.1px); }
+.cs-perf::before, .cs-perf::after { position: absolute; top: 0; bottom: 0; width: 12px; background: var(--hole) 0 0 / 12px calc(var(--cs) / 14) repeat-y; }
+.cs-perf[data-l]::before { content: ""; left: 0; }
+.cs-perf[data-r]::after { content: ""; right: 0; }
+[data-mode="light"] .cs-card { box-shadow: 0 14px 24px -14px rgb(0 0 0 / .4); }
+@media (prefers-reduced-motion: reduce) { .cs-card[data-new] .rr-inside > * { animation: none; } }

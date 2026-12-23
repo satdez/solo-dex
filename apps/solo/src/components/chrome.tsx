@@ -164,8 +164,9 @@ function WideTabBar() {
   const skipClick = useRef(false);
   const slotAt = (x: number) => {
     const tabs = Array.from(row.current?.querySelectorAll<HTMLElement>(".wide-tab") ?? []);
-    const i = tabs.findIndex((el) => x < el.getBoundingClientRect().right);
-    return i < 0 ? tabs.length - 1 : i;
+    // the nearest tab's middle: in the small bar the tabs keep their full width and overlap, so their edges don't tell
+    const far = tabs.map((el) => { const r = el.getBoundingClientRect(); return Math.abs(x - (r.left + r.right) / 2); });
+    return far.indexOf(Math.min(...far));
   };
   const endScrub = (e: ReactPointerEvent, commit: boolean) => {
     const s = scrub.current;

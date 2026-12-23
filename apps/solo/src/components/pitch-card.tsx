@@ -42,7 +42,7 @@ export function PitchCard({ b }: { b: PitchBrand }) {
           <div className="absolute inset-x-3 top-3 z-[1] flex items-center justify-between gap-2">
             <span className="flex min-w-0 items-center gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={b.logo} alt="" className="size-9 shrink-0 rounded-full bg-white object-contain p-1 ring-2 ring-white/40" />
+              <img src={b.logo} alt="" className="size-9 shrink-0 logo-disc rounded-full bg-white object-contain p-1 ring-2 ring-white/40" />
               {chat && <span className={pill}><span className="size-[7px] rounded-full" style={{ background: DOT[COLLAB_TONE[chat.status]] }} /> {short(chat.status)}</span>}
             </span>
             <span className={pill}><Icon size={14} style={{ color: hue }} /> {b.type}</span>
@@ -85,7 +85,7 @@ function PitchCardB({ b, href, chat, tint }: { b: PitchBrand; href: string; chat
           <img src={b.cover} alt="" className="size-full object-cover" />
           <div className="absolute inset-x-3 top-3 z-[1] flex items-center justify-between gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={b.logo} alt="" className="size-8 shrink-0 rounded-full bg-white object-contain p-1 ring-2 ring-white/40" />
+            <img src={b.logo} alt="" className="size-8 shrink-0 logo-disc rounded-full bg-white object-contain p-1 ring-2 ring-white/40" />
             {chat && (
               <span className="flex min-w-0 items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[12px] font-semibold text-white backdrop-blur-md">
                 <span className="size-[7px] shrink-0 rounded-full" style={{ background: DOT[COLLAB_TONE[chat.status]] }} /> <span className="truncate">{short(chat.status)}</span>
@@ -116,7 +116,7 @@ export function PitchRow({ b }: { b: PitchBrand }) {
           <img src={b.cover} alt="" />
         </span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={b.logo} alt="" className="absolute bottom-2.5 left-2.5 size-9 rounded-full bg-white object-contain p-1" />
+        <img src={b.logo} alt="" className="absolute bottom-2.5 left-2.5 size-9 logo-disc rounded-full bg-white object-contain p-1" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[16px] font-semibold">{b.brand}</span>
           <span className="mt-1 block truncate text-[13px] text-muted">{b.type}</span>

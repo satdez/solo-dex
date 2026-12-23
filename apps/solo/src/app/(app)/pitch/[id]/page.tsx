@@ -56,7 +56,7 @@ export default function PitchBrandPage() {
       <div className="px-5 pt-3">
         <div className="flex items-center gap-3.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={b.logo} alt="" className="size-14 rounded-full bg-white object-contain p-2" />
+          <img src={b.logo} alt="" className="size-14 logo-disc rounded-full bg-white object-contain p-2" />
           <div>
             <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{b.brand}</h1>
             <p className="mt-0.5 text-[14px] text-muted">{b.type} · {b.rate}</p>

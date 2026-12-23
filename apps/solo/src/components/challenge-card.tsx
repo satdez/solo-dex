@@ -31,7 +31,7 @@ export function ChallengeCard({ c, compact }: { c: Challenge; compact?: boolean 
           {/* one row along the top: who it's for, and how long is left. The cover's lower half stays clear for the picture */}
           <div className="absolute inset-x-3 top-3 z-[1] flex items-center justify-between gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={c.logo} alt="" className={cx("shrink-0 rounded-full bg-white object-contain p-1 ring-2 ring-white/40", b ? "size-8" : "size-9")} />
+            <img src={c.logo} alt="" className={cx("shrink-0 logo-disc rounded-full bg-white object-contain p-1 ring-2 ring-white/40", b ? "size-8" : "size-9")} />
             <span className={cx("flex min-w-0 items-center gap-1.5 rounded-full bg-black/55 font-semibold text-white backdrop-blur-md", b ? "px-2.5 py-1 text-[12px]" : "px-3 py-1.5 text-[13px]")}>
               <Clock size={b ? 13 : 14} className="shrink-0" /> <span className="truncate">{c.early ? `Yours early, others get it ${c.early}` : timeLeft(c)}</span>
             </span>

@@ -267,3 +267,13 @@ The page has one job: get a working reel link in, and have the creator confirm t
 ## Progress stepper: read-only, so nobody tries to slide it
 
 The Draft · Review · Post · Paid strip was pill segments in a recessed groove with a raised "current" knob: the exact look of a segmented control. In testing, the first instinct was to tap Post and Paid and slide the knob. Progress isn't something the creator can change, so it must not look interactive. It is now a stepper: small dots on a thin line, labels under them, no container. Done steps are filled with a tick, the current step is a filled dot with a soft pulse, upcoming steps are hollow. The line fills up to the current step, with a light pulse running toward it, so it still reads as moving forward.
+
+## Scratch cards on Home: the spiral (B, switchable)
+Four presentations are built with the same live cards: Room (the earlier one), Spiral, Fan and Roll. (A fifth, Deck, was cut: it hid how many cards you have.) Switch them on the board's top bar, in the shake sheet ("B · scratch cards") or at `/rewards/looks`. **Spiral is the default on Home B.** The Rewards page and Variation A keep the Room.
+
+- **Why a spiral:** up to five cards show at once, so you can see there is more to open. In the Room you see one card and a sliver of the next.
+- **Why no lit room behind it:** the gold and silver foil is the only bright thing in the section, so the eye goes straight to the card.
+- **Why it goes round without end:** there is always a card on both sides, so the shape never looks half empty.
+- **Swipe and scratch stay apart:** a swipe only moves the cards, and they follow the finger. A tap holds the front card still, and only then does the foil scratch. The card doesn't grow.
+- **Cards never pass through each other:** two cards trading places move side by side first, and only then does one slide behind the other. Checked at 200 points through a turn: overlapping cards always keep at least 10px of depth between them.
+- **The cost:** it takes about the same height on Home as the Room. If Home needs to be shorter, Fan or Roll is the one to use.

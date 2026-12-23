@@ -96,7 +96,7 @@ export default function Submissions() {
                       <Link key={c.id} href={`/submissions/${c.id}`} className={cx("collab v-card flex gap-4 p-4", first && "v-enter")} style={first ? ({ ["--i" as string]: i } as CSSProperties) : undefined}>
                         <div className="relative shrink-0">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={c.logo} alt="" className="size-[86px] rounded-full bg-white object-contain p-3" />
+                          <img src={c.logo} alt="" className="size-[86px] logo-disc rounded-full bg-white object-contain p-3" />
                           <span className={cx("type-pill absolute -bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold whitespace-nowrap", `j-${hue}`)}><TIcon size={10} /> {c.type}</span>
                         </div>
                         <div className="min-w-0 flex-1">

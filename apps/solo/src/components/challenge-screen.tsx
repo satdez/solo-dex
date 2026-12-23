@@ -81,7 +81,7 @@ export function ChallengeScreen({ id }: { id: string }) {
         <div className="px-5 pt-5">
           <div className="flex items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={c.logo} alt="" className="size-6 rounded-full bg-white object-contain p-[3px]" />
+            <img src={c.logo} alt="" className="size-6 logo-disc rounded-full bg-white object-contain p-[3px]" />
             <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-muted">{c.brand}</span>
             <button onClick={() => setSheet("howto")} className="btn-soft v-soft flex h-8 shrink-0 items-center gap-1.5 rounded-full pr-3 pl-1 text-[12px] font-semibold">
               <span className="grid size-6 place-items-center rounded-full bg-ink text-bg"><Play size={10} fill="currentColor" /></span>
@@ -252,7 +252,7 @@ function About({ c, playing }: { c: Challenge; playing: boolean }) {
       <div className="px-5">
         <a href={c.logo} download={`${c.id}-logo.${ext}`} onClick={() => toast("Logo saved")} className="card v-card flex items-center gap-3.5 p-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={c.logo} alt="" className="size-10 rounded-full bg-white object-contain p-1.5" />
+          <img src={c.logo} alt="" className="size-10 logo-disc rounded-full bg-white object-contain p-1.5" />
           <span className="flex-1"><span className="block text-[15px] font-semibold">Brand logo</span><span className="block text-[13px] text-muted uppercase">{ext}</span></span>
           <Download size={20} />
         </a>

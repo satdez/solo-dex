@@ -19,12 +19,14 @@ import { SoloCoinWordmark } from "@/components/solo-logo";
 import { CoinRing } from "@/components/coin-ring";
 import { SoloSignoff } from "@/components/solo-signoff";
 import { useScratch } from "@/components/scratch";
-import { RewardRoom, useSealed } from "@/components/reward-room";
+import { useSealed } from "@/components/reward-room";
 import { labAppUrl } from "@/vivid/app-switcher.js";
 import { CLOSED, HOME_CHALLENGES, PITCH_BRANDS, STAGE, num } from "@/lib/data";
 import { useChallenges, useDemo, type Demo } from "@/lib/demo";
 import { UPCOMING, type Upcoming } from "@/lib/b-data";
 import { toggleRemind, useRemind } from "@/lib/remind";
+import { useCardStyle } from "@/lib/card-style";
+import { CardSection } from "./card-show";
 import { BTitle, IconChip, Reveal, Segmented } from "./b-ui";
 import "@/app/pitch-band.css";
 
@@ -38,6 +40,7 @@ export function HomeB() {
   const live = demo.challengesOn ? all.filter((c) => (HOME_CHALLENGES.includes(c.id) || (STAGE[c.stage].group && STAGE[c.stage].group !== "done")) && !CLOSED.includes(c.stage)).sort((a, b) => rank(a.id) - rank(b.id)) : [];
   const soon = [...UPCOMING].sort((a, b) => a.inDays - b.inDays)[0];
   const full = useBannerStyle() === "full";
+  const cards = useCardStyle();
   const head = (
         <header className="relative z-[2] flex items-center justify-between px-5 pt-1.5">
           <span className="solo-wm-white inline-flex"><SoloCoinWordmark height={24} tapOnly /></span>
@@ -75,14 +78,11 @@ export function HomeB() {
           )}
         </div>
 
-        {/* the room's ceiling reaches 28px above its box (.rr-clip), so this gap is 28 + 24: the button keeps clear air below it */}
-        <div className="pt-[52px]" />
-        <RewardRoom onChoose={scratch.open} onHow={scratch.how}
+        {/* the spiral by default; lib/card-style.ts has the others */}
+        <CardSection style={cards} onChoose={scratch.open} onHow={scratch.how}
           title={<span className="b-h2">{sealed ? `${sealed} card${sealed > 1 ? "s" : ""} to scratch` : "Your rewards"}</span>}
           action={<Link href="/rewards" aria-label="See all rewards" className="b-chip b-press"><ArrowUpRight size={18} /></Link>} />
 
-        {/* the room's floor also runs 28px past its box, so Pitch to brands starts below that with its own air */}
-        <div className="pt-7" />
         <BTitle right={<Link href="/pitch" aria-label="See all brands" className="b-chip b-press"><ArrowUpRight size={18} /></Link>}>Pitch to brands</BTitle>
         <div className="flex flex-col gap-2.5 px-5">
           {PITCH_BRANDS.slice(0, 4).map((b, i) => <Reveal key={b.id} delay={i * 50}><PitchRow b={b} /></Reveal>)}
@@ -242,7 +242,7 @@ export function UpcomingCard({ u }: { u: Upcoming }) {
 export function BrandMark({ brand, logo, size = 36, ring }: { brand: string; logo?: string; size?: number; ring?: boolean }) {
   return logo ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={logo} alt={brand} className={cx("shrink-0 rounded-full bg-white object-contain p-1", ring && "ring-2 ring-white/40")} style={{ width: size, height: size }} />
+    <img src={logo} alt={brand} className={cx("shrink-0 logo-disc rounded-full bg-white object-contain p-1", ring && "ring-2 ring-white/40")} style={{ width: size, height: size }} />
   ) : (
     <span className={cx("grid shrink-0 place-items-center rounded-full bg-white text-[13px] font-bold text-[#0b3d91]", ring && "ring-2 ring-white/40")} style={{ width: size, height: size } as CSSProperties} aria-label={brand}>{brand.slice(0, 1)}</span>
   );

@@ -34,7 +34,7 @@ html[data-v="b"] { --b-ease: cubic-bezier(.23, 1, .32, 1); --b-line: color-mix(i
 
 /* ── icon chips: own fill + hairline, so the glyph holds contrast on any picture ── */
 .b-chip { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 99px; color: var(--v-ink);
-  background: color-mix(in srgb, var(--v-surface) 72%, transparent); box-shadow: inset 0 0 0 1px var(--b-line); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+  background: color-mix(in srgb, var(--v-surface) 72%, transparent); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
 .b-chip-dot { position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 99px; background: var(--v-pink); box-shadow: 0 0 0 2px var(--v-surface); }
 .b-avatar { display: block; border-radius: 99px; box-shadow: 0 0 0 1px var(--b-line), 0 0 0 3px color-mix(in srgb, var(--v-surface) 70%, transparent); }
 .b-avatar img { display: block; }
@@ -129,7 +129,7 @@ html[data-v="b"] .ft-scope:not([data-classic]) .ft-panel { background: none !imp
 .b-pf-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / .45), transparent 22%, transparent 45%, var(--v-bg) 100%); }
 .b-pf-name { position: absolute; left: 20px; right: 20px; bottom: 8px; color: #fff; }
 [data-mode="light"] .b-pf-name { color: var(--v-ink); }
-.b-chip-wrap > * { width: 40px; height: 40px; border-radius: 99px; background: color-mix(in srgb, var(--v-surface) 72%, transparent); box-shadow: inset 0 0 0 1px var(--b-line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.b-chip-wrap > * { width: 40px; height: 40px; border-radius: 99px; background: color-mix(in srgb, var(--v-surface) 72%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .b-ghost { display: inline-flex; align-items: center; height: 36px; padding: 0 15px; border-radius: 99px; font-size: 14px; font-weight: 600; background: rgb(255 255 255 / .14); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .b-stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 18px 0 4px; border-top: 1px solid var(--b-line); margin-top: 18px; }
 .b-stats > div + div { padding-left: 16px; border-left: 1px solid var(--b-line); }
@@ -209,7 +209,7 @@ html[data-v="b"] :is(.v-hero, .v-aura):not(.v-aura-bleed):not(.fl-art) { backgro
 /* the wordmark and avatar hold on bright paintings too */
 .b-hero-head .solo-wm-white { filter: drop-shadow(0 1px 6px rgb(0 0 0 / .45)); }
 .b-hero-head .b-avatar { box-shadow: 0 0 0 2px rgb(0 0 0 / .35), 0 2px 10px rgb(0 0 0 / .35); border-radius: 99px; }
-.b-hero-head .b-chip { color: #fff; background: rgb(0 0 0 / .42); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.b-hero-head .b-chip { color: #fff; background: rgb(0 0 0 / .42); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .b-hero-rail { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
 .b-hero-slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: start; overflow: hidden; isolation: isolate; }
 .b-hero-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 6s var(--b-ease); }
@@ -466,5 +466,24 @@ html[data-v="b"] .ft-scope[data-classic] .ft-panel { border-radius: 0; }
 .b-soon-line b { font-weight: 600; color: var(--v-ink); }
 /* Payout: round icon buttons under the card, one at each end (flip / customise). 36px discs, 44px touch area */
 .b-card-tool { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
-  color: var(--v-ink); background: color-mix(in srgb, var(--v-ink) 7%, transparent); box-shadow: inset 0 0 0 1px var(--b-line); }
+  color: var(--v-ink); background: color-mix(in srgb, var(--v-ink) 7%, transparent); }
 .b-card-tool::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
+/* four short options in one switch (the card style compare screen) */
+.b-seg-tight .b-seg-opt { padding: 0 4px; font-size: 13.5px; }
+
+/* The round icon buttons' edge: a slim glass rim, not a flat grey ring. One light, from the top left: brightest there, almost
+   gone at the sides, a fainter glint where it leaves at the bottom right. White only (black in light mode). */
+.b-chip-wrap > * { position: relative; }
+:is(.b-chip, .b-chip-wrap > *, .b-card-tool)::after { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none; --rim: 255 255 255;
+  background: linear-gradient(145deg, rgb(var(--rim) / .9) 14%, rgb(var(--rim) / .28) 34%, rgb(var(--rim) / .07) 54%, rgb(var(--rim) / .12) 70%, rgb(var(--rim) / .55) 87%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+[data-mode="light"] :is(.b-chip, .b-chip-wrap > *, .b-card-tool)::after { --rim: 0 0 0; opacity: .55; }
+/* over a banner the button is on a photo in both modes */
+[data-mode="light"] .b-hero-head .b-chip::after { --rim: 255 255 255; opacity: 1; }
+
+/* Brand logos (B): the logo fills its circle, edged by one hairline. No white padding and no second ring: nearly every logo
+   file carries its own background and margin already, so the padding only drew a thick white band round it. */
+html[data-v="b"] .logo-disc { box-shadow: none !important; outline: 1px solid rgb(255 255 255 / .3); outline-offset: -1px; }
+/* except art that runs to the corners of its file, or has no background of its own: that keeps its margin on white */
+html[data-v="b"] .logo-disc:not([src*="minimalist"], [src*="thumsup"], [src*="bluetokai"]) { padding: 0 !important; object-fit: cover !important; }
+html[data-v="b"][data-mode="light"] .logo-disc { outline-color: rgb(0 0 0 / .1); }

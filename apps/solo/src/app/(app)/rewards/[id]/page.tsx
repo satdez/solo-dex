@@ -60,7 +60,7 @@ export default function OfferPage() {
           <div className="flex items-center gap-2">
             {plan ? <Mark o={o} size={30} /> : null}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {o.logo && !plan && <img src={o.logo} alt="" className="size-6 rounded-full bg-white object-contain p-[3px]" />}
+            {o.logo && !plan && <img src={o.logo} alt="" className="size-6 logo-disc rounded-full bg-white object-contain p-[3px]" />}
             <span className="text-[13px] font-semibold text-muted">{o.brand}</span>
           </div>
           <h1 className="mt-2 text-[23px] leading-[1.18] font-semibold tracking-[-0.02em]">{o.title}</h1>

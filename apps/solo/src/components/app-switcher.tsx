@@ -5,6 +5,7 @@ import { DEFAULT_DISPLAY, DISPLAY_FONTS } from "@/lib/display-fonts";
 import { useTheme, type Mode } from "@/lib/theme";
 import { skipWait } from "@/lib/demo";
 import { setVariant } from "@/lib/variant";
+import { CARD_STYLES, getCardStyle, setCardStyle } from "@/lib/card-style";
 import { BANNERS, getBanner, mountBannerMenu, setBanner } from "@/lib/banner";
 import "@/app/banners.css";
 
@@ -57,6 +58,15 @@ export function AppSwitcher() {
               on: (document.documentElement.dataset.bbanner ?? "full") === id,
               onPick: () => { document.documentElement.dataset.bbanner = id; localStorage.setItem("solo-bbanner", id); },
             })),
+          },
+          // how Home B presents the scratch cards; all of them side by side at /rewards/looks
+          {
+            title: "B · scratch cards",
+            fit: false,
+            items: [
+              ...CARD_STYLES.map((s) => ({ label: s.label, on: getCardStyle() === s.id, onPick: () => setCardStyle(s.id) })),
+              { label: "Compare all", close: true, onPick: () => window.location.assign("/rewards/looks") },
+            ],
           },
           // experiment: the gradient behind the top banners (lib/banner.ts); right-click does the same on a laptop
           {

@@ -92,7 +92,7 @@ export function ChatScreen({ c, name }: { c: Collab; name: string }) {
       <button type="button" onClick={() => setSheet("brief")} aria-label={`Collab details for ${c.brand}`}
         className="absolute left-16 z-20 flex h-[52px] max-w-[calc(100%-8rem)] items-center gap-2.5 text-left" style={{ top: "var(--safe-top)" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={c.logo} alt="" className="size-8 shrink-0 rounded-full bg-white object-contain p-1" />
+        <img src={c.logo} alt="" className="size-8 shrink-0 logo-disc rounded-full bg-white object-contain p-1" />
         <span className="min-w-0">
           <span className="block truncate text-[16px] leading-tight font-semibold">{c.brand}</span>
           <span className="flex items-center gap-0.5 text-[12px] leading-tight text-muted">Collab details <ChevronRight size={12} /></span>
@@ -169,7 +169,7 @@ export function ChatScreen({ c, name }: { c: Collab; name: string }) {
             {/* everything about this deal in one place: the pitch card only says who, what they're after and what you get */}
             <div className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.logo} alt="" className="size-11 shrink-0 rounded-full bg-white object-contain p-1.5" />
+              <img src={c.logo} alt="" className="size-11 shrink-0 logo-disc rounded-full bg-white object-contain p-1.5" />
               <div className="min-w-0">
                 <div className="truncate text-[17px] font-semibold">{c.brand}</div>
                 <div className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted"><TypeIcon size={13} /> {cap(c.type)}</div>
